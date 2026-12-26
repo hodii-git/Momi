@@ -1,7 +1,12 @@
-# Momi
+# MOMI — React Native (Expo) Mobile App
 
-Android screen time limiter (React Native). All data stays on the phone for now.
+Full 10-screen conversion preserving all screens, state, interactive flows, and character/UI styling.
 
-Needs a real build (Expo Go cannot run the native module). Every push to main builds an APK: Actions > Build APK > momi-apk.
+## Run Locally
+```bash
+npm install
+npx expo start
+```
 
-Not yet: payments (prices are placeholders), online sync, referee invites.
+All data stays on the phone. Every push to main builds an APK: Actions > Build APK > momi-apk.
+Not yet: payments (prices are placeholders) and online sync.

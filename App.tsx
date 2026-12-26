@@ -1,0 +1,114 @@
+import React from 'react';
+import { View, Text, StyleSheet, BackHandler } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { Cheer, Rise } from './src/components/Motion';
+import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall, ScreenPermissions } from './src/screens/Flow';
+import { StatusBar } from 'expo-status-bar';
+import { MomiProvider, useMomi } from './src/context/MomiContext';
+import { BottomTabBar } from './src/components/BottomTabBar';
+import {
+  Screen1Welcome,
+  Screen2Mode,
+  Screen3Limits,
+  Screen4Referee,
+  Screen5Home,
+  Screen6Crew,
+  Screen7Leaderboard,
+  Screen8RefereeAlert,
+  Screen9Progress,
+  Screen10Community,
+} from './src/screens/Screens';
+
+const Router: React.FC = () => {
+  const { state, toastMessage, speech, locked, ready, goBack } = useMomi();
+
+  React.useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!state.history.length) return false;
+      goBack();
+      return true;
+    });
+    return () => sub.remove();
+  }, [state.history, goBack]);
+
+  const renderScreen = () => {
+    switch (state.screen) {
+      case 1:
+        return <Screen1Welcome />;
+      case 2:
+        return <Screen2Mode />;
+      case 3:
+        return <Screen3Limits />;
+      case 4:
+        return <Screen4Referee />;
+      case 5:
+        return <Screen5Home />;
+      case 6:
+        return <Screen6Crew />;
+      case 7:
+        return <Screen7Leaderboard />;
+      case 8:
+        return <Screen8RefereeAlert />;
+      case 9:
+        return <Screen9Progress />;
+      case 10:
+        return <Screen10Community />;
+      case 11:
+        return <ScreenQuestions />;
+      case 12:
+        return <ScreenProjection />;
+      case 13:
+        return <ScreenPaywall />;
+      case 14:
+        return <ScreenPermissions />;
+      case 15:
+        return <ScreenPlan />;
+    }
+  };
+
+  if (!ready) return null;
+  if (speech) return <SafeAreaView style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} /></SafeAreaView>;
+
+  return (
+    <SafeAreaView style={styles.shell}>
+      <StatusBar style="dark" />
+      <Rise key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Rise>
+      {!locked && <BottomTabBar />}
+      {toastMessage && (
+        <View style={styles.toast} pointerEvents="none">
+          <View style={styles.toastDot} />
+          <Text style={styles.toastText}>{toastMessage}</Text>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+};
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <MomiProvider>
+        <Router />
+      </MomiProvider>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  shell: { flex: 1, backgroundColor: '#E6F7F7' },
+  body: { flex: 1 },
+  toast: {
+    position: 'absolute',
+    bottom: 84,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: '#14213D',
+    paddingHorizontal: 18,
+    paddingVertical: 10,
+    borderRadius: 999,
+  },
+  toastDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#00C4C4' },
+  toastText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13 },
+});

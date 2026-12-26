@@ -1,0 +1,204 @@
+import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
+import { AppState as NativeState } from 'react-native';
+import Usage from '../../modules/momi-usage';
+import { load, save, expired, trialEnd, remindTrial } from '../store';
+import { KNOWN, knownId, allGranted, usePermissions } from '../usage';
+import type { CharacterType } from '../components/CharacterAvatar';
+import { AppState, ScreenId, ModeId, AppId, RelationshipType, CrewMember } from '../types';
+
+export const CREW_GRID: CrewMember[] = [
+  { id: 'refereeBear', name: 'Coach Bear', rarity: 'Epic', unlocked: true },
+  { id: 'peacock', name: 'Pip Peacock', rarity: 'Rare', unlocked: true },
+  { id: 'octopus', name: 'Ollie Octo', rarity: 'Rare', unlocked: true },
+  { id: 'panda', name: 'Alex Panda', rarity: 'Epic', unlocked: true },
+  { id: 'sloth', name: 'Barnaby Bear', rarity: 'Common', unlocked: true },
+  { id: 'polarBear', name: 'Frosty Polar', rarity: 'Rare', unlocked: true },
+  { id: 'monkey', name: 'Milo Monkey', rarity: 'Common', unlocked: true },
+  { id: 'fox', name: 'Foxy Fern', rarity: 'Rare', unlocked: true },
+  { id: 'locked', name: 'Secret Friend', rarity: 'Secret', unlocked: false },
+];
+
+interface MomiContextValue {
+  state: AppState;
+  toastMessage: string | null;
+  showToast: (msg: string) => void;
+  goTo: (num: ScreenId, pushHistory?: boolean) => void;
+  goBack: (fallback?: ScreenId) => void;
+  setSelectedMode: (mode: ModeId) => void;
+  toggleApp: (app: AppId) => void;
+  stepDailyLimit: (delta: number) => void;
+  setDailyLimitMinutes: (mins: number) => void;
+  setRefereeEmail: (email: string) => void;
+  setRelationship: (rel: RelationshipType) => void;
+  setFeaturedCrewId: (id: string) => void;
+  set: (patch: Partial<AppState>) => void;
+  cheer: (text: string, char: CharacterType, then: () => void) => void;
+  speech: { text: string; char: CharacterType; then: () => void; id: number } | null;
+  startTrial: () => void;
+  locked: boolean;
+  ready: boolean;
+}
+
+const initialState: AppState = {
+  screen: 1,
+  history: [],
+  selectedMode: 'referee',
+  selectedApps: { tiktok: true, instagram: true, youtube: true },
+  dailyLimitMinutes: 120,
+  refereeEmail: '',
+  relationship: 'Friend',
+  featuredCrewId: 'mamaMomi',
+  answers: {},
+  question: 0,
+  apps: Object.keys(KNOWN).map((k) => ({ pkg: KNOWN[k][0], label: k === 'tiktok' ? 'TikTok' : k === 'youtube' ? 'YouTube' : 'Instagram' })),
+  onboarded: false,
+  trialStart: 0,
+  lastSeen: 0,
+};
+
+const MomiContext = createContext<MomiContextValue | null>(null);
+
+export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [state, setState] = useState<AppState>(initialState);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [ready, setReady] = useState(false);
+  const [speech, setSpeech] = useState<MomiContextValue['speech']>(null);
+  const { perms } = usePermissions();
+  const set = useCallback((patch: Partial<AppState>) => setState((prev) => ({ ...prev, ...patch })), []);
+  const cheer = useCallback((text: string, char: CharacterType, then: () => void) => setSpeech({ text, char, id: Date.now(), then: () => { setSpeech(null); then(); } }), []);
+
+  useEffect(() => {
+    load().then((saved) => {
+      setState((prev) => {
+        const next = { ...prev, ...saved, history: [] };
+        if (next.onboarded) next.screen = 5;
+        return next;
+      });
+      setReady(true);
+    });
+  }, []);
+  useEffect(() => { if (ready) save(state); }, [ready, state]);
+  useEffect(() => {
+    const touch = () => setState((p) => ({ ...p, lastSeen: Math.max(p.lastSeen, Date.now()) }));
+    const sub = NativeState.addEventListener('change', (s) => s === 'active' && touch());
+    const timer = setInterval(touch, 60000);
+    return () => { sub.remove(); clearInterval(timer); };
+  }, []);
+
+  const locked = expired(state.trialStart, state.lastSeen);
+  const active = ready && state.onboarded && !locked && allGranted(perms);
+  useEffect(() => {
+    if (!ready) return;
+    // TikTok ships under two package names
+    const pkgs = state.apps.flatMap((a) => { const id = knownId(a.pkg); return id ? KNOWN[id] : [a.pkg]; });
+    Usage.watch(pkgs, state.dailyLimitMinutes, active ? trialEnd(state.trialStart) : 0);
+  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart]);
+  // A permission switched off later brings the permissions screen back
+  useEffect(() => {
+    if (ready && state.onboarded && perms && !allGranted(perms) && state.screen !== 14) setState((p) => ({ ...p, screen: 14 }));
+  }, [ready, state.onboarded, perms, state.screen]);
+
+  const startTrial = useCallback(() => {
+    const now = Date.now();
+    setState((p) => ({ ...p, trialStart: p.trialStart || now, lastSeen: Math.max(p.lastSeen, now), onboarded: true, screen: 5, history: [] }));
+    remindTrial(now).catch(() => {});
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMessage(null), 2200);
+  }, []);
+
+  const goTo = useCallback((num: ScreenId, pushHistory = true) => {
+    setState((prev) => ({
+      ...prev,
+      history: pushHistory && prev.screen !== num ? [...prev.history, prev.screen] : prev.history,
+      screen: num,
+    }));
+  }, []);
+
+  const goBack = useCallback((fallback: ScreenId = 1) => {
+    setState((prev) => {
+      const nextHistory = [...prev.history];
+      const target = nextHistory.pop() ?? fallback;
+      return { ...prev, history: nextHistory, screen: target };
+    });
+  }, []);
+
+  const setSelectedMode = useCallback((selectedMode: ModeId) => {
+    setState((prev) => ({ ...prev, selectedMode }));
+  }, []);
+
+  const toggleApp = useCallback((app: AppId) => {
+    setState((prev) => ({
+      ...prev,
+      selectedApps: { ...prev.selectedApps, [app]: !prev.selectedApps[app] },
+      apps: prev.selectedApps[app]
+        ? prev.apps.filter((a) => !KNOWN[app].includes(a.pkg))
+        : [...prev.apps, { pkg: KNOWN[app][0], label: app === 'tiktok' ? 'TikTok' : app === 'youtube' ? 'YouTube' : 'Instagram' }],
+    }));
+  }, []);
+
+  const stepDailyLimit = useCallback((delta: number) => {
+    setState((prev) => ({
+      ...prev,
+      dailyLimitMinutes: Math.max(30, Math.min(300, prev.dailyLimitMinutes + delta)),
+    }));
+  }, []);
+
+  const setDailyLimitMinutes = useCallback((mins: number) => {
+    setState((prev) => ({ ...prev, dailyLimitMinutes: Math.max(30, Math.min(300, mins)) }));
+  }, []);
+
+  const setRefereeEmail = useCallback((refereeEmail: string) => {
+    setState((prev) => ({ ...prev, refereeEmail }));
+  }, []);
+
+  const setRelationship = useCallback((relationship: RelationshipType) => {
+    setState((prev) => ({ ...prev, relationship }));
+  }, []);
+
+  const setFeaturedCrewId = useCallback((featuredCrewId: string) => {
+    setState((prev) => ({ ...prev, featuredCrewId }));
+  }, []);
+
+  return (
+    <MomiContext.Provider
+      value={{
+        state,
+        toastMessage,
+        showToast,
+        goTo,
+        goBack,
+        setSelectedMode,
+        toggleApp,
+        stepDailyLimit,
+        setDailyLimitMinutes,
+        setRefereeEmail,
+        setRelationship,
+        setFeaturedCrewId,
+        set,
+        cheer,
+        speech,
+        startTrial,
+        locked,
+        ready,
+      }}
+    >
+      {children}
+    </MomiContext.Provider>
+  );
+};
+
+export const useMomi = () => {
+  const ctx = useContext(MomiContext);
+  if (!ctx) throw new Error('useMomi must be used inside MomiProvider');
+  return ctx;
+};
+
+export function fmtMins(m: number): string {
+  return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`;
+}

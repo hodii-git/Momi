@@ -1,0 +1,28 @@
+export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+export type ModeId = 'own' | 'together' | 'referee';
+export type AppId = 'tiktok' | 'instagram' | 'youtube';
+export type RelationshipType = 'Friend' | 'Parent' | 'Partner' | 'Other';
+
+export interface CrewMember {
+  id: string;
+  name: string;
+  rarity: string;
+  unlocked: boolean;
+}
+
+export interface AppState {
+  screen: ScreenId;
+  history: ScreenId[];
+  selectedMode: ModeId;
+  selectedApps: Record<AppId, boolean>;
+  dailyLimitMinutes: number;
+  refereeEmail: string;
+  relationship: RelationshipType;
+  featuredCrewId: string;
+  answers: Record<string, any>;
+  question: number;
+  apps: { pkg: string; label: string; icon?: string }[];
+  onboarded: boolean;
+  trialStart: number;
+  lastSeen: number;
+}
