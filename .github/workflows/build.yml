@@ -18,7 +18,7 @@ jobs:
         run: |
           set -o pipefail
           cd android
-          ./gradlew assembleRelease 2>&1 | tee ../build.log || { grep -E "^e: |error:|What went wrong|^> " -A2 ../build.log | head -30 | awk '{printf "%s%%0A", $0}' | sed "s/^/::error::/"; exit 1; }
+          ./gradlew assembleRelease 2>&1 | tee ../build.log || { grep -E "^e: |error:|What went wrong" -A6 ../build.log | head -40 | awk '{printf "%s%%0A", $0}' | sed "s/^/::error::/"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: momi-apk
