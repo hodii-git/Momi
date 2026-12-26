@@ -28,6 +28,18 @@ export function Rise({ children, delay = 0, style }: { children: React.ReactNode
 }
 
 /** The progress chart's rounded bars, growing one after another. */
+/** A new screen slides in from the side. */
+export function Slide({ children, style }: { children: React.ReactNode; style?: any }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.spring(v, { toValue: 1, friction: 8, tension: 55, useNativeDriver: true }).start(); }, []);
+  return (
+    <Animated.View style={[style, { opacity: v, transform: [
+      { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [120, 0] }) },
+      { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) },
+    ] }]}>{children}</Animated.View>
+  );
+}
+
 export function AnimatedBars({ bars }: { bars: { d: string; h: number; color: string; value?: string }[] }) {
   const grow = useRef(bars.map(() => new Animated.Value(0))).current;
   const key = bars.map((b) => b.h).join();
@@ -48,6 +60,23 @@ export function AnimatedBars({ bars }: { bars: { d: string; h: number; color: st
       </View>
       <Svg width="100%" height={2}><Line x1="0" y1="1" x2="100%" y2="1" stroke="#E2EEF2" strokeWidth={1.5} /></Svg>
       <View style={styles.labels}>{bars.map((b) => <Text key={b.d} style={styles.label}>{b.d}</Text>)}</View>
+    </View>
+  );
+}
+
+/** A bar that fills, then moves on. */
+export function AutoNext({ after, onDone, paused }: { after: number; onDone: () => void; paused?: boolean }) {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    if (paused) return;
+    const a = Animated.timing(v, { toValue: 1, duration: after, easing: Easing.linear, useNativeDriver: false });
+    a.start(({ finished }) => finished && onDone());
+    return () => a.stop();
+  }, [paused]);
+  if (paused) return null;
+  return (
+    <View style={styles.autoTrack}>
+      <Animated.View style={[styles.autoFill, { width: v.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
     </View>
   );
 }
@@ -109,6 +138,8 @@ const styles = StyleSheet.create({
   value: { fontSize: 11, fontWeight: '900', color: '#14213D' },
   labels: { flexDirection: 'row', justifyContent: 'space-around', marginTop: 4 },
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },
+  autoTrack: { height: 6, borderRadius: 999, backgroundColor: '#DFF3F4', overflow: 'hidden' },
+  autoFill: { height: '100%', borderRadius: 999, backgroundColor: '#00B8B8' },
   cheer: { flex: 1, backgroundColor: '#F4FCFC', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 18 },
   bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', padding: 20, alignSelf: 'stretch' },
   speech: { fontSize: 20, lineHeight: 28, fontWeight: '900', color: '#14213D', textAlign: 'center' },

@@ -38,6 +38,7 @@ interface MomiContextValue {
   startTrial: () => void;
   reset: () => void;
   locked: boolean;
+  wentBack: { current: boolean };
   ready: boolean;
 }
 
@@ -71,6 +72,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const wentBack = useRef(false);
   const [ready, setReady] = useState(false);
   const [speech, setSpeech] = useState<MomiContextValue['speech']>(null);
   const { perms } = usePermissions();
@@ -128,6 +130,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const goTo = useCallback((num: ScreenId, pushHistory = true) => {
+    wentBack.current = false;
     setState((prev) => ({
       ...prev,
       history: pushHistory && prev.screen !== num ? [...prev.history, prev.screen] : prev.history,
@@ -136,6 +139,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const goBack = useCallback((fallback: ScreenId = 1) => {
+    wentBack.current = true;
     setState((prev) => {
       const nextHistory = [...prev.history];
       const target = nextHistory.pop() ?? fallback;
@@ -201,6 +205,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         startTrial,
         reset,
         locked,
+        wentBack,
         ready,
       }}
     >

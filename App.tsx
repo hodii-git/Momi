@@ -4,7 +4,7 @@ import { Text } from './src/components/Text';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Settings } from './src/screens/Settings';
 import { Frame } from './src/components/Frame';
-import { Cheer, Rise } from './src/components/Motion';
+import { Cheer, Slide } from './src/components/Motion';
 import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall, ScreenPermissions } from './src/screens/Flow';
 import { StatusBar } from 'expo-status-bar';
 import { MomiProvider, useMomi } from './src/context/MomiContext';
@@ -77,7 +77,7 @@ const Router: React.FC = () => {
   return (
     <View style={styles.shell}>
       <StatusBar style="dark" />
-      <Rise key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Rise>
+      <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
       {toastMessage && (
         <View style={styles.toast} pointerEvents="none">

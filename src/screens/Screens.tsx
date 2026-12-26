@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Svg, { Circle } from 'react-native-svg';
-import { Press, AnimatedBars } from '../components/Motion';
+import { Press, AnimatedBars, Rise } from '../components/Motion';
 import { useUsage, knownId, KNOWN, email } from '../usage';
 import { DAY } from '../store';
 import { AppPicker } from './Flow';
@@ -53,23 +53,23 @@ const Icon: React.FC<{ app: { pkg: string; icon?: string }; size: number }> = ({
 };
 
 export const Screen1Welcome: React.FC = () => {
-  const { goTo, state, set, showToast } = useMomi();
-  const signUp = () => { set({ question: 0 }); goTo(11); };
+  const { goTo, state, set, showToast, cheer } = useMomi();
+  const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => { set({ question: 0 }); goTo(11); });
   return (
     <View style={styles.screen}>
       <AmbientBlobs />
       <View style={styles.centerTop}>
         <MomiLogo fontSize={38} />
       </View>
-      <View style={styles.heroWrap}>
+      <Rise delay={100} style={styles.heroWrap}>
         <CharacterAvatar type="mamaMomi" size={240} cloudHalo showPhone />
-      </View>
-      <View style={styles.px28}>
+      </Rise>
+      <Rise delay={300} style={styles.px28}>
         <Text style={styles.titleLg}>{'Make time\nyours again'}</Text>
         <Text style={styles.subtitle}>{'Track. Limit. Get help.\nBuild better habits.'}</Text>
         <TealButton label="Sign up →" onPress={signUp} style={{ marginTop: 22 }} />
         <OutlineButton label="Log in" onPress={() => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } }} style={{ marginTop: 12 }} />
-      </View>
+      </Rise>
       <CloudFooter />
     </View>
   );
@@ -77,7 +77,7 @@ export const Screen1Welcome: React.FC = () => {
 
 export const Screen2Mode: React.FC = () => {
   const { state, setSelectedMode, goTo, cheer } = useMomi();
-  const next = () => cheer(state.selectedMode === 'own' ? `Solo mission, ${state.answers.name}. I believe in you.` : state.selectedMode === 'together' ? `Teamwork, ${state.answers.name}! Better together.` : `Smart, ${state.answers.name}. A referee keeps it honest.`, state.selectedMode === 'referee' ? 'refereeBear' : 'mamaMomi', () => goTo(3));
+  const next = (mode = state.selectedMode) => cheer(mode === 'own' ? `Solo mission, ${state.answers.name}. I believe in you.` : mode === 'together' ? `Teamwork, ${state.answers.name}! Better together.` : `Smart, ${state.answers.name}. A referee keeps it honest.`, mode === 'referee' ? 'refereeBear' : 'mamaMomi', () => goTo(3));
   const modes: { id: 'own' | 'together' | 'referee'; title: string; desc: string; char: CharacterType }[] = [
     { id: 'own', title: 'On my own', desc: 'Set limits and track progress.', char: 'mamaMomi' },
     { id: 'together', title: 'Together', desc: 'Compete and support each other.', char: 'togetherDuo' },
@@ -101,7 +101,7 @@ export const Screen2Mode: React.FC = () => {
           return (
             <Press
               key={m.id}
-              onPress={() => setSelectedMode(m.id)}
+              onPress={() => { setSelectedMode(m.id); setTimeout(() => next(m.id), 350); }}
               style={[styles.modeCard, active && styles.modeCardActive]}
               activeOpacity={0.85}
             >
@@ -115,7 +115,7 @@ export const Screen2Mode: React.FC = () => {
         })}
       </View>
       <View style={styles.px24}>
-        <TealButton label="Continue →" onPress={next} style={{ marginTop: 18 }} />
+        <TealButton label="Continue →" onPress={() => next()} style={{ marginTop: 18 }} />
       </View>
       <CloudFooter />
     </View>

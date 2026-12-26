@@ -5,7 +5,7 @@ import Usage from '../../modules/momi-usage';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { BackButton, TealButton, SplashDrops, CloudFooter, AmbientBlobs, COLORS } from '../components/Common';
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
-import { Press, Rise, AnimatedBars, CountUp } from '../components/Motion';
+import { Press, Rise, AnimatedBars, CountUp, AutoNext } from '../components/Motion';
 import { PERMS, Picked, allGranted, usePermissions } from '../usage';
 import { styles } from './Screens';
 
@@ -45,7 +45,7 @@ export const ScreenQuestions: React.FC = () => {
   const answer = (v: any) => set({ answers: { ...state.answers, [q.key]: v } });
   const age = Number(value);
   const ok = q.key === 'age' ? age >= 13 && age < 120 : q.multi ? value.length > 0 : String(value).trim().length > 1 || (!!q.options && !!value);
-  const next = () => cheer(q.say(typeof value === 'string' ? value.trim() : value, (state.answers.name || '').trim()), q.char, () => {
+  const next = (v: any = value) => cheer(q.say(typeof v === 'string' ? v.trim() : v, (state.answers.name || '').trim()), q.char, () => {
     if (i < QUESTIONS.length - 1) set({ question: i + 1 });
     else goTo(12);
   });
@@ -72,7 +72,7 @@ export const ScreenQuestions: React.FC = () => {
                 {q.options.map((o) => {
                   const on = q.multi ? value.includes(o) : value === o;
                   return (
-                    <Press key={o} onPress={() => answer(q.multi ? (on ? value.filter((x: string) => x !== o) : [...value, o]) : o)} style={[styles.relChip, on && styles.relChipActive]}>
+                    <Press key={o} onPress={() => { if (q.multi) return answer(on ? value.filter((x: string) => x !== o) : [...value, o]); answer(o); setTimeout(() => next(o), 350); }} style={[styles.relChip, on && styles.relChipActive]}>
                       <Text style={[styles.relText, on && { color: COLORS.tealDark }]}>{q.key === 'hours' ? `${o}h` : o}</Text>
                     </Press>
                   );
@@ -89,11 +89,22 @@ export const ScreenQuestions: React.FC = () => {
 
 /** Where the time goes if nothing changes. */
 export const ScreenProjection: React.FC = () => {
-  const { state, goTo } = useMomi();
+  const { state, goTo, wentBack } = useMomi();
+  const [working, setWorking] = useState(!wentBack.current);
   const hours = Number(state.answers.hours || 4);
   const age = Number(state.answers.age || 25);
   const perYear = Math.round((hours * 365) / 24);
   const spans = [1, 5, 10, 20];
+  if (working) {
+    return (
+      <View style={[styles.screen, { justifyContent: 'center', padding: 32, gap: 20 }]}>
+        <AmbientBlobs />
+        <Rise style={{ alignItems: 'center' }}><CharacterAvatar type="refereeBear" size={200} /></Rise>
+        <Text style={styles.titleMd}>{`Working out your numbers, ${state.answers.name}`}</Text>
+        <AutoNext after={2600} onDone={() => setWorking(false)} />
+      </View>
+    );
+  }
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
@@ -111,6 +122,7 @@ export const ScreenProjection: React.FC = () => {
         <CountUp to={Math.round((hours / 24) * Math.max(1, 80 - age))} suffix=" years" style={local.big} />
         <Text style={[styles.cardDesc, { textAlign: 'center' }]}>of your life from now to age 80</Text>
       </Rise>
+      <AutoNext after={7000} paused={wentBack.current} onDone={() => goTo(2)} />
       <TealButton label="Change that →" onPress={() => goTo(2)} />
     </ScrollView>
   );
@@ -118,7 +130,7 @@ export const ScreenProjection: React.FC = () => {
 
 /** What the chosen limit wins back. */
 export const ScreenPlan: React.FC = () => {
-  const { state, goTo } = useMomi();
+  const { state, goTo, wentBack } = useMomi();
   const now = Number(state.answers.hours || 4) * 60;
   const goal = state.dailyLimitMinutes;
   const saved = Math.max(0, Math.round(((now - goal) * 365) / 60));
@@ -136,6 +148,7 @@ export const ScreenPlan: React.FC = () => {
         <CountUp to={saved} suffix=" hours" style={local.big} />
         <Text style={styles.greenBannerTitle}>back in a year if you stick to it</Text>
       </Rise>
+      <AutoNext after={6000} paused={wentBack.current} onDone={() => goTo(4)} />
       <TealButton label="Continue →" onPress={() => goTo(4)} />
     </ScrollView>
   );
@@ -145,6 +158,12 @@ export const ScreenPermissions: React.FC = () => {
   const { state, goTo, cheer } = useMomi();
   const { perms, ask } = usePermissions();
   const ok = allGranted(perms);
+  const done = () => (state.onboarded ? goTo(5, false) : cheer(`All set, ${state.answers.name || 'friend'}. I can watch your back now.`, 'refereeBear', () => goTo(13, false)));
+  useEffect(() => {
+    if (!ok) return;
+    const t = setTimeout(done, 700);
+    return () => clearTimeout(t);
+  }, [ok]);
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
@@ -159,7 +178,7 @@ export const ScreenPermissions: React.FC = () => {
         </Rise>
       ))}
       <View style={{ opacity: ok ? 1 : 0.4 }}>
-        <TealButton label="Continue →" onPress={() => ok && (state.onboarded ? goTo(5, false) : cheer(`All set, ${state.answers.name || 'friend'}. I can watch your back now.`, 'refereeBear', () => goTo(13, false)))} />
+        <TealButton label="Continue →" onPress={() => ok && done()} />
       </View>
     </ScrollView>
   );
@@ -174,10 +193,10 @@ export const ScreenPaywall: React.FC = () => {
       <View style={{ alignItems: 'center', marginTop: 16 }}><CharacterAvatar type="mamaMomi" size={160} cloudHalo showPhone={false} /></View>
       <Text style={styles.titleMd}>{locked ? 'Your free week has ended' : 'MOMI Premium'}</Text>
       <Text style={styles.subtitle}>{'Limits that stop you, real screen time\nand your time saved.'}</Text>
-      {[['Yearly', '$29.99 a year'], ['Monthly', '$4.99 a month']].map(([name, price]) => (
-        <Press key={name} onPress={() => setPlan(name)} style={[styles.modeCard, plan === name && styles.modeCardActive]}>
+      {[['Yearly', '$29.99 a year'], ['Monthly', '$4.99 a month']].map(([name, price], i) => (
+        <Rise key={name} delay={200 + i * 150}><Press onPress={() => setPlan(name)} style={[styles.modeCard, plan === name && styles.modeCardActive]}>
           <Text style={[styles.cardTitle, { flex: 1 }]}>{name}</Text><Text style={styles.cardDesc}>{price}</Text>
-        </Press>
+        </Press></Rise>
       ))}
       <TealButton label={locked ? `Subscribe ${plan.toLowerCase()}` : 'Start 7 days free'} onPress={() => (locked ? showToast('Payments are not switched on yet.') : startTrial())} />
       {!state.trialStart && <Text style={styles.subtitle}>We remind you the day before it ends. Nothing is charged automatically.</Text>}

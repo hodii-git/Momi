@@ -1,6 +1,18 @@
 package expo.modules.momiusage
 
 import android.app.*
+import android.widget.ImageView
+import android.widget.FrameLayout
+import android.view.animation.OvershootInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.text.style.ForegroundColorSpan
+import android.text.Spanned
+import android.text.SpannableString
+import android.graphics.drawable.GradientDrawable
+import android.graphics.Typeface
+import android.animation.ValueAnimator
+import android.animation.ObjectAnimator
+import android.animation.Animator
 import android.content.*
 import android.content.pm.ServiceInfo
 import android.graphics.Color
@@ -9,7 +21,6 @@ import android.os.*
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -49,29 +60,105 @@ class LimitService : Service() {
       // 0 is Sunday
       val dayOff = (clock.get(java.util.Calendar.DAY_OF_WEEK) - 1).toString() in prefs.getStringSet("offDays", emptySet())!!
       val over = !dayOff && used >= prefs.getInt("minutes", 120) * 60000L
-      if (front in apps && !paused && (bedtime || over)) show(if (bedtime) "It's bedtime\n\nThese apps are resting until morning." else "Time's up for today\n\nYou reached the limit you set.") else hide()
+      if (front in apps && !paused && (bedtime || over)) show(if (bedtime) "Shh, it's bedtime.\nThese apps are resting until morning." else "Time's up for today!\nYou hit the limit you set. Go enjoy something real.") else hide()
     } catch (e: Exception) { hide() }
     handler.postDelayed({ tick() }, 1500)
   }
 
+  private val running = mutableListOf<Animator>()
+
+  private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+  private fun round(color: Int, radius: Int) = GradientDrawable().apply { setColor(color); cornerRadius = dp(radius).toFloat() }
+
+  private fun loop(view: View, property: String, time: Long, vararg values: Float) =
+    ObjectAnimator.ofFloat(view, property, *values).apply {
+      duration = time
+      repeatCount = ValueAnimator.INFINITE
+      repeatMode = ValueAnimator.REVERSE
+      interpolator = AccelerateDecelerateInterpolator()
+      running.add(this)
+      start()
+    }
+
+  /** Momi bounces in, floats over pulsing rings and says why the app is covered. */
   private fun show(message: String) {
     if (cover != null) return
-    val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(Color.parseColor("#14213D")); setPadding(60, 60, 60, 60) }
-    layout.addView(TextView(this).apply { text = message; textSize = 24f; setTextColor(Color.WHITE); gravity = Gravity.CENTER })
-    layout.addView(Button(this).apply {
-      text = "Go to home screen"
+    val navy = Color.parseColor("#14213D")
+    val layout = LinearLayout(this).apply {
+      orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(28), dp(48), dp(28), dp(36))
+      background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.parseColor("#C9F2F7"), Color.parseColor("#F4FCFC"), Color.parseColor("#FFE3EC")))
+    }
+
+    val stage = FrameLayout(this).apply { clipChildren = false }
+    layout.clipChildren = false
+    repeat(3) { i ->
+      val ring = View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.parseColor("#3300C4C4")) } }
+      stage.addView(ring, FrameLayout.LayoutParams(dp(230), dp(230), Gravity.CENTER))
+      for (property in listOf("scaleX", "scaleY", "alpha")) {
+        running.add(ObjectAnimator.ofFloat(ring, property, if (property == "alpha") 1f else 0.8f, if (property == "alpha") 0f else 1.5f).apply {
+          duration = 2400; startDelay = i * 800L; repeatCount = ValueAnimator.INFINITE; start()
+        })
+      }
+    }
+    val momi = ImageView(this).apply {
+      setImageResource(R.drawable.momi_art)
+      background = round(Color.WHITE, 56)
+      clipToOutline = true
+    }
+    stage.addView(momi, FrameLayout.LayoutParams(dp(230), dp(230), Gravity.CENTER))
+    layout.addView(stage, LinearLayout.LayoutParams(-1, dp(310)))
+    loop(momi, "translationY", 1500, -dp(9).toFloat(), dp(9).toFloat())
+    loop(momi, "rotation", 2100, -3f, 3f)
+
+    val bubble = TextView(this).apply {
+      textSize = 21f; setTextColor(navy); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
+      background = round(Color.WHITE, 24); setPadding(dp(20), dp(20), dp(20), dp(20)); minLines = 4
+    }
+    layout.addView(bubble, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+    // Typed out letter by letter; the unwritten rest is invisible so the bubble keeps its size
+    running.add(ValueAnimator.ofInt(0, message.length).apply {
+      duration = message.length * 35L; startDelay = 500; interpolator = null
+      addUpdateListener {
+        val n = it.animatedValue as Int
+        bubble.text = SpannableString(message).apply { setSpan(ForegroundColorSpan(Color.TRANSPARENT), n, message.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+      }
+      bubble.text = SpannableString(message).apply { setSpan(ForegroundColorSpan(Color.TRANSPARENT), 0, message.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE) }
+      start()
+    })
+
+    val button = TextView(this).apply {
+      text = "Go to home screen"; textSize = 17f; setTextColor(Color.WHITE); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
+      background = round(Color.parseColor("#00B8B8"), 99); setPadding(0, dp(17), 0, dp(17))
       setOnClickListener {
         front = null
         hide()
         startActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       }
-    })
+    }
+    layout.addView(button, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(24) })
+    loop(button, "scaleX", 900, 1f, 1.035f)
+    loop(button, "scaleY", 900, 1f, 1.035f)
+
     getSystemService(WindowManager::class.java).addView(layout, WindowManager.LayoutParams(-1, -1,
-      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.OPAQUE))
+      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.OPAQUE))
     cover = layout
+
+    // Entrance
+    layout.alpha = 0f
+    layout.animate().alpha(1f).setDuration(250).start()
+    stage.scaleX = 0.2f; stage.scaleY = 0.2f; stage.translationY = dp(220).toFloat()
+    stage.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(750).setInterpolator(OvershootInterpolator(1.6f)).start()
+    listOf<View>(bubble, button).forEachIndexed { i, v ->
+      v.alpha = 0f; v.translationY = dp(60).toFloat()
+      v.animate().alpha(1f).translationY(0f).setStartDelay(350L + i * 250L).setDuration(450).setInterpolator(OvershootInterpolator()).start()
+    }
   }
 
   private fun hide() {
+    running.forEach { it.cancel() }
+    running.clear()
     cover?.let { getSystemService(WindowManager::class.java).removeView(it) }
     cover = null
   }
