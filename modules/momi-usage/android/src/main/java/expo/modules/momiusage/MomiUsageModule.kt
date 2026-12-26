@@ -63,6 +63,7 @@ class MomiUsageModule : Module() {
         .putStringSet("apps", apps.toSet()).putInt("minutes", minutes).putLong("until", until.toLong()).apply()
       val service = Intent(context, LimitService::class.java)
       if (until > System.currentTimeMillis() && apps.isNotEmpty()) context.startForegroundService(service) else context.stopService(service)
+      Unit
     }
   }
 }

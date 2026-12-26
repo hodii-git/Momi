@@ -14,7 +14,11 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
-      - run: cd android && ./gradlew assembleRelease
+      - name: Build
+        run: |
+          set -o pipefail
+          cd android
+          ./gradlew assembleRelease 2>&1 | tee ../build.log || { grep -E "^e: |error:|What went wrong|^> " -A2 ../build.log | head -30 | awk '{printf "%s%%0A", $0}' | sed "s/^/::error::/"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: momi-apk
