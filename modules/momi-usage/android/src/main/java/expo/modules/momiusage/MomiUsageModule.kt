@@ -1,0 +1,68 @@
+package expo.modules.momiusage
+
+import android.app.AppOpsManager
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.net.Uri
+import android.os.PowerManager
+import android.os.Process
+import android.provider.Settings
+import android.util.Base64
+import expo.modules.kotlin.modules.Module
+import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.ByteArrayOutputStream
+
+class MomiUsageModule : Module() {
+  private val context: Context get() = appContext.reactContext!!
+
+  override fun definition() = ModuleDefinition {
+    Name("MomiUsage")
+
+    AsyncFunction("apps") {
+      val pm = context.packageManager
+      pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+        .filter { it.activityInfo.packageName != context.packageName }
+        .distinctBy { it.activityInfo.packageName }
+        .map {
+          val bitmap = Bitmap.createBitmap(72, 72, Bitmap.Config.ARGB_8888)
+          it.loadIcon(pm).apply { setBounds(0, 0, 72, 72); draw(Canvas(bitmap)) }
+          val out = ByteArrayOutputStream()
+          bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+          mapOf("pkg" to it.activityInfo.packageName, "label" to it.loadLabel(pm).toString(),
+            "icon" to "data:image/png;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP))
+        }.sortedBy { (it["label"] as String).lowercase() }
+    }
+
+    Function("permissions") {
+      val ops = context.getSystemService(AppOpsManager::class.java)
+      @Suppress("DEPRECATION")
+      val mode = ops.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), context.packageName)
+      mapOf("usage" to (mode == AppOpsManager.MODE_ALLOWED), "overlay" to Settings.canDrawOverlays(context),
+        "battery" to context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName))
+    }
+
+    Function("request") { name: String ->
+      val own = Uri.parse("package:" + context.packageName)
+      val intent = when (name) {
+        "usage" -> Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
+        "overlay" -> Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, own)
+        else -> Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, own)
+      }
+      context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    // Index 0 is today
+    AsyncFunction("usage") { days: Int ->
+      (0 until days).map { usage(context, startOfDay(it), if (it == 0) System.currentTimeMillis() else startOfDay(it - 1)).millis.mapValues { e -> (e.value / 60000).toInt() } }
+    }
+
+    Function("watch") { apps: List<String>, minutes: Int, until: Double ->
+      context.getSharedPreferences("momi", Context.MODE_PRIVATE).edit()
+        .putStringSet("apps", apps.toSet()).putInt("minutes", minutes).putLong("until", until.toLong()).apply()
+      val service = Intent(context, LimitService::class.java)
+      if (until > System.currentTimeMillis() && apps.isNotEmpty()) context.startForegroundService(service) else context.stopService(service)
+    }
+  }
+}

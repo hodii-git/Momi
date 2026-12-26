@@ -1,59 +1,48 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { BackHandler, ScrollView, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { AppState, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
 import { useFonts, Fredoka_700Bold } from '@expo-google-fonts/fredoka';
 import { Nunito_600SemiBold, Nunito_800ExtraBold, Nunito_900Black } from '@expo-google-fonts/nunito';
-import { SCREENS } from './src/screens';
-import { TAB_PATHS } from './src/icons';
-import { C, F, Press, T } from './src/ui';
-
-const TABS = [[5, 'Home'], [10, 'Community'], [9, 'Progress'], [6, 'Profile']];
+import Usage from './modules/momi-usage';
+import Onboarding from './src/onboarding';
+import Main from './src/main';
+import { Paywall, Permissions, allGranted, usePermissions } from './src/parts';
+import { expired, load, save, trialEnd } from './src/store';
+import { Title } from './src/ui';
 
 export default function App() {
   const [fonts] = useFonts({ Fredoka_700Bold, Nunito_600SemiBold, Nunito_800ExtraBold, Nunito_900Black });
-  const [stack, setStack] = useState([1]);
-  const [state, setState] = useState({ mode: 'referee', apps: { tiktok: true, instagram: true, youtube: true }, limit: 120, email: '', rel: 'Friend', crew: 'mamaMomi' });
-  const [message, setMessage] = useState('');
-  const timer = useRef();
-  const screen = stack[stack.length - 1];
+  const [data, setData] = useState(null);
+  const [perms, refresh] = usePermissions();
+  const update = (patch) => setData((d) => ({ ...d, ...patch, updatedAt: Date.now(), synced: false }));
 
-  const go = (n) => setStack((h) => (h[h.length - 1] === n ? h : [...h, n]));
-  const back = (fallback) => setStack((h) => (h.length > 1 ? h.slice(0, -1) : [fallback]));
-  const set = (patch) => setState((s) => ({ ...s, ...patch }));
-  const toast = (m) => { setMessage(m); clearTimeout(timer.current); timer.current = setTimeout(() => setMessage(''), 2200); };
-
+  useEffect(() => { load().then(setData); }, []);
+  useEffect(() => { if (data) save(data); }, [data]);
   useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (stack.length < 2) return false;
-      back(1);
-      return true;
-    });
-    return () => sub.remove();
-  }, [stack.length]);
+    const touch = () => setData((d) => d && { ...d, lastSeen: Math.max(d.lastSeen, Date.now()) });
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && touch());
+    const timer = setInterval(touch, 60000);
+    return () => { sub.remove(); clearInterval(timer); };
+  }, []);
 
-  if (!fonts) return null;
-  const Screen = SCREENS[screen];
-  const tab = screen === 7 ? 10 : screen === 8 ? 5 : screen;
+  const locked = !!data && expired(data);
+  const active = !!data && data.onboarded && !locked && allGranted(perms);
+  useEffect(() => {
+    if (data) Usage.watch(data.apps.map((a) => a.pkg), data.limit, active ? trialEnd(data) : 0);
+  }, [active, data?.apps, data?.limit]);
+
+  if (!fonts || !data || !perms) return null;
   return (
     <SafeAreaProvider>
       <LinearGradient colors={['#E8FAFA', '#F4FCFD', '#FFFFFF']} style={{ flex: 1 }}>
         <StatusBar style="dark" />
         <SafeAreaView style={{ flex: 1 }}>
-          <ScrollView key={screen} keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: 8, paddingBottom: 24 }}>
-            <Screen go={go} back={back} s={state} set={set} toast={toast} />
-          </ScrollView>
-          {!!message && <View style={{ position: 'absolute', bottom: 90, alignSelf: 'center', backgroundColor: '#14213DE6', borderRadius: 99, paddingHorizontal: 18, paddingVertical: 10 }}><T s={13} f={F.bold} c={C.white}>{message}</T></View>}
-          {screen >= 5 && (
-            <View style={{ flexDirection: 'row', justifyContent: 'space-around', paddingVertical: 8, backgroundColor: '#FFFFFFD9' }}>
-              {TABS.map(([n, label]) => (
-                <Press key={n} onPress={() => go(n)} accessibilityRole="tab" style={{ alignItems: 'center', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 16, backgroundColor: tab === n ? '#00B8B822' : 'transparent' }}>
-                  <Svg width={22} height={22} viewBox="0 0 24 24"><Path d={TAB_PATHS[n]} fill={tab === n ? C.dark : '#7A8B9C'} /></Svg>
-                  <T s={11} f={F.bold} c={tab === n ? C.dark : '#7A8B9C'}>{label}</T>
-                </Press>))}
-            </View>)}
+          {locked ? <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', padding: 24 }}><Paywall locked /></ScrollView>
+            : !data.onboarded ? <Onboarding data={data} update={update} perms={perms} refresh={refresh} />
+            : !allGranted(perms) ? <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}><Title>MOMI needs these to carry on</Title><Permissions perms={perms} refresh={refresh} /></ScrollView>
+            : <Main data={data} update={update} />}
         </SafeAreaView>
       </LinearGradient>
     </SafeAreaProvider>
