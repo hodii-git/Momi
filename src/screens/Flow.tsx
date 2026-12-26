@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TextInput, ScrollView, FlatList, Image, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { View, ScrollView, FlatList, Image, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import Usage from '../../modules/momi-usage';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { BackButton, TealButton, SplashDrops, CloudFooter, AmbientBlobs, COLORS } from '../components/Common';

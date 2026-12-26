@@ -1,6 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, BackHandler } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { View, StyleSheet, BackHandler } from 'react-native';
+import { Text } from './src/components/Text';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Settings } from './src/screens/Settings';
+import { Frame } from './src/components/Frame';
 import { Cheer, Rise } from './src/components/Motion';
 import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall, ScreenPermissions } from './src/screens/Flow';
 import { StatusBar } from 'expo-status-bar';
@@ -63,14 +66,16 @@ const Router: React.FC = () => {
         return <ScreenPermissions />;
       case 15:
         return <ScreenPlan />;
+      case 16:
+        return <Settings />;
     }
   };
 
   if (!ready) return null;
-  if (speech) return <SafeAreaView style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} /></SafeAreaView>;
+  if (speech) return <View style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} /></View>;
 
   return (
-    <SafeAreaView style={styles.shell}>
+    <View style={styles.shell}>
       <StatusBar style="dark" />
       <Rise key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Rise>
       {!locked && <BottomTabBar />}
@@ -80,7 +85,7 @@ const Router: React.FC = () => {
           <Text style={styles.toastText}>{toastMessage}</Text>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 };
 
@@ -88,7 +93,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <MomiProvider>
-        <Router />
+        <Frame><Router /></Frame>
       </MomiProvider>
     </SafeAreaProvider>
   );

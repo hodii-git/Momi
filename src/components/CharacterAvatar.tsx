@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { TouchableOpacity, Animated, Easing, Text, View, StyleSheet } from 'react-native';
+import { TouchableOpacity, Animated, Easing, View, StyleSheet } from 'react-native';
+import { Text } from './Text';
 import Svg, { Path, Ellipse, Circle, Rect, G, Polygon, Defs, RadialGradient, LinearGradient, Stop } from 'react-native-svg';
 
 export type CharacterType =

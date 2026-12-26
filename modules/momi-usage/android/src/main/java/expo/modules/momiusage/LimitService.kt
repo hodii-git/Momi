@@ -39,15 +39,25 @@ class LimitService : Service() {
       val now = usage(this, startOfDay(0), System.currentTimeMillis())
       now.foreground?.let { front = it }
       val used = apps.sumOf { now.millis[it] ?: 0L }
-      if (front in apps && used >= prefs.getInt("minutes", 120) * 60000L) show() else hide()
+      val clock = java.util.Calendar.getInstance()
+      val minute = clock.get(java.util.Calendar.HOUR_OF_DAY) * 60 + clock.get(java.util.Calendar.MINUTE)
+      val from = prefs.getInt("bedStart", -1)
+      val to = prefs.getInt("bedEnd", -1)
+      // Bedtime may run past midnight
+      val bedtime = from >= 0 && if (from <= to) minute in from until to else minute >= from || minute < to
+      val paused = System.currentTimeMillis() < prefs.getLong("pausedUntil", 0)
+      // 0 is Sunday
+      val dayOff = (clock.get(java.util.Calendar.DAY_OF_WEEK) - 1).toString() in prefs.getStringSet("offDays", emptySet())!!
+      val over = !dayOff && used >= prefs.getInt("minutes", 120) * 60000L
+      if (front in apps && !paused && (bedtime || over)) show(if (bedtime) "It's bedtime\n\nThese apps are resting until morning." else "Time's up for today\n\nYou reached the limit you set.") else hide()
     } catch (e: Exception) { hide() }
     handler.postDelayed({ tick() }, 1500)
   }
 
-  private fun show() {
+  private fun show(message: String) {
     if (cover != null) return
     val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setBackgroundColor(Color.parseColor("#14213D")); setPadding(60, 60, 60, 60) }
-    layout.addView(TextView(this).apply { text = "Time's up for today\n\nYou reached the limit you set."; textSize = 24f; setTextColor(Color.WHITE); gravity = Gravity.CENTER })
+    layout.addView(TextView(this).apply { text = message; textSize = 24f; setTextColor(Color.WHITE); gravity = Gravity.CENTER })
     layout.addView(Button(this).apply {
       text = "Go to home screen"
       setOnClickListener {

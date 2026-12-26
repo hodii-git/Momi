@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 import { AppState as NativeState } from 'react-native';
 import Usage from '../../modules/momi-usage';
+import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { KNOWN, knownId, allGranted, usePermissions } from '../usage';
 import type { CharacterType } from '../components/CharacterAvatar';
@@ -35,6 +36,7 @@ interface MomiContextValue {
   cheer: (text: string, char: CharacterType, then: () => void) => void;
   speech: { text: string; char: CharacterType; then: () => void; id: number } | null;
   startTrial: () => void;
+  reset: () => void;
   locked: boolean;
   ready: boolean;
 }
@@ -54,6 +56,12 @@ const initialState: AppState = {
   onboarded: false,
   trialStart: 0,
   lastSeen: 0,
+  page: 'edit',
+  pausedUntil: 0,
+  offDays: [],
+  bedtime: { on: false, start: 22 * 60, end: 6 * 60 },
+  reminder: { on: false, time: 20 * 60 },
+  plan: 'Yearly',
 };
 
 const MomiContext = createContext<MomiContextValue | null>(null);
@@ -93,12 +101,19 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!ready) return;
     // TikTok ships under two package names
     const pkgs = state.apps.flatMap((a) => { const id = knownId(a.pkg); return id ? KNOWN[id] : [a.pkg]; });
-    Usage.watch(pkgs, state.dailyLimitMinutes, active ? trialEnd(state.trialStart) : 0);
-  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart]);
+    const bed = state.bedtime;
+    Usage.watch(pkgs, state.dailyLimitMinutes, active ? trialEnd(state.trialStart) : 0, state.pausedUntil, state.offDays, bed.on ? bed.start : -1, bed.on ? bed.end : -1);
+  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart, state.pausedUntil, state.offDays, state.bedtime]);
   // A permission switched off later brings the permissions screen back
   useEffect(() => {
-    if (ready && state.onboarded && perms && !allGranted(perms) && state.screen !== 14) setState((p) => ({ ...p, screen: 14 }));
+    if (ready && state.onboarded && perms && !allGranted(perms) && state.screen !== 14 && state.screen !== 1) setState((p) => ({ ...p, screen: 14 }));
   }, [ready, state.onboarded, perms, state.screen]);
+
+  const reset = useCallback(async () => {
+    await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    // The trial dates stay, so erasing does not start a new free week
+    setState((p) => ({ ...initialState, trialStart: p.trialStart, lastSeen: p.lastSeen }));
+  }, []);
 
   const startTrial = useCallback(() => {
     const now = Date.now();
@@ -184,6 +199,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         cheer,
         speech,
         startTrial,
+        reset,
         locked,
         ready,
       }}

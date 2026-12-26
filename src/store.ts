@@ -18,9 +18,9 @@ export const trialEnd = (start: number) => start + TRIAL_DAYS * DAY;
 export const expired = (start: number, lastSeen: number) => start > 0 && Math.max(Date.now(), lastSeen) >= trialEnd(start);
 
 export async function remindTrial(start: number) {
-  await Notifications.cancelAllScheduledNotificationsAsync();
   for (const [day, body] of [[6, 'Your free trial ends tomorrow.'], [7, 'Your free trial has ended. Open MOMI to continue.']] as const) {
     await Notifications.scheduleNotificationAsync({
+      identifier: `trial${day}`,
       content: { title: 'MOMI', body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(start + day * DAY) },
     });

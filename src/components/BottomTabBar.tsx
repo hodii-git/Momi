@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './Text';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { BlurView } from 'expo-blur';
 import { useMomi } from '../context/MomiContext';
@@ -49,9 +50,9 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
 
 export const BottomTabBar: React.FC = () => {
   const { state, goTo } = useMomi();
-  if (state.screen < 5 || state.screen > 10) return null;
+  if (state.screen < 5 || (state.screen > 10 && state.screen !== 16)) return null;
 
-  const activeTab: ScreenId = state.screen === 7 ? 10 : state.screen === 8 ? 5 : state.screen;
+  const activeTab: ScreenId = state.screen === 7 ? 10 : state.screen === 8 ? 5 : state.screen === 16 ? 6 : state.screen;
 
   return (
     <BlurView intensity={65} tint="light" style={styles.bar}>

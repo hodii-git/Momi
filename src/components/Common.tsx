@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Easing } from 'react-native';
+import { View, StyleSheet, Animated, Easing } from 'react-native';
+import { Text } from './Text';
 import Svg, { Path, Ellipse, Circle } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenId } from '../types';
@@ -158,7 +159,7 @@ const styles = StyleSheet.create({
   logoText: { fontWeight: '900', letterSpacing: -0.8, color: COLORS.teal },
   cloudFooter: { width: '100%', marginTop: 'auto' },
   backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  btnTealWrap: { borderRadius: 999, shadowColor: '#00B8B8', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.28, shadowRadius: 20, elevation: 6 },
+  btnTealWrap: { borderRadius: 999, boxShadow: '0px 10px 20px rgba(0,184,184,0.28)' },
   btnTeal: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
   btnTealText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
   btnOutline: { backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1.5, borderColor: '#DCECEF', borderRadius: 999, paddingVertical: 14, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },

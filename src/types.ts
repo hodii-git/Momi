@@ -1,4 +1,4 @@
-export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 export type ModeId = 'own' | 'together' | 'referee';
 export type AppId = 'tiktok' | 'instagram' | 'youtube';
 export type RelationshipType = 'Friend' | 'Parent' | 'Partner' | 'Other';
@@ -25,4 +25,10 @@ export interface AppState {
   onboarded: boolean;
   trialStart: number;
   lastSeen: number;
+  page: string;
+  pausedUntil: number;
+  offDays: number[];
+  bedtime: { on: boolean; start: number; end: number };
+  reminder: { on: boolean; time: number };
+  plan: 'Yearly' | 'Monthly';
 }

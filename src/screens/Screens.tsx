@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, ScrollView, StyleSheet, Image, Modal } from 'react-native';
+import { View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
+import { Text, TextInput } from '../components/Text';
 import Svg, { Circle } from 'react-native-svg';
 import { Press, AnimatedBars } from '../components/Motion';
 import { useUsage, knownId, KNOWN, email } from '../usage';
 import { DAY } from '../store';
 import { AppPicker } from './Flow';
+import { Frame } from '../components/Frame';
+import { ProfileHub } from './Settings';
 import { useMomi, CREW_GRID, fmtMins } from '../context/MomiContext';
 import {
   MomiLogo,
@@ -173,7 +176,7 @@ export const Screen3Limits: React.FC = () => {
         <TealButton label="Next →" onPress={next} style={{ marginTop: 22 }} />
       </View>
       <CloudFooter />
-      <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}><AppPicker onDone={() => setPicking(false)} /></Modal>
+      <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}><Frame><AppPicker onDone={() => setPicking(false)} /></Frame></Modal>
     </View>
   );
 };
@@ -272,7 +275,7 @@ export const Screen5Home: React.FC = () => {
             <Text style={styles.ringSub}>of {fmtMins(limit)}</Text>
           </View>
         </View>
-        <CharacterAvatar type="mamaMomi" size={160} showPhone />
+        <CharacterAvatar type={state.featuredCrewId as CharacterType} size={160} showPhone />
       </View>
       <View style={styles.glassCard}>
         <Text style={styles.cardTitle}>App Usage Today</Text>
@@ -295,50 +298,11 @@ export const Screen5Home: React.FC = () => {
 };
 
 export const Screen6Crew: React.FC = () => {
-  const { state, setFeaturedCrewId, showToast } = useMomi();
   const { streak } = useWeek();
-  const featured =
-    state.featuredCrewId === 'mamaMomi'
-      ? { id: 'mamaMomi' as CharacterType, name: 'Mama Momi', rarity: 'Rare' }
-      : (CREW_GRID.find((c) => c.id === state.featuredCrewId) as any) || { id: 'mamaMomi', name: 'Mama Momi', rarity: 'Rare' };
-
-  return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
-      <BackButton fallback={5} />
-      <Text style={styles.titleMd}>Your character crew</Text>
-      <Text style={styles.subtitle}>Collect, unlock and grow your crew!</Text>
-      <View style={styles.spotlight}>
-        <CharacterAvatar type={featured.id} size={120} showPhone={false} />
-        <Text style={styles.cardTitle}>{featured.name}</Text>
-        <Text style={styles.badgePill}>{featured.rarity} • Unlocked ✓</Text>
-      </View>
-      <View style={styles.crewGrid}>
-        {CREW_GRID.map((c) => (
-          <Press
-            key={c.id}
-            onPress={() => {
-              if (!c.unlocked && streak < 6) {
-                showToast('Stay under your limit 6 days running to unlock! 🔒');
-                return;
-              }
-              setFeaturedCrewId(c.id);
-            }}
-            style={[styles.crewCell, state.featuredCrewId === c.id && styles.modeCardActive]}
-          >
-            <CharacterAvatar type={(c.id === 'locked' && streak >= 6 ? 'fox' : c.id) as CharacterType} size={74} showPhone={false} interactive={false} />
-          </Press>
-        ))}
-      </View>
-      <View style={styles.glassCard}>
-        <Text style={styles.cardTitle}>🔥 {streak} Day Streak</Text>
-        <View style={styles.streakTrack}>
-          <View style={[styles.streakFill, { width: `${(Math.min(7, streak) / 7) * 100}%` }]} />
-        </View>
-      </View>
-    </ScrollView>
-  );
+  return <ProfileHub streak={streak} />;
 };
+
+export const useStreak = () => useWeek().streak;
 
 export const Screen7Leaderboard: React.FC = () => {
   const { goTo, state } = useMomi();
