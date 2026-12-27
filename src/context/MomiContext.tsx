@@ -172,6 +172,13 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const goBack = useCallback((fallback: ScreenId = 1) => move(() => {
     wentBack.current = true;
     setState((prev) => {
+      // During sign-up, Back always means the page before this one, even after the app was closed
+      if (!prev.onboarded && prev.screen !== 1) {
+        if (prev.screen === 11 && prev.question > 0) return { ...prev, history: [], question: prev.question - 1 };
+        const before: Partial<Record<ScreenId, ScreenId>> = { 11: 1, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: prev.selectedMode === 'own' ? 15 : 4, 13: 14 };
+        const screen = before[prev.screen];
+        if (screen) return { ...prev, history: [], screen, question: screen === 11 ? 9 : prev.question };
+      }
       const history = [...prev.history];
       const last = history.pop();
       return last ? { ...prev, history, screen: last.screen, question: last.question, page: last.page } : { ...prev, history, screen: fallback };
@@ -182,7 +189,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const back = useCallback(() => {
     if (leaving) { setLeaving(null); return true; }
     if (speech) { setSpeech(null); return true; }
-    if (state.history.length) { goBack(); return true; }
+    if (state.history.length || (!state.onboarded && state.screen !== 1)) { goBack(); return true; }
     if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
     return false;
   }, [leaving, speech, state.history.length, state.onboarded, state.screen, goBack, goTo, setLeaving]);

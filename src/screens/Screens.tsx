@@ -26,6 +26,7 @@ import {
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Ionicons } from '@expo/vector-icons';
+import { Coach } from '../components/Coach';
 import { RefreshScroll } from '../components/Refresh';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check, Chevron, HeroClouds, HeroMist, Sparks } from '../components/Decor';
@@ -254,6 +255,7 @@ export const Screen5Home: React.FC = () => {
         </Press>
       </View>
       <Text style={styles.homeHeading}>{state.answers.name ? `${state.answers.name}, your day, your time ✨` : 'Your day, your time ✨'}</Text>
+      <Coach />
       <View style={styles.ringRow}>
         <View style={styles.ringWrap}>
           <Svg width={144} height={144} viewBox="0 0 144 144">
@@ -293,7 +295,7 @@ export const Screen5Home: React.FC = () => {
         </ScrollView>
       </View>
       <View style={left > 0 ? styles.greenBanner : styles.redBanner}>
-        <Text style={left > 0 ? styles.greenBannerTitle : styles.redTitle}>{left > 0 ? `${left}m remaining • You're on track!` : 'Limit reached. Your apps are blocked.'}</Text>
+        <Text style={left > 0 ? styles.greenBannerTitle : styles.redTitle}>{left > 0 ? `${fmtMins(left)} remaining` : 'Limit reached. Your apps are blocked.'}</Text>
       </View>
       <Press onPress={() => goTo(9)} style={styles.glassCard}>
         <Text style={styles.cardTitle}>This week</Text>
@@ -321,6 +323,7 @@ export const Screen7Leaderboard: React.FC = () => {
       <BackButton fallback={10} />
       <Text style={styles.titleMd}>Less scroll, more life</Text>
       <Text style={styles.subtitle}>Compete with your partner and reach the top!</Text>
+      <Coach about="week" />
       <View style={styles.vsRow}>
         <CharacterAvatar type="mamaMomi" size={96} showPhone={false} />
         <Text style={styles.vsText}>VS</Text>
@@ -359,6 +362,7 @@ export const Screen8RefereeAlert: React.FC = () => {
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{name}'s progress</Text>
       <Text style={styles.subtitle}>{new Date().toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
+      <Coach />
       <View style={left <= 0 ? styles.redBanner : styles.greenBanner}>
         <Text style={left <= 0 ? styles.redTitle : styles.greenBannerTitle}>{left <= 0 ? '! Limit reached' : 'Within the limit'}</Text>
         <Text style={left <= 0 ? styles.redSub : styles.cardDesc}>{fmtMins(used)} · Limit: {fmtMins(limit)}</Text>
@@ -392,6 +396,7 @@ export const Screen9Progress: React.FC = () => {
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your week in focus</Text>
+      <Coach about="week" />
       <HabitTracker />
       <View style={styles.chartCard}>
         <AnimatedBars bars={bars} />
@@ -403,9 +408,7 @@ export const Screen9Progress: React.FC = () => {
         <Text style={styles.cardTitle}>App Breakdown</Text>
         <Text style={styles.cardDesc}>{share}</Text>
       </View>
-      <View style={styles.greenBanner}>
-        <Text style={styles.greenBannerTitle}>{totals[0] <= state.dailyLimitMinutes ? 'Great progress! 🎉' : 'Tomorrow is a fresh start 💪'}</Text>
-      </View>
+      <Coach about="week" />
     </RefreshScroll>
   );
 };
@@ -419,6 +422,7 @@ export const Screen10Community: React.FC = () => {
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{'Find your\naccountability circle'}</Text>
       <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
+      <Coach about="week" />
       <Press onPress={() => goTo(7)} style={styles.glassCard}>
         <View style={styles.squadRow}>
           <MomiGrid moods={['happy', 'hi', 'wow']} cols={3} width={306} cell={96} />

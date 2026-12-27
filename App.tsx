@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, BackHandler } from 'react-native';
 import { Text } from './src/components/Text';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Popup } from './src/components/Limits';
 import { TealButton, OutlineButton } from './src/components/Common';
@@ -104,11 +105,13 @@ const Router: React.FC = () => {
 
 export default function App() {
   return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
     <SafeAreaProvider>
       <MomiProvider>
         <Frame><Router /></Frame>
       </MomiProvider>
     </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

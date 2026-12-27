@@ -16,6 +16,7 @@ import { Page } from '../components/Page';
 import { Press, Rise, AnimatedBars, CountUp, AutoNext, Timer } from '../components/Motion';
 import { PERMS, Picked, allGranted, usePermissions } from '../usage';
 import { styles } from './Screens';
+import { reply, shock } from '../messages';
 
 type Question = {
   key: string; title: string; sub: string; options?: string[]; multi?: boolean; numeric?: boolean; placeholder?: string;
@@ -87,7 +88,7 @@ export const ScreenQuestions: React.FC = () => {
   const answer = (v: any) => set({ answers: { ...state.answers, [q.key]: v } });
   const age = Number(value);
   const ok = q.key === 'age' ? age >= 13 && age < 120 : q.multi ? value.length > 0 : String(value).trim().length > 1 || (!!q.options && !!value);
-  const next = (v: any = value) => cheer(q.say(typeof v === 'string' ? v.trim() : v, (state.answers.name || '').trim()), q.char, () => {
+  const next = (v: any = value) => cheer(reply(q.key, { ...state.answers, [q.key]: typeof v === 'string' ? v.trim() : v }), q.char, () => {
     if (i < QUESTIONS.length - 1) step(i + 1);
     else goTo(12);
   });
@@ -146,10 +147,12 @@ function Figure({ colors, icon, to, suffix, caption }: { colors: [string, string
   );
 }
 
+const shocked = new Set<string>();
+
 /** Where the time goes if nothing changes. */
 export const ScreenProjection: React.FC = () => {
-  const { state, goTo, wentBack } = useMomi();
-  const [working, setWorking] = useState(!wentBack.current);
+  const { state, goTo, wentBack, cheer } = useMomi();
+  const [working, setWorking] = useState(!wentBack.current && !shocked.has(state.answers.name));
   const hours = Number(state.answers.hours || 4);
   const age = Number(state.answers.age || 25);
   const perYear = Math.round((hours * 365) / 24);
@@ -159,14 +162,14 @@ export const ScreenProjection: React.FC = () => {
       <View style={local.working}>
         <Hero mood="scroll" size={260} height={250} />
         <Loader size={18} />
-        <Timer after={2600} onDone={() => setWorking(false)} />
+        <Timer after={2600} onDone={() => { shocked.add(state.answers.name); setWorking(false); cheer(shock(state.answers), 'mamaMomi', () => {}); }} />
         <View style={local.waveBottom}><Wave /></View>
       </View>
     );
   }
   return (
     <Page clouds plain footerStyle={local.footer} top={top(11)}
-      footer={<><AutoNext after={7000} paused={wentBack.current} onDone={() => goTo(2)} /><TealButton big label="Change that →" onPress={() => goTo(2)} /></>}>
+      footer={<><AutoNext after={7000} paused={wentBack.current} onDone={() => goTo(2)} /><TealButton big label="Oh no, fix that for me →" onPress={() => goTo(2)} /></>}>
       <Head title={`${state.answers.name || 'Friend'}, at this pace`} sub="Days spent scrolling and on your phone" />
       <Rise delay={120} style={local.card}>
         <AnimatedBars bars={spans.map((y, i) => ({ d: `${y}y`, h: (y / 20) * 100, color: ['#05BFC9', '#2AA9E0', '#FFB020', '#FF6B6B'][i], value: `${perYear * y}d` }))} />
