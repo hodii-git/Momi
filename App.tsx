@@ -2,6 +2,8 @@ import React from 'react';
 import { View, StyleSheet, BackHandler } from 'react-native';
 import { Text } from './src/components/Text';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Popup } from './src/components/Limits';
+import { TealButton, OutlineButton } from './src/components/Common';
 import { Settings } from './src/screens/Settings';
 import { Frame } from './src/components/Frame';
 import { Cheer, Slide } from './src/components/Motion';
@@ -23,16 +25,20 @@ import {
 } from './src/screens/Screens';
 
 const Router: React.FC = () => {
-  const { state, toastMessage, speech, locked, ready, goBack } = useMomi();
+  const { state, toastMessage, speech, locked, ready, back, leaving, setLeaving, guard } = useMomi();
 
   React.useEffect(() => {
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (!state.history.length) return false;
-      goBack();
-      return true;
-    });
+    const sub = BackHandler.addEventListener('hardwareBackPress', back);
     return () => sub.remove();
-  }, [state.history, goBack]);
+  }, [back]);
+
+  const leave = (keep: boolean) => {
+    const go = leaving;
+    if (keep) guard.current?.save(true);
+    guard.current = null;
+    setLeaving(null);
+    go?.();
+  };
 
   const renderScreen = () => {
     switch (state.screen) {
@@ -79,6 +85,12 @@ const Router: React.FC = () => {
       <StatusBar style="dark" />
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
+      {leaving && (
+        <Popup title="Save your changes?" body="You have changes that are not saved yet.">
+          <TealButton label="Save changes" disabled={!guard.current?.valid} onPress={() => leave(true)} />
+          <OutlineButton label="Discard" onPress={() => leave(false)} />
+        </Popup>
+      )}
       {toastMessage && (
         <View style={styles.toast} pointerEvents="none">
           <View style={styles.toastDot} />

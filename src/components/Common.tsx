@@ -72,10 +72,10 @@ export const BackButton: React.FC<{ fallback: ScreenId }> = ({ fallback }) => {
   );
 };
 
-export const TealButton: React.FC<{ label: string; onPress: () => void; style?: any }> = ({ label, onPress, style }) => (
-  <Press onPress={onPress} activeOpacity={0.9} style={[styles.btnTealWrap, style]}>
-    <LinearGradient colors={['#00C4C4', '#00B0B0']} style={styles.btnTeal}>
-      <Text style={styles.btnTealText}>{label}</Text>
+export const TealButton: React.FC<{ label: string; onPress: () => void; style?: any; disabled?: boolean }> = ({ label, onPress, style, disabled }) => (
+  <Press onPress={onPress} disabled={disabled} activeOpacity={0.9} style={[styles.btnTealWrap, disabled && { boxShadow: 'none' }, style]}>
+    <LinearGradient colors={disabled ? ['#D5E3E7', '#D5E3E7'] : ['#00C4C4', '#00B0B0']} style={styles.btnTeal}>
+      <Text style={[styles.btnTealText, disabled && { color: '#8A9BA8' }]}>{label}</Text>
     </LinearGradient>
   </Press>
 );

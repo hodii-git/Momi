@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Modal, StyleSheet, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { Press, Rise } from './Motion';
 import { AppIcon, TealButton, OutlineButton } from './Common';
@@ -39,8 +39,8 @@ function Stepper({ value, onStep }: { value: string; onStep: (d: number) => void
   );
 }
 
-/** One total for all chosen apps, plus an optional limit for each. Nothing changes until Save. */
-export function LimitEditor({ saveLabel, onSaved }: { saveLabel: string; onSaved: (total: number) => void }) {
+/** One total for all chosen apps, plus an optional limit for each. Nothing changes until save(). */
+export function useLimitEditor(onSaved: (total: number) => void) {
   const { state, set, showToast } = useMomi();
   const [base, setBase] = useState(state.dailyLimitMinutes);
   const [each, setEach] = useState<Record<string, number>>(state.appLimits);
@@ -64,13 +64,14 @@ export function LimitEditor({ saveLabel, onSaved }: { saveLabel: string; onSaved
     if (value < 15) delete next[pkg]; else next[pkg] = Math.min(720, value);
     change(base, next);
   };
-  const save = () => {
+  const save = (quiet?: boolean) => {
     if (!state.apps.length) return showToast('Pick at least one app');
     set({ dailyLimitMinutes: total, appLimits: picked(each) });
-    setSaved(total);
+    if (quiet === true) showToast('Saved ✓'); else setSaved(total);
   };
+  const dirty = total !== state.dailyLimitMinutes || JSON.stringify(picked(each)) !== JSON.stringify(picked(state.appLimits));
 
-  return (
+  const cards = (
     <View style={{ gap: 10 }}>
       <View style={styles.card}>
         <Text style={styles.caption}>Total for all chosen apps</Text>
@@ -79,6 +80,7 @@ export function LimitEditor({ saveLabel, onSaved }: { saveLabel: string; onSaved
       </View>
       <View style={styles.card}>
         <Text style={styles.caption}>Time for each app</Text>
+        <ScrollView style={{ maxHeight: ROW * 5 }} nestedScrollEnabled>
         {state.apps.map((a) => (
           <View key={a.pkg} style={styles.row}>
             <Icon app={a} size={34} />
@@ -86,10 +88,13 @@ export function LimitEditor({ saveLabel, onSaved }: { saveLabel: string; onSaved
             <Stepper value={each[a.pkg] ? fmtMins(each[a.pkg]) : 'Shared'} onStep={(d) => stepApp(a.pkg, d)} />
           </View>
         ))}
+        </ScrollView>
         <Text style={styles.note}>“Shared” apps use what is left of the total.</Text>
       </View>
-      <TealButton label={saveLabel} onPress={save} />
-
+    </View>
+  );
+  const popups = (
+    <>
       {over && (
         <Popup title="You’ve hit your total" body={`Your app times add up to ${fmtMins(sum(over.each))}, but your total for all apps is ${fmtMins(over.base)}.`}>
           <TealButton label="Adjust total automatically" onPress={() => { setAuto(true); setBase(over.base); setEach(over.each); setOver(null); }} />
@@ -101,15 +106,18 @@ export function LimitEditor({ saveLabel, onSaved }: { saveLabel: string; onSaved
           <TealButton label="Great" onPress={() => { setSaved(null); setAuto(false); setBase(saved); onSaved(saved); }} />
         </Popup>
       )}
-    </View>
+    </>
   );
+  return { cards, popups, save, dirty };
 }
+
+export const ROW = 50;
 
 const styles = StyleSheet.create({
   card: { backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 22, borderWidth: 1.5, borderColor: '#E8F3F5', padding: 14, gap: 10 },
   caption: { textAlign: 'center', fontWeight: '700', color: '#64748B' },
   note: { textAlign: 'center', fontSize: 11, fontWeight: '700', color: '#009D9D' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, height: ROW },
   name: { flex: 1, fontSize: 14, fontWeight: '800', color: '#14213D' },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   step: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#E6F7F7', alignItems: 'center', justifyContent: 'center' },

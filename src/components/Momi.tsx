@@ -1,32 +1,35 @@
 import React, { useState } from 'react';
-import { Image, View } from 'react-native';
+import { View } from 'react-native';
 import { WebView } from 'react-native-webview';
-import { STILLS, Mood } from './stills';
 
-export type { Mood };
+export type Mood = 'idle' | 'hi' | 'happy' | 'great' | 'clap' | 'talk' | 'wink' | 'sleep' | 'moody' | 'wow' | 'sad' | 'bad' | 'scroll' | 'toomuch' | 'congrats' | 'hooray' | 'bored';
 
-/** The live Momi rig. A still of the same pose shows until it has loaded, and serves small sizes. */
-export const Momi: React.FC<{ mood: Mood; size: number; live?: boolean }> = ({ mood, size, live }) => {
+/** The rig from momi.html. It is always moving; nothing is shown until it has loaded. */
+function Rig({ hash, width, height }: { hash: string; width: number; height: number }) {
   const [loaded, setLoaded] = useState(false);
-  const width = size * 1.2;
-  const height = (width * 660) / 760;
   return (
-    <View pointerEvents="none" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width, height }}>
-        {!(live && loaded) && <Image source={STILLS[mood]} style={{ width, height }} resizeMode="contain" />}
-        {live && (
-          <WebView
-            key={mood}
-            source={{ uri: `file:///android_asset/momi.html#${mood}` }}
-            originWhitelist={['*']}
-            allowFileAccess
-            scrollEnabled={false}
-            androidLayerType="hardware"
-            onLoadEnd={() => setTimeout(() => setLoaded(true), 250)}
-            style={{ position: 'absolute', width, height, backgroundColor: 'transparent', opacity: loaded ? 1 : 0 }}
-          />
-        )}
-      </View>
+    <View pointerEvents="none" style={{ width, height }}>
+      <WebView
+        key={hash}
+        source={{ uri: `file:///android_asset/momi.html#${hash}` }}
+        originWhitelist={['*']}
+        allowFileAccess
+        scrollEnabled={false}
+        androidLayerType="hardware"
+        onLoadEnd={() => setTimeout(() => setLoaded(true), 150)}
+        style={{ width, height, backgroundColor: 'transparent', opacity: loaded ? 1 : 0 }}
+      />
     </View>
   );
-};
+}
+
+export const Momi = ({ mood, size }: { mood: Mood; size: number }) => (
+  <View pointerEvents="none" style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+    <Rig hash={mood} width={size * 1.2} height={(size * 1.2 * 660) / 760} />
+  </View>
+);
+
+/** Several Momis drawn by a single view, which is much lighter than one view each. */
+export const MomiGrid = ({ moods, cols, width, cell }: { moods: Mood[]; cols: number; width: number; cell: number }) => (
+  <Rig hash={`grid:${cols}:${moods.join(',')}`} width={width} height={Math.ceil(moods.length / cols) * cell} />
+);

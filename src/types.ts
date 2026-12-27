@@ -12,7 +12,7 @@ export interface CrewMember {
 
 export interface AppState {
   screen: ScreenId;
-  history: ScreenId[];
+  history: { screen: ScreenId; question: number; page: string }[];
   selectedMode: ModeId;
   selectedApps: Record<AppId, boolean>;
   dailyLimitMinutes: number;

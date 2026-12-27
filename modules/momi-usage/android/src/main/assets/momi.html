@@ -250,6 +250,15 @@ cv.addEventListener('pointerdown',()=>set(mood==='sleep'?'idle':'happy'));
 
 function star(x,y,r,c){g.fillStyle=c;g.beginPath();for(let k=0;k<8;k++){const q=k%2?r*.28:r,t=k*PI/4;g.lineTo(x+Math.cos(t)*q,y+sin(t)*q)}g.fill()}
 
+const feet={};
+function foot(k){
+  if(feet[k])return feet[k];
+  const im=img[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;
+  const x=c.getContext('2d');x.drawImage(im,0,0);
+  const top=Math.floor(im.height*.9),d=x.getImageData(0,top,im.width,im.height-top).data;let lo=im.width,hi=0;
+  for(let i=3;i<d.length;i+=4)if(d[i]>128){const px=(i>>2)%im.width;lo=Math.min(lo,px);hi=Math.max(hi,px)}
+  return feet[k]=hi>lo?(lo+hi)/2:im.width/2;
+}
 function draw(){
   const D=M[mood],pose=D.pose,r=R[pose],base=img[pose],[ax,ay]=r.at,age=T-since,q=act(D.act,T);
   // face is painted on the drawing first, so it moves with the head
@@ -262,10 +271,10 @@ function draw(){
 
   g.setTransform(cv.width/760,0,0,cv.width/760,0,0);g.clearRect(0,0,760,660);g.imageSmoothingQuality='high';
   // placed so the flat bottom stays on one line
-  const x=clamp(378-ax,8,736-base.width),y=636-base.height;
+  const mid=foot(pose),x=clamp(380-mid,2,Math.max(2,758-base.width)),y=636-base.height;
   const h=age%(D.party?.9:1.2),hop=D.hop&&h<.5&&(D.party||age<2.5)?sin(h/.5*PI)*(D.party?16:20):0;
   const pop=age<.35?sin(age/.35*PI)*.045:0;
-  g.fillStyle='rgba(0,90,110,.14)';g.beginPath();g.ellipse(x+ax,638,190-hop,10,0,0,7);g.fill();
+  g.fillStyle='rgba(0,90,110,.14)';g.beginPath();g.ellipse(x+mid,638,190-hop,10,0,0,7);g.fill();
   g.save();g.translate(x+ax+q.body.x,636-hop);g.rotate(q.body.rot);g.scale(1+pop,1-pop);g.translate(-ax,-base.height);
   if(gl){const m=bend(pose,q);start(m);render(m,tex2d);
    if(r.cut)for(const a in r.arms){render(armMesh(pose,a,q),layer(pose+'_'+a,m))}
@@ -277,9 +286,28 @@ function draw(){
   if(D.zzz)for(let k=0;k<3;k++){const v=(T*.35+k/3)%1;g.globalAlpha=1-v;g.font='900 '+(30+v*38)+'px system-ui';g.fillStyle='#067a85';g.fillText('z',560+v*110,200-v*150);g.globalAlpha=1}
   if(D.hearts)for(let k=0;k<3;k++){const v=(T*.3+k/3)%1,hx=570+k*45+sin(T*2+k)*10,hy=340-v*240,s=15+v*9;g.globalAlpha=sin(v*PI);g.fillStyle='#ff5a9d';g.beginPath();g.moveTo(hx,hy+s);g.bezierCurveTo(hx-s*2,hy-s*.3,hx-s*.7,hy-s*1.5,hx,hy-s*.5);g.bezierCurveTo(hx+s*.7,hy-s*1.5,hx+s*2,hy-s*.3,hx,hy+s);g.fill();g.globalAlpha=1}
 }
+let GRID=null,view=null,vg=null,COLS=1,PARTY=[];
+function setup(){
+  const p=location.hash.slice(1).split(':');if(p[0]!=='grid')return;
+  COLS=+p[1];GRID=p[2].split(',');
+  view=document.createElement('canvas');view.style.cssText='width:100vw;height:100vh;aspect-ratio:auto;max-height:none';vg=view.getContext('2d');
+  cv.style.display='none';document.body.appendChild(view);
+}
+setup();
 let last=0;
+function grid(){
+  const w=Math.round(innerWidth*(devicePixelRatio||1)),h=Math.round(innerHeight*(devicePixelRatio||1));
+  if(!w)return;if(view.width!==w||view.height!==h){view.width=w;view.height=h}
+  const cw=w/COLS,ch=h/Math.ceil(GRID.length/COLS),px=Math.min(cw,ch*760/660);
+  if(cv.width!==Math.round(px)){cv.width=Math.round(px);cv.height=Math.round(px*660/760)}
+  vg.clearRect(0,0,w,h);const t=T;
+  GRID.forEach((m,i)=>{mood=m;since=-9;T=t+i*.7;bits=M[m].party?PARTY:[];draw();
+    vg.drawImage(cv,(i%COLS)*cw+(cw-cv.width)/2,Math.floor(i/COLS)*ch+(ch-cv.height)/2)});
+  T=t;
+}
 function loop(ms){
   const dt=Math.min(.05,(ms-last)/1000||.016);last=ms;T+=dt;
+  if(GRID){if(!PARTY.length){set('hooray',1e9);PARTY=bits}for(const p of PARTY){p.y+=p.v*dt;p.a+=p.s*dt;if(p.y>680)p.y=-20}grid();requestAnimationFrame(loop);return}
   const s=Math.round(cv.clientWidth*(devicePixelRatio||1));if(s&&cv.width!==s){cv.width=s;cv.height=Math.round(s*660/760)}
   if(mood!=='idle'&&T>until)set('idle');
   for(const p of bits){p.y+=p.v*dt;p.a+=p.s*dt;if(p.y>680)p.y=-20}

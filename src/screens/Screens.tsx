@@ -6,12 +6,12 @@ import { Press, AnimatedBars, Rise } from '../components/Motion';
 import { useUsage, knownId, minutesOf, email } from '../usage';
 import { won, stats, keyAgo } from '../history';
 import { HabitTracker, WeekDots } from '../components/Habits';
-import { LimitEditor, Icon } from '../components/Limits';
+import { useLimitEditor, Icon, ROW } from '../components/Limits';
 import { DAY } from '../store';
-import { AppPicker } from './Flow';
+import { AppPickerPage } from './Flow';
 import { Frame } from '../components/Frame';
 import { ProfileHub } from './Settings';
-import { useMomi, CREW_GRID, fmtMins } from '../context/MomiContext';
+import { useMomi, fmtMins } from '../context/MomiContext';
 import {
   MomiLogo,
   SplashDrops,
@@ -24,6 +24,8 @@ import {
   COLORS,
 } from '../components/Common';
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
+import { MomiGrid } from '../components/Momi';
+import { Page } from '../components/Page';
 import { AppId, RelationshipType } from '../types';
 
 function useWeek() {
@@ -46,22 +48,19 @@ export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
   const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => { set({ question: 0 }); goTo(11); });
   return (
-    <View style={styles.screen}>
-      <AmbientBlobs />
+    <Page clouds scroll={false} footer={<TealButton label="Sign up →" onPress={signUp} />}>
       <View style={styles.centerTop}>
         <MomiLogo fontSize={38} />
       </View>
       <Rise delay={100} style={styles.heroWrap}>
-        <CharacterAvatar type="mamaMomi" size={240} cloudHalo showPhone />
+        <CharacterAvatar type="mamaMomi" size={240} />
       </Rise>
-      <Rise delay={300} style={styles.px28}>
+      <Rise delay={300} style={{ gap: 4 }}>
         <Text style={styles.titleLg}>{'Make time\nyours again'}</Text>
         <Text style={styles.subtitle}>{'Track. Limit. Get help.\nBuild better habits.'}</Text>
-        <TealButton label="Sign up →" onPress={signUp} style={{ marginTop: 22 }} />
-        <OutlineButton label="Log in" onPress={() => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } }} style={{ marginTop: 12 }} />
+        <OutlineButton label="Log in" onPress={() => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } }} style={{ marginTop: 18 }} />
       </Rise>
-      <CloudFooter />
-    </View>
+    </Page>
   );
 };
 
@@ -75,17 +74,16 @@ export const Screen2Mode: React.FC = () => {
   ];
 
   return (
-    <View style={styles.screen}>
-      <AmbientBlobs />
-      <View style={styles.topRow}>
+    <Page clouds footer={<TealButton label="Continue →" onPress={() => next()} />}
+      top={<View style={styles.topRow}>
         <BackButton fallback={1} />
         <Press onPress={() => { setSelectedMode('own'); goTo(3); }}>
           <Text style={styles.skip}>skip</Text>
         </Press>
-      </View>
+      </View>}>
       <Text style={styles.titleMd}>{'How do you want\nto make a change?'}</Text>
       <Text style={styles.subtitle}>Pick what works for you:</Text>
-      <View style={styles.gap12}>
+      <View style={{ gap: 12 }}>
         {modes.map((m) => {
           const active = state.selectedMode === m.id;
           return (
@@ -104,18 +102,15 @@ export const Screen2Mode: React.FC = () => {
           );
         })}
       </View>
-      <View style={styles.px24}>
-        <TealButton label="Continue →" onPress={() => next()} style={{ marginTop: 18 }} />
-      </View>
-      <CloudFooter />
-    </View>
+    </Page>
   );
 };
 
 export const Screen3Limits: React.FC = () => {
-  const { state, toggleApp, goTo, cheer } = useMomi();
+  const { state, set, toggleApp, goTo, cheer } = useMomi();
   const [picking, setPicking] = useState(false);
   const next = (total: number) => cheer(`${fmtMins(total)} a day it is, ${state.answers.name}. Look what that wins you.`, 'panda', () => goTo(15));
+  const limits = useLimitEditor(next);
   const apps: { id: AppId; name: string }[] = [
     { id: 'tiktok', name: 'TikTok' },
     { id: 'instagram', name: 'Instagram' },
@@ -123,15 +118,11 @@ export const Screen3Limits: React.FC = () => {
   ];
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 16 }}>
-      <AmbientBlobs />
-      <View style={styles.topRow}>
-        <BackButton fallback={2} />
-        <SplashDrops />
-      </View>
+    <Page footer={<TealButton label="Save and continue →" disabled={!state.apps.length} onPress={() => limits.save()} />}
+      top={<View style={styles.topRow}><BackButton fallback={2} /><SplashDrops /></View>}>
       <Text style={styles.titleMd}>Set your limits</Text>
       <Text style={styles.subtitle}>{'Choose the apps you want\nto monitor and set a daily goal.'}</Text>
-      <View style={[styles.appsRow, { flexWrap: 'wrap', gap: 14 }]}>
+      <View style={[styles.appsRow, { flexWrap: 'wrap', gap: 14, paddingHorizontal: 0, marginTop: 0 }]}>
         {apps.map((a) => {
           const on = state.apps.some((x) => knownId(x.pkg) === a.id);
           return (
@@ -153,11 +144,12 @@ export const Screen3Limits: React.FC = () => {
       <Press onPress={() => setPicking(true)} style={styles.addMore}>
         <Text style={styles.addMoreText}>+ Add more</Text>
       </Press>
-      <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
-        <LimitEditor saveLabel="Save and continue →" onSaved={next} />
-      </View>
-      <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}><Frame><AppPicker onDone={() => setPicking(false)} /></Frame></Modal>
-    </ScrollView>
+      {limits.cards}
+      {limits.popups}
+      <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
+        <Frame><AppPickerPage value={state.apps} onChange={(apps) => set({ apps })} onDone={() => setPicking(false)} /></Frame>
+      </Modal>
+    </Page>
   );
 };
 
@@ -176,20 +168,20 @@ export const Screen4Referee: React.FC = () => {
   const rels: RelationshipType[] = ['Friend', 'Parent', 'Partner', 'Other'];
 
   return (
-    <View style={styles.screen}>
-      <AmbientBlobs />
-      <View style={styles.topRow}>
-        <BackButton fallback={3} />
-        <SplashDrops />
-      </View>
+    <Page clouds footer={<TealButton label={to || required ? 'Send Invitation →' : 'Continue without one →'} disabled={!ok} onPress={invite} />}
+      top={<View style={styles.topRow}><BackButton fallback={3} /><SplashDrops /></View>}>
       <Text style={styles.titleMd}>{'A little backup\nhelps'}</Text>
       <Text style={styles.subtitle}>{'Invite a friend, parent or anyone\nyou trust to be your referee.'}</Text>
-      <View style={styles.px24}>
+      <View>
         <TextInput
           value={state.refereeEmail}
           onChangeText={setRefereeEmail}
           placeholder="Enter their email address"
           placeholderTextColor="#94A3B8"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          returnKeyType="go"
+          onSubmitEditing={invite}
           style={styles.input}
         />
         <Text style={styles.relLabel}>Relationship</Text>
@@ -207,11 +199,9 @@ export const Screen4Referee: React.FC = () => {
             );
           })}
         </View>
-        <View style={{ marginTop: 26, opacity: ok ? 1 : 0.4 }}><TealButton label={to || required ? 'Send Invitation →' : 'Continue without one →'} onPress={invite} /></View>
         {required && !valid && <Text style={styles.subtitle}>A referee needs an email address so your reports can reach them.</Text>}
       </View>
-      <CloudFooter />
-    </View>
+    </Page>
   );
 };
 
@@ -259,8 +249,9 @@ export const Screen5Home: React.FC = () => {
       </View>
       <View style={styles.glassCard}>
         <Text style={styles.cardTitle}>App Usage Today</Text>
+        <ScrollView style={{ maxHeight: ROW * 5 }} nestedScrollEnabled showsVerticalScrollIndicator>
         {rows.map((item) => (
-          <Press key={item.pkg} onPress={() => goTo(9)} style={styles.usageRow}>
+          <Press key={item.pkg} onPress={() => goTo(9)} style={[styles.usageRow, { height: ROW }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Icon app={item} size={32} />
               <Text style={styles.usageName}>{item.label}</Text>
@@ -268,6 +259,7 @@ export const Screen5Home: React.FC = () => {
             <Text style={[styles.usageTime, state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg] && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}{state.appLimits[item.pkg] ? ` / ${fmtMins(state.appLimits[item.pkg])}` : ''} ›</Text>
           </Press>
         ))}
+        </ScrollView>
       </View>
       <View style={left > 0 ? styles.greenBanner : styles.redBanner}>
         <Text style={left > 0 ? styles.greenBannerTitle : styles.redTitle}>{left > 0 ? `${left}m remaining • You're on track!` : 'Limit reached. Your apps are blocked.'}</Text>
@@ -398,9 +390,7 @@ export const Screen10Community: React.FC = () => {
       <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
       <Press onPress={() => goTo(7)} style={styles.glassCard}>
         <View style={styles.squadRow}>
-          <CharacterAvatar type="panda" size={76} interactive={false} />
-          <CharacterAvatar type="mamaMomi" size={92} showPhone={false} interactive={false} />
-          <CharacterAvatar type="peacock" size={76} interactive={false} />
+          <MomiGrid moods={['happy', 'hi', 'wow']} cols={3} width={306} cell={96} />
         </View>
         <Text style={styles.cardTitle}>Momi Squad</Text>
         <Text style={styles.cardDesc}>Online circles are coming soon ›</Text>
@@ -410,9 +400,7 @@ export const Screen10Community: React.FC = () => {
         <Text style={styles.cardDesc}>{under} of the last 7 days under your limit ›</Text>
       </Press>
       <View style={styles.trioRow}>
-        <CharacterAvatar type="refereeBear" size={104} />
-        <CharacterAvatar type="octopus" size={96} />
-        <CharacterAvatar type="panda" size={104} />
+        <MomiGrid moods={['great', 'clap', 'happy']} cols={3} width={350} cell={110} />
       </View>
     </ScrollView>
   );
@@ -443,7 +431,7 @@ export const styles = StyleSheet.create({
   appLabel: { fontSize: 12, fontWeight: '700', color: COLORS.navy },
   addMore: { alignSelf: 'center', marginTop: 14, paddingHorizontal: 20, paddingVertical: 8, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#DCECEF' },
   addMoreText: { fontWeight: '800', color: COLORS.navy, fontSize: 13 },
-  glassCard: { marginHorizontal: 20, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 22, borderWidth: 1.5, borderColor: '#E8F3F5', padding: 16, gap: 8 },
+  glassCard: { backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 22, borderWidth: 1.5, borderColor: '#E8F3F5', padding: 16, gap: 8 },
   limitCaption: { textAlign: 'center', fontWeight: '700', color: COLORS.slate },
   stepperRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 6 },
   stepBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E6F7F7', alignItems: 'center', justifyContent: 'center' },

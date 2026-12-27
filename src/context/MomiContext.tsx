@@ -6,19 +6,9 @@ import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { KNOWN, knownId, allGranted, usePermissions, useUsage, minutesOf } from '../usage';
 import { keyAgo } from '../history';
 import type { CharacterType } from '../components/CharacterAvatar';
-import { AppState, ScreenId, ModeId, AppId, RelationshipType, CrewMember } from '../types';
+import { AppState, ScreenId, ModeId, AppId, RelationshipType } from '../types';
 
-export const CREW_GRID: CrewMember[] = [
-  { id: 'refereeBear', name: 'Coach Bear', rarity: 'Epic', unlocked: true },
-  { id: 'peacock', name: 'Pip Peacock', rarity: 'Rare', unlocked: true },
-  { id: 'octopus', name: 'Ollie Octo', rarity: 'Rare', unlocked: true },
-  { id: 'panda', name: 'Alex Panda', rarity: 'Epic', unlocked: true },
-  { id: 'sloth', name: 'Barnaby Bear', rarity: 'Common', unlocked: true },
-  { id: 'polarBear', name: 'Frosty Polar', rarity: 'Rare', unlocked: true },
-  { id: 'monkey', name: 'Milo Monkey', rarity: 'Common', unlocked: true },
-  { id: 'fox', name: 'Foxy Fern', rarity: 'Rare', unlocked: true },
-  { id: 'locked', name: 'Secret Friend', rarity: 'Secret', unlocked: false },
-];
+type Guard = { valid: boolean; save: (stay?: boolean) => void } | null;
 
 interface MomiContextValue {
   state: AppState;
@@ -41,6 +31,11 @@ interface MomiContextValue {
   locked: boolean;
   wentBack: { current: boolean };
   ready: boolean;
+  step: (question: number) => void;
+  back: () => boolean;
+  guard: { current: Guard };
+  leaving: (() => void) | null;
+  setLeaving: (go: (() => void) | null) => void;
 }
 
 const initialState: AppState = {
@@ -51,7 +46,7 @@ const initialState: AppState = {
   dailyLimitMinutes: 120,
   refereeEmail: '',
   relationship: 'Friend',
-  featuredCrewId: 'mamaMomi',
+  featuredCrewId: 'idle',
   answers: {},
   question: 0,
   apps: Object.keys(KNOWN).map((k) => ({ pkg: KNOWN[k][0], label: k === 'tiktok' ? 'TikTok' : k === 'youtube' ? 'YouTube' : 'Instagram' })),
@@ -155,23 +150,42 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     toastTimer.current = setTimeout(() => setToastMessage(null), 2200);
   }, []);
 
-  const goTo = useCallback((num: ScreenId, pushHistory = true) => {
+  // A screen with unsaved changes holds navigation until the person chooses
+  const guard = useRef<Guard>(null);
+  const [leaving, setLeavingState] = useState<(() => void) | null>(null);
+  const setLeaving = useCallback((go: (() => void) | null) => setLeavingState(() => go), []);
+  const move = useCallback((go: () => void) => (guard.current ? setLeaving(go) : go()), [setLeaving]);
+
+  // Where the person is now, so Back can return exactly there
+  const here = (p: AppState) => [...p.history.slice(-40), { screen: p.screen, question: p.question, page: p.page }];
+
+  const goTo = useCallback((num: ScreenId, pushHistory = true) => move(() => {
     wentBack.current = false;
-    setState((prev) => ({
-      ...prev,
-      history: pushHistory && prev.screen !== num ? [...prev.history, prev.screen] : prev.history,
-      screen: num,
-    }));
+    setState((prev) => ({ ...prev, history: pushHistory && prev.screen !== num ? here(prev) : prev.history, screen: num }));
+  }), [move]);
+
+  const step = useCallback((question: number) => {
+    wentBack.current = false;
+    setState((prev) => ({ ...prev, history: here(prev), question }));
   }, []);
 
-  const goBack = useCallback((fallback: ScreenId = 1) => {
+  const goBack = useCallback((fallback: ScreenId = 1) => move(() => {
     wentBack.current = true;
     setState((prev) => {
-      const nextHistory = [...prev.history];
-      const target = nextHistory.pop() ?? fallback;
-      return { ...prev, history: nextHistory, screen: target };
+      const history = [...prev.history];
+      const last = history.pop();
+      return last ? { ...prev, history, screen: last.screen, question: last.question, page: last.page } : { ...prev, history, screen: fallback };
     });
-  }, []);
+  }), [move]);
+
+  /** The phone's back button. false lets Android close the app. */
+  const back = useCallback(() => {
+    if (leaving) { setLeaving(null); return true; }
+    if (speech) { setSpeech(null); return true; }
+    if (state.history.length) { goBack(); return true; }
+    if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
+    return false;
+  }, [leaving, speech, state.history.length, state.onboarded, state.screen, goBack, goTo, setLeaving]);
 
   const setSelectedMode = useCallback((selectedMode: ModeId) => {
     setState((prev) => ({ ...prev, selectedMode }));
@@ -232,6 +246,11 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         locked,
         wentBack,
         ready,
+        step,
+        back,
+        guard,
+        leaving,
+        setLeaving,
       }}
     >
       {children}

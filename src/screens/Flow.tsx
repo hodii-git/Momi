@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, ScrollView, FlatList, Image, KeyboardAvoidingView, StyleSheet } from 'react-native';
+import { View, FlatList, Image, StyleSheet } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Usage from '../../modules/momi-usage';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { BackButton, TealButton, SplashDrops, CloudFooter, AmbientBlobs, COLORS } from '../components/Common';
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
+import { Page } from '../components/Page';
 import { Press, Rise, AnimatedBars, CountUp, AutoNext } from '../components/Motion';
 import { PERMS, Picked, allGranted, usePermissions } from '../usage';
 import { styles } from './Screens';
@@ -38,7 +39,7 @@ export const QUESTIONS: Question[] = [
 ];
 
 export const ScreenQuestions: React.FC = () => {
-  const { state, set, goTo, cheer } = useMomi();
+  const { state, set, goTo, step, cheer } = useMomi();
   const i = state.question;
   const q = QUESTIONS[i];
   const value: any = state.answers[q.key] ?? (q.multi ? [] : '');
@@ -46,27 +47,24 @@ export const ScreenQuestions: React.FC = () => {
   const age = Number(value);
   const ok = q.key === 'age' ? age >= 13 && age < 120 : q.multi ? value.length > 0 : String(value).trim().length > 1 || (!!q.options && !!value);
   const next = (v: any = value) => cheer(q.say(typeof v === 'string' ? v.trim() : v, (state.answers.name || '').trim()), q.char, () => {
-    if (i < QUESTIONS.length - 1) set({ question: i + 1 });
+    if (i < QUESTIONS.length - 1) step(i + 1);
     else goTo(12);
   });
 
   return (
-    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <AmbientBlobs />
-      <View style={styles.topRow}>
-        {i === 0 ? <BackButton fallback={1} /> : <Press onPress={() => set({ question: i - 1 })} style={local.back}><Text style={styles.skip}>‹ Back</Text></Press>}
-        <SplashDrops />
-      </View>
-      <View style={local.track}><View style={[local.fill, { width: `${((i + 1) / QUESTIONS.length) * 100}%` }]} /></View>
-      <ScrollView contentContainerStyle={{ paddingBottom: 12 }} keyboardShouldPersistTaps="handled">
+    <Page footer={<TealButton label="Continue →" disabled={!ok} onPress={() => next()} />}
+      top={<>
+        <View style={styles.topRow}><BackButton fallback={1} /><SplashDrops /></View>
+        <View style={local.track}><View style={[local.fill, { width: `${((i + 1) / QUESTIONS.length) * 100}%` }]} /></View>
+      </>}>
         <Rise key={q.key}>
           <Text style={styles.titleMd}>{q.title}</Text>
           <Text style={styles.subtitle}>{q.sub}</Text>
           <View style={{ alignItems: 'center', marginTop: 10 }}><CharacterAvatar type={q.char} size={130} showPhone={false} /></View>
-          <View style={styles.px24}>
+          <View>
             {!q.options ? (
               <TextInput value={value} onChangeText={(t) => answer(q.numeric ? t.replace(/\D/g, '') : t)} placeholder={q.placeholder} placeholderTextColor="#94A3B8"
-                keyboardType={q.numeric ? 'number-pad' : 'default'} maxLength={q.numeric ? 3 : 30} style={styles.input} />
+                keyboardType={q.numeric ? 'number-pad' : 'default'} returnKeyType="go" onSubmitEditing={() => ok && next()} maxLength={q.numeric ? 3 : 30} style={styles.input} />
             ) : (
               <View style={[styles.relGrid, { marginTop: 18 }]}>
                 {q.options.map((o) => {
@@ -81,10 +79,8 @@ export const ScreenQuestions: React.FC = () => {
             )}
           </View>
         </Rise>
-      </ScrollView>
       {!ok && !!value && (q.key === 'age' || q.key === 'name') && <Text style={styles.subtitle}>{q.key === 'age' ? 'MOMI is for ages 13 and up.' : 'Use at least two letters.'}</Text>}
-      <View style={[styles.px24, { paddingBottom: 16, opacity: ok ? 1 : 0.4 }]}><TealButton label="Continue →" onPress={() => ok && next()} /></View>
-    </KeyboardAvoidingView>
+    </Page>
   );
 };
 
@@ -107,9 +103,7 @@ export const ScreenProjection: React.FC = () => {
     );
   }
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
-      <BackButton fallback={11} />
+    <Page top={<View style={styles.topRow}><BackButton fallback={11} /></View>} footer={<><AutoNext after={7000} paused={wentBack.current} onDone={() => goTo(2)} /><TealButton label="Change that →" onPress={() => goTo(2)} /></>}>
       <Text style={styles.titleMd}>{`${state.answers.name}, at this pace`}</Text>
       <Text style={styles.subtitle}>Days spent scrolling and on your phone</Text>
       <Rise style={styles.chartCard}>
@@ -123,9 +117,7 @@ export const ScreenProjection: React.FC = () => {
         <CountUp to={Math.round((hours / 24) * Math.max(1, 80 - age))} suffix=" years" style={local.big} />
         <Text style={[styles.cardDesc, { textAlign: 'center' }]}>of your life from now to age 80</Text>
       </Rise>
-      <AutoNext after={7000} paused={wentBack.current} onDone={() => goTo(2)} />
-      <TealButton label="Change that →" onPress={() => goTo(2)} />
-    </ScrollView>
+    </Page>
   );
 };
 
@@ -137,9 +129,7 @@ export const ScreenPlan: React.FC = () => {
   const saved = Math.max(0, Math.round(((now - goal) * 365) / 60));
   const top = Math.max(now, goal);
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
-      <BackButton fallback={3} />
+    <Page top={<View style={styles.topRow}><BackButton fallback={3} /></View>} footer={<><AutoNext after={6000} paused={wentBack.current} onDone={() => goTo(state.selectedMode === 'own' ? 14 : 4)} /><TealButton label="Continue →" onPress={() => goTo(state.selectedMode === 'own' ? 14 : 4)} /></>}>
       <Text style={styles.titleMd}>{`Your year, ${state.answers.name}`}</Text>
       <Text style={styles.subtitle}>Daily time now against your goal</Text>
       <Rise style={styles.chartCard}>
@@ -149,25 +139,22 @@ export const ScreenPlan: React.FC = () => {
         <CountUp to={saved} suffix=" hours" style={local.big} />
         <Text style={styles.greenBannerTitle}>back in a year if you stick to it</Text>
       </Rise>
-      <AutoNext after={6000} paused={wentBack.current} onDone={() => goTo(state.selectedMode === 'own' ? 14 : 4)} />
-      <TealButton label="Continue →" onPress={() => goTo(state.selectedMode === 'own' ? 14 : 4)} />
-    </ScrollView>
+    </Page>
   );
 };
 
 export const ScreenPermissions: React.FC = () => {
-  const { state, goTo, cheer } = useMomi();
+  const { state, goTo, cheer, wentBack } = useMomi();
   const { perms, ask } = usePermissions();
   const ok = allGranted(perms);
   const done = () => (state.onboarded ? goTo(5, false) : cheer(`All set, ${state.answers.name || 'friend'}. I can watch your back now.`, 'refereeBear', () => goTo(13, false)));
   useEffect(() => {
-    if (!ok) return;
+    if (!ok || wentBack.current) return;
     const t = setTimeout(done, 700);
     return () => clearTimeout(t);
   }, [ok]);
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <Page top={<View style={styles.topRow}><BackButton fallback={4} /></View>} footer={<TealButton label="Continue →" disabled={!ok} onPress={done} />}>
       <Text style={[styles.titleMd, { marginTop: 20 }]}>Allow MOMI to work</Text>
       <Text style={styles.subtitle}>Your phone asks you to switch these on.</Text>
       {PERMS.map(([k, title, why], i) => (
@@ -178,10 +165,7 @@ export const ScreenPermissions: React.FC = () => {
           </Press>
         </Rise>
       ))}
-      <View style={{ opacity: ok ? 1 : 0.4 }}>
-        <TealButton label="Continue →" onPress={() => ok && done()} />
-      </View>
-    </ScrollView>
+    </Page>
   );
 };
 
@@ -189,8 +173,7 @@ export const ScreenPaywall: React.FC = () => {
   const { state, startTrial, locked, showToast } = useMomi();
   const [plan, setPlan] = useState('Yearly');
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <Page top={locked ? undefined : <View style={styles.topRow}><BackButton fallback={14} /></View>} footer={<TealButton label={locked ? `Subscribe ${plan.toLowerCase()}` : 'Start 7 days free'} onPress={() => (locked ? showToast('Payments are not switched on yet.') : startTrial())} />}>
       <View style={{ alignItems: 'center', marginTop: 16 }}><CharacterAvatar type="mamaMomi" size={180} mood={locked ? 'sad' : 'happy'} /></View>
       <Text style={styles.titleMd}>{locked ? 'Your free week has ended' : 'MOMI Premium'}</Text>
       <Text style={styles.subtitle}>{'Limits that stop you, real screen time\nand your time saved.'}</Text>
@@ -199,40 +182,43 @@ export const ScreenPaywall: React.FC = () => {
           <Text style={[styles.cardTitle, { flex: 1 }]}>{name}</Text><Text style={styles.cardDesc}>{price}</Text>
         </Press></Rise>
       ))}
-      <TealButton label={locked ? `Subscribe ${plan.toLowerCase()}` : 'Start 7 days free'} onPress={() => (locked ? showToast('Payments are not switched on yet.') : startTrial())} />
       {!state.trialStart && <Text style={styles.subtitle}>We remind you the day before it ends. Nothing is charged automatically.</Text>}
-    </ScrollView>
+    </Page>
   );
 };
 
-export const AppPicker: React.FC<{ onDone: () => void }> = ({ onDone }) => {
-  const { state, set } = useMomi();
+/** The searchable list of installed apps. */
+export const AppList: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => void }> = ({ value, onChange }) => {
   const [apps, setApps] = useState<Picked[] | null>(null);
   const [q, setQ] = useState('');
   useEffect(() => { Usage.apps().then(setApps).catch(() => setApps([])); }, []);
-  const chosen = new Set(state.apps.map((a) => a.pkg));
+  const chosen = new Set(value.map((a) => a.pkg));
   return (
-    <View style={[styles.screen, { padding: 20, gap: 12 }]}>
-      <Text style={styles.titleMd}>Add more apps</Text>
+    <View style={{ flex: 1, gap: 12 }}>
       <TextInput placeholder="Search your apps" placeholderTextColor="#94A3B8" value={q} onChangeText={setQ} style={[styles.input, { marginTop: 0 }]} />
       {!apps ? <Text style={styles.subtitle}>Reading the apps on your phone…</Text> : (
-        <FlatList style={{ flex: 1 }} data={apps.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()))} keyExtractor={(a) => a.pkg} extraData={state.apps}
+        <FlatList style={{ flex: 1 }} data={apps.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()))} keyExtractor={(a) => a.pkg} extraData={value} keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
-            <Press onPress={() => set({ apps: chosen.has(item.pkg) ? state.apps.filter((a) => a.pkg !== item.pkg) : [...state.apps, item] })} style={[styles.modeCard, { marginBottom: 8 }, chosen.has(item.pkg) && styles.modeCardActive]}>
+            <Press onPress={() => onChange(chosen.has(item.pkg) ? value.filter((a) => a.pkg !== item.pkg) : [...value, item])} style={[styles.modeCard, { marginBottom: 8 }, chosen.has(item.pkg) && styles.modeCardActive]}>
               <Image source={{ uri: item.icon }} style={{ width: 40, height: 40 }} />
               <Text style={[styles.cardTitle, { flex: 1 }]}>{item.label}</Text>
               <Text style={styles.skip}>{chosen.has(item.pkg) ? '✓' : '+'}</Text>
             </Press>
           )} />
       )}
-      <TealButton label="Done" onPress={onDone} />
     </View>
   );
 };
 
+export const AppPickerPage: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => void; onDone: () => void }> = ({ value, onChange, onDone }) => (
+  <Page scroll={false} footer={<TealButton label="Done" onPress={onDone} />}
+    top={<View style={{ paddingVertical: 12 }}><Text style={styles.titleMd}>Add more apps</Text></View>}>
+    <AppList value={value} onChange={onChange} />
+  </Page>
+);
+
 const local = StyleSheet.create({
-  back: { height: 36, justifyContent: 'center' },
-  track: { height: 10, marginHorizontal: 24, marginTop: 6, borderRadius: 999, backgroundColor: '#DFF3F4', overflow: 'hidden' },
+  track: { height: 10, marginHorizontal: 20, marginTop: 6, marginBottom: 6, borderRadius: 999, backgroundColor: '#DFF3F4', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 999, backgroundColor: COLORS.teal },
   big: { fontSize: 36, fontWeight: '900', color: COLORS.navy, textAlign: 'center' },
 });
