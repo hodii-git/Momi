@@ -26,12 +26,18 @@ import {
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Ionicons } from '@expo/vector-icons';
-import { Coach } from '../components/Coach';
+import { CoachText } from '../components/Coach';
 import { RefreshScroll } from '../components/Refresh';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check, Chevron, HeroClouds, HeroMist, Sparks } from '../components/Decor';
 import { Page } from '../components/Page';
 import { AppId, RelationshipType } from '../types';
+
+function greeting(name?: string) {
+  const h = new Date().getHours();
+  const hi = h < 5 ? 'Still awake' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Winding down';
+  return `${hi}${name ? `, ${name}` : ''} ${h >= 5 && h < 17 ? '☀️' : '🌙'}`;
+}
 
 function useWeek() {
   const { state } = useMomi();
@@ -254,8 +260,7 @@ export const Screen5Home: React.FC = () => {
           {left <= 0 && <View style={styles.badge}><Text style={styles.badgeText}>1</Text></View>}
         </Press>
       </View>
-      <Text style={styles.homeHeading}>{state.answers.name ? `${state.answers.name}, your day, your time ✨` : 'Your day, your time ✨'}</Text>
-      <Coach />
+      <Text style={styles.homeHeading}>{greeting(state.answers.name)}</Text>
       <View style={styles.ringRow}>
         <View style={styles.ringWrap}>
           <Svg width={144} height={144} viewBox="0 0 144 144">
@@ -295,7 +300,7 @@ export const Screen5Home: React.FC = () => {
         </ScrollView>
       </View>
       <View style={left > 0 ? styles.greenBanner : styles.redBanner}>
-        <Text style={left > 0 ? styles.greenBannerTitle : styles.redTitle}>{left > 0 ? `${fmtMins(left)} remaining` : 'Limit reached. Your apps are blocked.'}</Text>
+        <CoachText style={left > 0 ? styles.greenBannerTitle : styles.redTitle} />
       </View>
       <Press onPress={() => goTo(9)} style={styles.glassCard}>
         <Text style={styles.cardTitle}>This week</Text>
@@ -323,7 +328,6 @@ export const Screen7Leaderboard: React.FC = () => {
       <BackButton fallback={10} />
       <Text style={styles.titleMd}>Less scroll, more life</Text>
       <Text style={styles.subtitle}>Compete with your partner and reach the top!</Text>
-      <Coach about="week" />
       <View style={styles.vsRow}>
         <CharacterAvatar type="mamaMomi" size={96} showPhone={false} />
         <Text style={styles.vsText}>VS</Text>
@@ -362,7 +366,6 @@ export const Screen8RefereeAlert: React.FC = () => {
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{name}'s progress</Text>
       <Text style={styles.subtitle}>{new Date().toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
-      <Coach />
       <View style={left <= 0 ? styles.redBanner : styles.greenBanner}>
         <Text style={left <= 0 ? styles.redTitle : styles.greenBannerTitle}>{left <= 0 ? '! Limit reached' : 'Within the limit'}</Text>
         <Text style={left <= 0 ? styles.redSub : styles.cardDesc}>{fmtMins(used)} · Limit: {fmtMins(limit)}</Text>
@@ -396,7 +399,6 @@ export const Screen9Progress: React.FC = () => {
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your week in focus</Text>
-      <Coach about="week" />
       <HabitTracker />
       <View style={styles.chartCard}>
         <AnimatedBars bars={bars} />
@@ -408,7 +410,9 @@ export const Screen9Progress: React.FC = () => {
         <Text style={styles.cardTitle}>App Breakdown</Text>
         <Text style={styles.cardDesc}>{share}</Text>
       </View>
-      <Coach about="week" />
+      <View style={styles.greenBanner}>
+        <CoachText about="week" style={styles.greenBannerTitle} />
+      </View>
     </RefreshScroll>
   );
 };
@@ -422,7 +426,6 @@ export const Screen10Community: React.FC = () => {
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{'Find your\naccountability circle'}</Text>
       <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
-      <Coach about="week" />
       <Press onPress={() => goTo(7)} style={styles.glassCard}>
         <View style={styles.squadRow}>
           <MomiGrid moods={['happy', 'hi', 'wow']} cols={3} width={306} cell={96} />
@@ -460,9 +463,9 @@ const look = StyleSheet.create({
   hero: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', marginHorizontal: -20, minHeight: 250 },
   headline: { fontSize: 42, lineHeight: 48, fontWeight: '900', letterSpacing: -0.8, color: INK, textAlign: 'center' },
   pitch: { fontSize: 19, lineHeight: 29, fontWeight: '600', color: SOFT, textAlign: 'center', marginTop: 14 },
-  welcomeFooter: { paddingHorizontal: 50, paddingTop: 20, paddingBottom: 48, gap: 14 },
+  welcomeFooter: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48, gap: 14 },
   logIn: { height: 60, paddingVertical: 0, borderColor: '#E1F5F9', borderWidth: 2, boxShadow: '0px 6px 16px rgba(20,150,170,0.08)' },
-  footer: { paddingHorizontal: 30, paddingTop: 10, paddingBottom: 62 },
+  footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 62 },
   topRow: { paddingTop: 16, minHeight: 56, paddingHorizontal: 16 },
   skip: { color: '#08AFC0', fontWeight: '700', fontSize: 20, paddingHorizontal: 6 },
   title: { fontSize: 29, lineHeight: 38, fontWeight: '800', letterSpacing: -0.5, color: INK, textAlign: 'center' },

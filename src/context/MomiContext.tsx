@@ -25,7 +25,7 @@ interface MomiContextValue {
   setFeaturedCrewId: (id: string) => void;
   set: (patch: Partial<AppState>) => void;
   cheer: (text: string, char: CharacterType, then: () => void) => void;
-  speech: { text: string; char: CharacterType; then: () => void; id: number } | null;
+  speech: { text: string; char: CharacterType; then: () => void; id: number; goBack?: () => void } | null;
   startTrial: () => void;
   reset: () => void;
   locked: boolean;
@@ -49,6 +49,7 @@ const initialState: AppState = {
   featuredCrewId: 'idle',
   answers: {},
   question: 0,
+  said: {},
   apps: Object.keys(KNOWN).map((k) => ({ pkg: KNOWN[k][0], label: k === 'tiktok' ? 'TikTok' : k === 'youtube' ? 'YouTube' : 'Instagram' })),
   onboarded: false,
   trialStart: 0,
@@ -75,7 +76,12 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [speech, setSpeech] = useState<MomiContextValue['speech']>(null);
   const { perms } = usePermissions();
   const set = useCallback((patch: Partial<AppState>) => setState((prev) => ({ ...prev, ...patch })), []);
-  const cheer = useCallback((text: string, char: CharacterType, then: () => void) => setSpeech({ text, char, id: Date.now(), then: () => { setSpeech(null); then(); } }), []);
+  const keyOf = (screen: number, question: number) => (screen === 11 ? `11:${question}` : `${screen}`);
+  const cheer = useCallback((text: string, char: CharacterType, then: () => void) => {
+    // Kept during sign-up, so Back can show it again
+    setState((p) => (p.onboarded ? p : { ...p, said: { ...p.said, [keyOf(p.screen, p.question)]: { text, char } } }));
+    setSpeech({ text, char, id: Date.now(), then: () => { setSpeech(null); then(); } });
+  }, []);
 
   useEffect(() => {
     load().then((saved) => {
@@ -169,7 +175,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setState((prev) => ({ ...prev, history: here(prev), question }));
   }, []);
 
-  const goBack = useCallback((fallback: ScreenId = 1) => move(() => {
+  const turnBack = useCallback((fallback: ScreenId = 1) => move(() => {
     wentBack.current = true;
     setState((prev) => {
       // During sign-up, Back always means the page before this one, even after the app was closed
@@ -185,10 +191,20 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
   }), [move]);
 
+  const goBack = useCallback((fallback: ScreenId = 1) => {
+    const before: Partial<Record<ScreenId, ScreenId>> = { 11: 1, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: state.selectedMode === 'own' ? 15 : 4, 13: 14 };
+    const first = state.screen === 11 && state.question > 0;
+    const screen = first ? 11 : before[state.screen];
+    const said = !state.onboarded && screen ? state.said[keyOf(screen, first ? state.question - 1 : 9)] : undefined;
+    if (!said) return turnBack(fallback);
+    // First the reaction that led here; Back again opens the page before it, a tap returns
+    setSpeech({ ...said, id: Date.now(), then: () => setSpeech(null), goBack: () => { setSpeech(null); turnBack(fallback); } });
+  }, [state.onboarded, state.screen, state.question, state.selectedMode, state.said, turnBack]);
+
   /** The phone's back button. false lets Android close the app. */
   const back = useCallback(() => {
     if (leaving) { setLeaving(null); return true; }
-    if (speech) { setSpeech(null); return true; }
+    if (speech) { if (speech.goBack) speech.goBack(); else setSpeech(null); return true; }
     if (state.history.length || (!state.onboarded && state.screen !== 1)) { goBack(); return true; }
     if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
     return false;

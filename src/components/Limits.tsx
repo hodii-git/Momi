@@ -16,7 +16,8 @@ export const Icon: React.FC<{ app: { pkg: string; icon?: string; label: string }
 
 export function Popup({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
   return (
-    <Modal transparent animationType="fade">
+    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent>
+      <View style={{ flex: 1, backgroundColor: 'rgba(20,33,61,0.55)' }}>
       <Frame clear>
         <View style={styles.shade}>
           <Rise style={styles.popup}>
@@ -26,6 +27,7 @@ export function Popup({ title, body, children }: { title: string; body: string; 
           </Rise>
         </View>
       </Frame>
+      </View>
     </Modal>
   );
 }
@@ -191,7 +193,7 @@ const styles = StyleSheet.create({
   track: { height: 15, borderRadius: 8, backgroundColor: '#C9E4EE', overflow: 'hidden' },
   trackFill: { height: '100%', borderRadius: 8, backgroundColor: '#05C2D0' },
   knob: { position: 'absolute', top: 3, width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF', boxShadow: '0px 2px 8px rgba(10,80,110,0.28)' },
-  shade: { flex: 1, backgroundColor: 'rgba(20,33,61,0.55)', justifyContent: 'center', padding: 28 },
+  shade: { flex: 1, justifyContent: 'center', padding: 28 },
   popup: { backgroundColor: '#FFFFFF', borderRadius: 28, padding: 22, gap: 12 },
   title: { fontSize: 21, fontWeight: '900', color: '#14213D', textAlign: 'center' },
   body: { fontSize: 14, fontWeight: '600', color: '#64748B', textAlign: 'center', lineHeight: 20 },

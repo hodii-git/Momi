@@ -80,7 +80,7 @@ const Router: React.FC = () => {
   };
 
   if (!ready) return <View style={[styles.shell, { justifyContent: 'center' }]}><Loader size={16} /></View>;
-  if (speech) return <View style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} /></View>;
+  if (speech) return <View style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} hold={!!speech.goBack} onBack={back} /></View>;
 
   return (
     <View style={styles.shell}>

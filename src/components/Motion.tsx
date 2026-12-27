@@ -4,6 +4,7 @@ import { Text } from './Text';
 import Svg, { Line } from 'react-native-svg';
 import { CharacterAvatar, CharacterType } from './CharacterAvatar';
 import { Wave } from './Wave';
+import { Ionicons } from '@expo/vector-icons';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -108,7 +109,7 @@ export function CountUp({ to, suffix = '', style }: { to: number; suffix?: strin
 }
 
 /** The character bounces in, says something letter by letter, then moves on by itself. */
-export function Cheer({ text, char, onDone }: { text: string; char: CharacterType; onDone: () => void }) {
+export function Cheer({ text, char, onDone, hold, onBack }: { text: string; char: CharacterType; onDone: () => void; hold?: boolean; onBack: () => void }) {
   const [shown, setShown] = useState(0);
   const enter = useRef(new Animated.Value(0)).current;
   const talk = useRef(new Animated.Value(0)).current;
@@ -122,11 +123,14 @@ export function Cheer({ text, char, onDone }: { text: string; char: CharacterTyp
     ]), { iterations: Math.ceil((text.length * 28) / 340) });
     hop.start();
     const typing = setInterval(() => setShown((n) => Math.min(text.length, n + 1)), 28);
-    const next = setTimeout(finish, text.length * 28 + 1800);
+    const next = hold ? undefined : setTimeout(finish, text.length * 28 + 1800);
     return () => { hop.stop(); clearInterval(typing); clearTimeout(next); };
   }, []);
   return (
     <Pressable style={styles.cheer} onPress={() => (shown < text.length ? setShown(text.length) : finish())}>
+      <Pressable accessibilityLabel="Back" onPress={onBack} style={{ position: 'absolute', top: 60, left: 12, padding: 14 }}>
+        <Ionicons name="chevron-back" size={28} color="#14213D" />
+      </Pressable>
       <Animated.View style={[styles.bubble, { opacity: enter, transform: [{ scale: enter }] }]}>
         <Text style={styles.speech}>{text.slice(0, shown)}<Text style={{ color: 'transparent' }}>{text.slice(shown)}</Text></Text>
         <View style={styles.tail} />

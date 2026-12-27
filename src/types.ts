@@ -21,6 +21,7 @@ export interface AppState {
   featuredCrewId: string;
   answers: Record<string, any>;
   question: number;
+  said: Record<string, { text: string; char: import('./components/CharacterAvatar').CharacterType }>;
   apps: { pkg: string; label: string; icon?: string }[];
   onboarded: boolean;
   trialStart: number;

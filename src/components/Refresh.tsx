@@ -4,7 +4,6 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { refreshUsage } from '../usage';
 import { nextVisit } from './Coach';
 import { Loader } from './Loader';
-import { Text } from './Text';
 
 /** How far the finger must travel, from the very top of the page, before letting go refreshes. */
 const PULL = 170;
@@ -31,10 +30,7 @@ export function RefreshScroll({ children, style, ...p }: ScrollViewProps) {
       <View style={{ flex: 1 }}>
         <GestureDetector gesture={scroll}>
           <ScrollView {...p} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
-            {pull > 30 && !busy && (
-              <View style={{ height: Math.min(60, pull / 3), justifyContent: 'center', alignItems: 'center' }}>
-                <Text style={{ color: '#009D9D', fontWeight: '800', fontSize: 12 }}>{pull >= PULL ? 'Let go to refresh' : 'Keep pulling…'}</Text>
-              </View>)}
+            {pull > 30 && !busy && <View style={{ height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}
             {busy && <Loader />}
             {children}
           </ScrollView>

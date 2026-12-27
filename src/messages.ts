@@ -25,8 +25,8 @@ export function reply(key: string, a: Answers): string {
       if (age < 40) return say(`${age}, ${n}. Plenty on your plate, and plenty of life to claim back.`);
       return say(`${age} and still choosing better, ${n}. I respect that.`);
     case 'gender': return v === 'Woman' ? say(`Love it, ${n}. Your time is yours, queen.`) : v === 'Man' ? say(`Solid, ${n}. Let's get you your hours back, boss.`) : say(`Thanks, ${n}. Come exactly as you are.`);
-    case 'country': return hello(a) ? `${hello(a)}, ${n}! ${v} has too much going on outside to watch it through a screen.` : say(`${v}! I bet there's plenty to do there with your phone down, ${n}.`, `Greetings to ${v}, ${n}. Let's get you out into it.`);
-    case 'occupation': return v === 'Student' ? `A student${age ? ` at ${age}` : ''}! Focus is your superpower, ${n}. Let's guard it.` : v === 'Working' ? `Work already takes your best hours, ${n}. Your phone doesn't get the rest.` : v === 'Self-employed' ? `Your time is literally your money, ${n}. Let's protect it.` : v === 'At home' ? `Home days can blur into scrolling, ${n}. We'll give them some shape.` : `Whatever you're up to, ${n}, your time is worth guarding.`;
+    case 'country': return hello(a) ? `${hello(a)}, ${n}! ${v} has too much going on to be scrolling past it.` : say(`${v}! I bet you've got better things to do there than scroll, ${n}.`, `Greetings to ${v}, ${n}. Let's get you out into it.`);
+    case 'occupation': return v === 'Student' ? `A student${age ? ` at ${age}` : ''}! Focus is your superpower, ${n}. Let's guard it.` : v === 'Working' ? `Work already takes your best hours, ${n}. Your phone doesn't get the rest.` : v === 'Self-employed' ? `Your time is literally your money, ${n}. Let's protect it.` : v === 'At home' ? `Home days can blur into scrolling, ${n}. We'll give them some shape.` : `Whatever you're up to, ${n}, scrolling shouldn't eat it.`;
     case 'hours':
       if (h <= 2) return `Only ${h}h, ${n}? You're already ahead. We'll keep it that way.`;
       if (h <= 5) return `${h} hours a day ${busy(a)}. That's a sneaky amount, ${n}.`;
@@ -42,57 +42,43 @@ export function reply(key: string, a: Answers): string {
   }
 }
 
-/** The line before the projection. */
-export function shock(a: Answers): string {
+/** The big number after the questions. */
+export function shock(a: Answers) {
   const n = String(a.name || 'friend').trim();
   const h = Number(a.hours || 4), age = Number(a.age || 25);
   const days = Math.round((h * 365) / 24);
-  const years = Math.round((h / 24) * Math.max(1, 80 - age) * 10) / 10;
-  if (years >= 5) return `Holy moly, ${n}! At this pace that's ${years} years of your life. Yes, ${years} YEARS, just looking down at a screen.`;
-  if (years >= 2) return `Wait, ${n}... ${years} years of your life on this phone? That's ${days} days every single year.`;
-  return `Good news, ${n}: you're not in deep. It's still ${days} days a year though, and I want them back for you.`;
+  const years = Math.round((h / 24) * Math.max(1, 80 - age));
+  return years >= 2
+    ? { hello: `Holy moly, ${n}! At this pace that's`, number: `${years}`, unit: 'YEARS', line: `Yes, ${years} years of your life scrolling on your phone.` }
+    : { hello: `Hold on, ${n}. Every single year that's`, number: `${days}`, unit: 'DAYS', line: `${days} whole days a year scrolling on your phone.` };
 }
 
-export type Numbers = { name: string; used: number; limit: number; yesterday?: number; lastWeek?: number; top?: string; streak: number; goals?: string[]; hour: number };
+export type Numbers = { name: string; used: number; limit: number; yesterday?: number; lastWeek?: number; top?: string; streak: number; hour: number };
 
-/** A fresh line about today. A new seed always gives a different one. */
+/** A line about today that fits the hour, the limit and what came before. */
 export function coach(d: Numbers, seed: number, about: 'today' | 'week' = 'today'): string {
   const n = d.name || 'friend';
   const { used, limit, hour } = d;
   const left = Math.max(0, limit - used);
   const part = hour < 5 ? 'late' : hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : hour < 21 ? 'evening' : 'night';
-  // Scrambled per slot, so the parts do not cycle round together. The greeting simply rotates, so two visits never match.
-  const mix = (l: string[], salt: number) => salt === 1 ? pick(l, seed) : pick(l, Math.imul((seed + salt * 131) ^ ((seed + salt * 131) >>> 7), 2654435761) >>> 13);
-  const opener = mix({
-    late: [`Still up, ${n}?`, `Night owl ${n}.`, `Psst, ${n}.`, `It's late, ${n}.`, `Hey ${n}, the moon called.`],
-    morning: [`Morning, ${n}!`, `Rise and shine, ${n}.`, `Fresh day, ${n}.`, `Hey ${n}, good start?`, `Top of the morning, ${n}.`],
-    afternoon: [`Hey ${n}.`, `Afternoon check, ${n}.`, `Halfway through, ${n}.`, `Quick one, ${n}.`, `How's the day, ${n}?`],
-    evening: [`Evening, ${n}.`, `Winding down, ${n}?`, `Hey ${n}, nearly there.`, `Golden hour, ${n}.`, `So, ${n}...`],
-    night: [`Night check, ${n}.`, `Before bed, ${n}:`, `Day's almost done, ${n}.`, `Hey ${n}, last look.`, `Alright, ${n}.`],
-  }[part], 1);
+  const mix = (l: string[], salt: number) => pick(l, Math.imul((seed + salt * 131) ^ ((seed + salt * 131) >>> 7), 2654435761) >>> 13);
+  const app = d.top || 'those apps';
+  const u = time(used), l = time(left);
   const r = used / Math.max(1, limit);
-  const late = part === 'evening' || part === 'night';
-  const state =
-    r >= 1 ? mix([`That's the limit: ${time(used)}. Phone down, chin up.`, `You've hit ${time(limit)}. I've got the apps, you go live.`, `Time's up for today. Tomorrow we go again.`, `${time(used)} done. That's enough scrolling for one day.`], 2)
-    : r >= 0.8 ? mix([`Only ${time(left)} left. Don't ruin it now!`, `You're at ${time(used)} of ${time(limit)}. So close to the edge.`, `${time(left)} to go. Put it down while you're winning.`, `Careful! ${time(left)} stands between you and a lockout.`, `Almost at your limit. Save those last ${time(left)} for something that matters.`], 3)
-    : r >= 0.5 ? mix([`${time(used)} gone, ${time(left)} left. Spend it wisely.`, `Past halfway at ${time(used)}. Ease off a little.`, `You still have ${time(left)}. Make it count.`, `${time(used)} so far. Steady does it.`], 4)
-    : late ? mix([`Only ${time(used)} all day. Take a bow!`, `Just ${time(used)} today. That's a serious win.`, `${time(used)} for the whole day? Look at you.`, `You kept it to ${time(used)}. Proud of you.`], 5)
-    : mix([`Only ${time(used)} so far. That looks good on you.`, `Just ${time(used)} used. Lovely pace.`, `${time(used)} in. You're cruising.`, `A light ${time(used)} so far. Keep it up.`], 6);
+  let lines: string[];
+  if (r >= 1) lines = [`${n}, that's your ${time(limit)}. ${app} can wait till tomorrow.`, `You're done for today, ${n}. ${app} had enough of you.`, `${u} today, ${n}. Phone down, you've had your share.`];
+  else if (r >= 0.8) lines = [`${n}, only ${l} left. Don't blow it on ${app} now.`, `So close, ${n}! ${l} stands between you and a lockout.`, `Easy, ${n}. ${u} gone and just ${l} to spare.`];
+  else if (part === 'late') lines = [`${n}, it's past midnight and you're on your phone. Sleep!`, `New day, same phone, ${n}? ${u} already. Go to bed.`, `${app} will still be there at sunrise, ${n}. Goodnight.`];
+  else if (part === 'night') lines = [`Only ${u} all day, ${n}. Finish strong and sleep on it.`, `${n}, it's bedtime territory. ${u} today is a good place to stop.`, `Nice day, ${n}: ${u}. Don't let ${app} steal your sleep.`];
+  else if (part === 'morning') lines = [`Morning, ${n}! ${u} so far. Keep ${app} off your breakfast.`, `${n}, ${u} this morning. That looks good on you.`, `Good start, ${n}: just ${u}. The day is yours.`];
+  else if (r >= 0.5) lines = [`${n}, you're past halfway with ${l} left.`, `${u} in, ${n}. Go easy on ${app} this ${part}.`, `Still ${l} in the tank, ${n}. Spend it wisely.`];
+  else lines = [`${n}, just ${u} this ${part}. Look at you!`, `Only ${u} so far, ${n}. ${app} must be missing you.`, `Smooth ${part}, ${n}: ${u} used.`];
   const extra: string[] = [];
-  if (d.yesterday !== undefined && d.yesterday > 0) {
-    if (used > d.yesterday) extra.push(`Heads up: you've already passed yesterday's ${time(d.yesterday)}.`);
-    else if (late) extra.push(`That's ${time(d.yesterday - used)} better than yesterday.`);
-    else extra.push(`Yesterday ended at ${time(d.yesterday)}. Think you can beat it?`);
-  }
-  if (d.lastWeek !== undefined && d.lastWeek > 0) {
-    if (used > d.lastWeek) extra.push(`You're above your recent daily average of ${time(d.lastWeek)}.`);
-    else if (late) extra.push(`Today beats your recent average by ${time(d.lastWeek - used)}.`);
-    else extra.push(`Your recent daily average is ${time(d.lastWeek)}. Stay under it.`);
-  }
-  if (d.top) extra.push(mix([`${d.top} is taking the most today.`, `Keep an eye on ${d.top}.`, `${d.top} is your biggest pull right now.`], 7));
-  if (d.streak > 1) extra.push(mix([`${d.streak}-day streak on the line.`, `${d.streak} good days in a row. Protect them.`], 8));
-  for (const g of d.goals || []) extra.push(mix([`Remember why: ${g.toLowerCase()}.`, `${g} is waiting for you.`, `Trade one scroll for some ${g.toLowerCase()}.`], 9 + g.length));
-  extra.push(mix(['Small choices, big days.', 'Your future self says thanks.', 'Look up, the world is nice.', 'One less scroll, one more moment.', 'You run the phone, not the other way round.'], 10));
-  const past = about === 'week' && extra.length > 1;
-  return past ? `${opener} ${mix(extra, 11)} ${state}` : `${opener} ${state} ${mix(extra, 12)}`;
+  const over = part === 'night';
+  if (d.yesterday) extra.push(used > d.yesterday ? `That's already more than yesterday's ${time(d.yesterday)}.` : over ? `${time(d.yesterday - used)} better than yesterday.` : `Yesterday ended at ${time(d.yesterday)}.`);
+  if (d.lastWeek) extra.push(used > d.lastWeek ? `You're over your usual ${time(d.lastWeek)}.` : over ? `${time(d.lastWeek - used)} under your usual day.` : `Your usual day is ${time(d.lastWeek)}.`);
+  if (d.streak > 1) extra.push(`${d.streak}-day streak on the line.`);
+  const first = mix(lines, about === 'week' ? 5 : 1);
+  if (!extra.length) return first;
+  return about === 'week' ? mix(extra, 3) + ' ' + first : `${first} ${mix(extra, 2)}`;
 }

@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { View, FlatList, Image, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import Svg, { Defs, LinearGradient as SvgGradient, Stop, Text as SvgText } from 'react-native-svg';
+import { Animated, Easing, View, FlatList, Image, StyleSheet } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Usage from '../../modules/momi-usage';
 import { useMomi, fmtMins } from '../context/MomiContext';
@@ -147,35 +148,35 @@ function Figure({ colors, icon, to, suffix, caption }: { colors: [string, string
   );
 }
 
-const shocked = new Set<string>();
-
-/** Where the time goes if nothing changes. */
+/** The number that should stop them. */
 export const ScreenProjection: React.FC = () => {
-  const { state, goTo, wentBack, cheer } = useMomi();
-  const [working, setWorking] = useState(!wentBack.current && !shocked.has(state.answers.name));
-  const hours = Number(state.answers.hours || 4);
-  const age = Number(state.answers.age || 25);
-  const perYear = Math.round((hours * 365) / 24);
-  const spans = [1, 5, 10, 20];
+  const { state, goTo, wentBack } = useMomi();
+  const [working, setWorking] = useState(!wentBack.current);
+  const { hello, number, unit, line } = shock(state.answers);
+  const next = () => goTo(2);
   if (working) {
     return (
       <View style={local.working}>
         <Hero mood="scroll" size={260} height={250} />
         <Loader size={18} />
-        <Timer after={2600} onDone={() => { shocked.add(state.answers.name); setWorking(false); cheer(shock(state.answers), 'mamaMomi', () => {}); }} />
+        <Timer after={2600} onDone={() => setWorking(false)} />
         <View style={local.waveBottom}><Wave /></View>
       </View>
     );
   }
   return (
-    <Page clouds plain footerStyle={local.footer} top={top(11)}
-      footer={<><AutoNext after={7000} paused={wentBack.current} onDone={() => goTo(2)} /><TealButton big label="Oh no, fix that for me →" onPress={() => goTo(2)} /></>}>
-      <Head title={`${state.answers.name || 'Friend'}, at this pace`} sub="Days spent scrolling and on your phone" />
-      <Rise delay={120} style={local.card}>
-        <AnimatedBars bars={spans.map((y, i) => ({ d: `${y}y`, h: (y / 20) * 100, color: ['#05BFC9', '#2AA9E0', '#FFB020', '#FF6B6B'][i], value: `${perYear * y}d` }))} />
+    <Page clouds plain center footerStyle={local.footer} top={top(11)}
+      footer={<><AutoNext after={8000} paused={wentBack.current} onDone={next} /><TealButton big label="Oh no, fix that for me →" onPress={next} /></>}>
+      <Rise><Text style={local.shockLine}>{hello}</Text></Rise>
+      <Rise delay={500}>
+        <Svg width="100%" height={210} viewBox="0 0 350 210">
+          <Defs><SvgGradient id="teal" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#1FE0E0" /><Stop offset="1" stopColor="#008C9D" /></SvgGradient></Defs>
+          <SvgText fontFamily="Inter" x="175" y="130" textAnchor="middle" fontSize="150" fontWeight="900" fill="url(#teal)">{number}</SvgText>
+          <SvgText fontFamily="Inter" x="175" y="192" textAnchor="middle" fontSize="54" fontWeight="900" fill="url(#teal)">{unit}</SvgText>
+        </Svg>
       </Rise>
-      <Rise delay={300}><Figure colors={['#FF7A7A', '#FF4F7B']} icon="hourglass" to={perYear} suffix=" days" caption="of the next year on your phone" /></Rise>
-      <Rise delay={480}><Figure colors={['#27356E', '#0C1A4B']} icon="calendar" to={Math.round((hours / 24) * Math.max(1, 80 - age))} suffix=" years" caption="of your life from now to age 80" /></Rise>
+      <Rise delay={1100}><Text style={local.shockLine}>{line}</Text></Rise>
+      <Rise delay={1500}><Hero mood="sad" size={170} height={155} /></Rise>
     </Page>
   );
 };
@@ -207,25 +208,41 @@ export const ScreenPermissions: React.FC = () => {
   const { state, goTo, cheer, wentBack } = useMomi();
   const { perms, ask } = usePermissions();
   const ok = allGranted(perms);
-  const done = () => (state.onboarded ? goTo(5, false) : cheer(`All set, ${state.answers.name || 'friend'}. I can watch your back now.`, 'refereeBear', () => goTo(13, false)));
+  const [at, setAt] = useState<number | null>(null);
+  const x = useRef(new Animated.Value(1)).current;
+  const done = () => (state.onboarded ? goTo(5, false) : cheer(`All set, ${state.answers.name || 'friend'}. I'll catch you when the scrolling runs long.`, 'refereeBear', () => goTo(13, false)));
+  // Slide the old card out to the left, then bring the next one in from the right
+  const show = (n: number) => Animated.timing(x, { toValue: -1, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => { setAt(n); x.setValue(1); });
   useEffect(() => {
-    if (!ok || wentBack.current) return;
-    const t = setTimeout(done, 700);
+    if (at !== null) Animated.spring(x, { toValue: 0, friction: 7, tension: 50, useNativeDriver: true }).start();
+  }, [at]);
+  useEffect(() => {
+    if (!perms) return;
+    const missing = PERMS.findIndex(([k]) => !perms[k]);
+    if (at === null) return setAt(missing < 0 ? 0 : missing);
+    if (!perms[PERMS[at][0]] || wentBack.current) return;
+    const t = setTimeout(() => (missing < 0 ? done() : show(missing)), 800);
     return () => clearTimeout(t);
-  }, [ok]);
+  }, [perms]);
+  const item = at === null ? null : PERMS[at];
   return (
-    <Page clouds plain footerStyle={local.footer} top={top(4)} footer={<TealButton big label="Continue →" disabled={!ok} onPress={done} />}>
-      <Head title="Allow MOMI to work" sub="Your phone asks you to switch these on." />
-      <Rise delay={60}><Hero mood="wink" size={150} height={135} /></Rise>
-      {!perms ? <Loader /> : PERMS.map(([k, title, why], i) => (
-        <Rise key={k} delay={i * 90}>
-          <Press onPress={() => !perms[k] && ask(k)} style={[local.perm, perms[k] && local.on]}>
-            <View style={local.permIcon}><Ionicons name={PERM_ICONS[k]} size={22} color="#05AFBD" /></View>
-            <View style={{ flex: 1 }}><Text style={local.permTitle}>{title}</Text><Text style={local.permWhy}>{why}</Text></View>
-            {perms[k] ? <Check size={28} /> : <View style={local.allow}><Text style={local.allowText}>Allow</Text></View>}
-          </Press>
-        </Rise>
-      ))}
+    <Page clouds plain center footerStyle={local.footer} top={top(4)} footer={ok ? <TealButton big label="Continue →" onPress={done} /> : undefined}>
+      <Head title="Allow MOMI to work" sub={at === null ? '' : `${at + 1} of ${PERMS.length}`} />
+      {!perms || !item ? <Loader /> : (
+        <Animated.View style={[local.bigCard, { opacity: x.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }), transform: [
+          { translateX: x.interpolate({ inputRange: [-1, 0, 1], outputRange: [-380, 0, 380] }) },
+          { rotate: x.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '8deg'] }) },
+        ] }]}>
+          <View style={local.bigIcon}><Ionicons name={perms[item[0]] ? 'checkmark' : PERM_ICONS[item[0]]} size={54} color="#05AFBD" /></View>
+          <Text style={local.bigTitle}>{item[1]}</Text>
+          <Text style={local.bigWhy}>{item[2]}</Text>
+          <View style={{ alignSelf: 'stretch', marginTop: 14 }}>
+            <TealButton big label={perms[item[0]] ? 'Allowed ✓' : 'Allow'} onPress={() => !perms[item[0]] && ask(item[0])} />
+          </View>
+        </Animated.View>
+      )}
+      <View style={local.dots}>{PERMS.map(([k], i) => (
+        <Press key={k} onPress={() => perms?.[k] && i !== at && show(i)} style={[local.dot, i === at && { width: 26 }, (perms?.[k] || i === at) && { backgroundColor: '#05BFC9' }]} />))}</View>
     </Page>
   );
 };
@@ -312,8 +329,15 @@ const MOODS: Mood[] = ['hi', 'happy', 'wow', 'talk', 'clap', 'great', 'wink', 'h
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 1.5, borderColor: '#E6F5FA', boxShadow: '0px 8px 20px rgba(20,150,170,0.07)' } as const;
 const local = StyleSheet.create({
+  bigCard: { ...card, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 36, gap: 14, borderRadius: 32 },
+  bigIcon: { width: 112, height: 112, borderRadius: 56, backgroundColor: '#E1F8FB', alignItems: 'center', justifyContent: 'center' },
+  bigTitle: { fontSize: 24, fontWeight: '900', color: INK, textAlign: 'center' },
+  bigWhy: { fontSize: 16, lineHeight: 23, color: SOFT, textAlign: 'center' },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#CFE9EC' },
+  shockLine: { fontSize: 24, lineHeight: 31, fontWeight: '800', color: INK, textAlign: 'center' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, minHeight: 56 },
-  footer: { paddingHorizontal: 30, paddingTop: 10, paddingBottom: 56 },
+  footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 56 },
   title: { fontSize: 29, lineHeight: 36, fontWeight: '800', letterSpacing: -0.5, color: INK, textAlign: 'center' },
   sub: { fontSize: 16, lineHeight: 23, fontWeight: '500', color: SOFT, textAlign: 'center', marginTop: 6 },
   track: { height: 10, marginHorizontal: 30, marginTop: 4, marginBottom: 10, borderRadius: 999, backgroundColor: '#DCF2F7', overflow: 'hidden' },

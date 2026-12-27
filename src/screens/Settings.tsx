@@ -1,5 +1,4 @@
 import React from 'react';
-import { Coach } from '../components/Coach';
 import { View, ScrollView, Alert, Share, Switch, StyleSheet } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
@@ -45,7 +44,6 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <BackButton fallback={5} />
-      <Coach about="week" />
       <Text style={styles.titleMd}>Your profile</Text>
       <Rise style={styles.spotlight}>
         <Momi mood={picture(state.featuredCrewId)} size={120} />
