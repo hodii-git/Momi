@@ -169,10 +169,10 @@ export const ScreenProjection: React.FC = () => {
       footer={<><AutoNext after={8000} onDone={next} /><TealButton big label="Oh no, fix that for me →" onPress={next} /></>}>
       <Rise><Text style={local.shockLine}>{hello}</Text></Rise>
       <Rise delay={500}>
-        <Svg width="100%" height={210} viewBox="0 0 350 210">
+        <Svg width="100%" height={136} viewBox="0 0 350 136">
           <Defs><SvgGradient id="teal" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#1FE0E0" /><Stop offset="1" stopColor="#008C9D" /></SvgGradient></Defs>
-          <SvgText fontFamily="Inter" x="175" y="130" textAnchor="middle" fontSize="150" fontWeight="900" fill="url(#teal)">{number}</SvgText>
-          <SvgText fontFamily="Inter" x="175" y="192" textAnchor="middle" fontSize="54" fontWeight="900" fill="url(#teal)">{unit}</SvgText>
+          <SvgText fontFamily="Inter" x="175" y="86" textAnchor="middle" fontSize="96" fontWeight="900" fill="url(#teal)">{number}</SvgText>
+          <SvgText fontFamily="Inter" x="175" y="126" textAnchor="middle" fontSize="34" fontWeight="900" fill="url(#teal)">{unit}</SvgText>
         </Svg>
       </Rise>
       <Rise delay={1100}><Text style={local.shockLine}>{line}</Text></Rise>

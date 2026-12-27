@@ -1,6 +1,10 @@
 package expo.modules.momiusage
 
 import android.app.*
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebViewClient
+import android.view.PixelCopy
+import android.graphics.Bitmap
 import android.webkit.WebView
 import android.widget.FrameLayout
 import android.view.animation.OvershootInterpolator
@@ -32,10 +36,14 @@ class LimitService : Service() {
 
   override fun onBind(intent: Intent?): IBinder? = null
 
+  private val alerts by lazy { Alerts(this) }
+  private var stage: View? = null
+  private var late = listOf<View>()
+  private var drawn = false
+  private var brokenUntil = 0L
+
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    getSystemService(NotificationManager::class.java)
-      .createNotificationChannel(NotificationChannel("limit", "Limit watcher", NotificationManager.IMPORTANCE_MIN))
-    val note = Notification.Builder(this, "limit").setSmallIcon(applicationInfo.icon).setContentTitle("MOMI is watching your limit").build()
+    val note = alerts.status(0, getSharedPreferences("momi", MODE_PRIVATE).getString("options", null)?.let { org.json.JSONObject(it).optInt("minutes", 120) * 60000L } ?: 7200000L, false)
     if (Build.VERSION.SDK_INT >= 34) startForeground(7, note, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(7, note)
     handler.removeCallbacksAndMessages(null)
     tick()
@@ -70,6 +78,14 @@ class LimitService : Service() {
         val pkgs = (0 until list.length()).map { list.getString(it) }
         front in pkgs && pkgs.sumOf { now.millis[it] ?: 0L } >= group.getInt("limit") * 60000L
       }
+      val own = if (groups == null) emptyList() else (0 until groups.length()).map { i ->
+        val group = groups.getJSONObject(i)
+        val list = group.getJSONArray("pkgs")
+        (0 until list.length()).map { list.getString(it) } to group.getInt("limit") * 60000L
+      }
+      val limit = options.optInt("minutes", 120) * 60000L
+      alerts.update(used, limit, dayOff)
+      alerts.check(used, limit, dayOff, own, now.millis, minute, from)
       val message = when {
         bedtime -> "Shh, it's bedtime.\nThese apps are resting until morning."
         over -> "Time's up for today!\nYou hit your total limit. Go enjoy something real."
@@ -100,7 +116,8 @@ class LimitService : Service() {
   private var web: WebView? = null
 
   private fun show(message: String, mood: String) {
-    if (cover != null) return
+    if (cover != null || System.currentTimeMillis() < brokenUntil) return
+    if (!getSystemService(PowerManager::class.java).isInteractive) return
     val navy = Color.parseColor("#14213D")
     val layout = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; setPadding(dp(28), dp(48), dp(28), dp(36))
@@ -123,6 +140,12 @@ class LimitService : Service() {
       settings.javaScriptEnabled = true
       settings.allowFileAccess = true
       loadUrl("file:///android_asset/momi.html#$mood")
+    }
+    momi.webViewClient = object : WebViewClient() {
+      override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+        dropWeb()
+        return true
+      }
     }
     web = momi
     stage.addView(momi, FrameLayout.LayoutParams(dp(330), dp(287), Gravity.CENTER))
@@ -157,14 +180,23 @@ class LimitService : Service() {
     loop(button, "scaleX", 900, 1f, 1.035f)
     loop(button, "scaleY", 900, 1f, 1.035f)
 
-    getSystemService(WindowManager::class.java).addView(layout, WindowManager.LayoutParams(-1, -1,
-      WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-      WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.OPAQUE))
+    drawn = false
+    layout.viewTreeObserver.addOnDrawListener { drawn = true }
+    try {
+      getSystemService(WindowManager::class.java).addView(layout, WindowManager.LayoutParams(-1, -1,
+        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+        WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.OPAQUE))
+    } catch (e: Exception) {
+      dropWeb()
+      giveUp()
+      return
+    }
     cover = layout
+    this.stage = stage
+    late = listOf(bubble, button)
+    handler.postDelayed(verify, 2000)
 
     // Entrance
-    layout.alpha = 0f
-    layout.animate().alpha(1f).setDuration(250).start()
     stage.scaleX = 0.2f; stage.scaleY = 0.2f; stage.translationY = dp(220).toFloat()
     stage.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(750).setInterpolator(OvershootInterpolator(1.6f)).start()
     listOf<View>(bubble, button).forEachIndexed { i, v ->
@@ -173,7 +205,70 @@ class LimitService : Service() {
     }
   }
 
+  /** Checks that the person can really see the cover. If not, it comes down and nothing is blocked for a while. */
+  private val verify = Runnable {
+    val view = cover ?: return@Runnable
+    if (!getSystemService(PowerManager::class.java).isInteractive) {
+      hide()
+      return@Runnable
+    }
+    // Whatever the animations managed, show everything in its final place
+    stage?.let { it.animate().cancel(); it.scaleX = 1f; it.scaleY = 1f; it.translationY = 0f }
+    late.forEach { it.animate().cancel(); it.alpha = 1f; it.translationY = 0f }
+    if (!drawn || !view.isAttachedToWindow || view.width == 0 || view.height == 0) giveUp()
+    else if (Build.VERSION.SDK_INT >= 34) view.postDelayed({ look(view) }, 100)
+  }
+
+  /** Reads back what is on screen and looks for a black rectangle where the cover should be. */
+  private fun look(view: View) {
+    if (Build.VERSION.SDK_INT < 34 || cover !== view) return
+    try {
+      PixelCopy.request(PixelCopy.Request.Builder.ofWindow(view).build(), mainExecutor) { result ->
+        if (cover !== view) return@request
+        if (result.status == PixelCopy.ERROR_SOURCE_NO_DATA) giveUp()
+        else if (result.status == PixelCopy.SUCCESS) {
+          val shot = result.bitmap
+          if (black(shot, 0, 0, shot.width, shot.height)) giveUp()
+          else web?.let {
+            val at = IntArray(2)
+            it.getLocationInWindow(at)
+            // Only the animation is broken: keep the message and button, drop the animation
+            if (black(shot, at[0] + it.width / 4, at[1] + it.height / 4, it.width / 2, it.height / 2)) dropWeb()
+          }
+        }
+      }
+    } catch (e: IllegalArgumentException) {
+      giveUp()
+    }
+  }
+
+  private fun black(shot: Bitmap, left: Int, top: Int, width: Int, height: Int): Boolean {
+    var dark = 0
+    var seen = 0
+    for (i in 0 until 20) for (j in 0 until 20) {
+      val x = left + width * i / 20
+      val y = top + height * j / 20
+      if (x < 0 || y < 0 || x >= shot.width || y >= shot.height) continue
+      val c = shot.getPixel(x, y)
+      seen++
+      if (Color.red(c) < 18 && Color.green(c) < 18 && Color.blue(c) < 18) dark++
+    }
+    return seen > 0 && dark * 100 >= seen * 95
+  }
+
+  private fun dropWeb() {
+    web?.let { (it.parent as? FrameLayout)?.removeView(it); it.destroy() }
+    web = null
+  }
+
+  private fun giveUp() {
+    brokenUntil = System.currentTimeMillis() + 10 * 60000L
+    hide()
+    alerts.cannotCover()
+  }
+
   private fun hide() {
+    handler.removeCallbacks(verify)
     running.forEach { it.cancel() }
     running.clear()
     cover?.let { getSystemService(WindowManager::class.java).removeView(it)

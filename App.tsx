@@ -12,6 +12,7 @@ import { Cheer, Slide } from './src/components/Motion';
 import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall } from './src/screens/Flow';
 import { ScreenPermissions } from './src/screens/Permissions';
 import { Notifications } from './src/screens/Notifications';
+import { usePush } from './src/push';
 import { StatusBar } from 'expo-status-bar';
 import { MomiProvider, useMomi } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
@@ -27,6 +28,9 @@ import {
   Screen9Progress,
   Screen10Community,
 } from './src/screens/Screens';
+
+/** Only once signed up, so nothing is pushed during onboarding. */
+const Push = () => { usePush(); return null; };
 
 const Router: React.FC = () => {
   const { state, toastMessage, speech, locked, ready, back, leaving, setLeaving, guard } = useMomi();
@@ -89,6 +93,7 @@ const Router: React.FC = () => {
   return (
     <View style={styles.shell}>
       <StatusBar style="dark" />
+      {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
       {leaving && (
