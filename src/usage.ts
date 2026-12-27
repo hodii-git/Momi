@@ -11,6 +11,10 @@ export const KNOWN: Record<string, string[]> = {
 };
 export const knownId = (pkg: string) => Object.keys(KNOWN).find((k) => KNOWN[k].includes(pkg)) as 'tiktok' | 'instagram' | 'youtube' | undefined;
 
+const readers = new Set<() => Promise<unknown>>();
+/** Reads every screen's numbers from the phone again. */
+export const refreshUsage = () => Promise.all([...readers].map((read) => read()));
+
 /** Minutes per app for the last 7 days, today first. */
 /** TikTok ships under two package names; both count. */
 export const minutesOf = (day: Record<string, number> = {}, pkg: string) => {
@@ -23,9 +27,10 @@ export function useUsage(): Record<string, number>[] {
   useEffect(() => {
     const read = () => Usage.usage(7).then(setDays).catch(() => {});
     read();
+    readers.add(read);
     const timer = setInterval(read, 30000);
     const sub = AppState.addEventListener('change', (s) => s === 'active' && read());
-    return () => { clearInterval(timer); sub.remove(); };
+    return () => { readers.delete(read); clearInterval(timer); sub.remove(); };
   }, []);
   return days;
 }

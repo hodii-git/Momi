@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 
-export type Mood = 'idle' | 'hi' | 'happy' | 'great' | 'clap' | 'talk' | 'wink' | 'sleep' | 'moody' | 'wow' | 'sad' | 'bad' | 'scroll' | 'toomuch' | 'congrats' | 'hooray' | 'bored';
+export type Mood = 'idle' | 'welcome' | 'hi' | 'happy' | 'great' | 'clap' | 'talk' | 'wink' | 'sleep' | 'moody' | 'wow' | 'sad' | 'bad' | 'scroll' | 'toomuch' | 'congrats' | 'hooray' | 'bored';
 
 // Browser preview of the native version
 const Rig = ({ hash, width, height }: { hash: string; width: number; height: number }) => (

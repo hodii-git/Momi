@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { WebView } from 'react-native-webview';
+import { Loader } from './Loader';
 
-export type Mood = 'idle' | 'hi' | 'happy' | 'great' | 'clap' | 'talk' | 'wink' | 'sleep' | 'moody' | 'wow' | 'sad' | 'bad' | 'scroll' | 'toomuch' | 'congrats' | 'hooray' | 'bored';
+export type Mood = 'idle' | 'welcome' | 'hi' | 'happy' | 'great' | 'clap' | 'talk' | 'wink' | 'sleep' | 'moody' | 'wow' | 'sad' | 'bad' | 'scroll' | 'toomuch' | 'congrats' | 'hooray' | 'bored';
 
 /** The rig from momi.html. It is always moving; nothing is shown until it has loaded. */
 function Rig({ hash, width, height }: { hash: string; width: number; height: number }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <View pointerEvents="none" style={{ width, height }}>
+      {!loaded && <Loader size={Math.max(6, Math.min(14, width / 16))} style={{ position: 'absolute', left: 0, right: 0, top: height / 2 - 18 }} />}
       <WebView
         key={hash}
         source={{ uri: `file:///android_asset/momi.html#${hash}` }}

@@ -1,7 +1,8 @@
 import React, { useEffect, useRef } from 'react';
 import { View, StyleSheet, Animated, Easing } from 'react-native';
 import { Text } from './Text';
-import Svg, { Path, Ellipse, Circle } from 'react-native-svg';
+import Svg, { G, Path, Circle } from 'react-native-svg';
+import { Wave } from './Wave';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenId } from '../types';
 import { useMomi } from '../context/MomiContext';
@@ -25,39 +26,35 @@ export const COLORS = {
   lavenderFg: '#8B5CF6',
 };
 
-export const MomiLogo: React.FC<{ fontSize?: number }> = ({ fontSize = 34 }) => (
-  <View style={styles.logoRow}>
-    <Text style={[styles.logoText, { fontSize }]}>MOMI</Text>
-    <Svg width={28} height={24} viewBox="0 0 28 24" style={{ marginTop: -4, marginLeft: 2 }}>
-      <Path d="M5 12C5 9 8 4 8 4s3 5 3 8a3 3 0 1 1-6 0z" fill="#00C4C4" />
-      <Path d="M13 8.5C13 6.5 15 3 15 3s2 3.5 2 5.5a2 2 0 1 1-4 0z" fill="#2AD6D6" />
-      <Circle cx={21} cy={12} r={2.6} fill="#00B8B8" />
+/** The rounded MOMi wordmark, drawn so it is sharp at any size. */
+export const MomiLogo: React.FC<{ fontSize?: number }> = ({ fontSize = 34 }) => {
+  const h = fontSize * 1.56;
+  return (
+    <Svg width={h * (184 / 64)} height={h} viewBox="0 0 184 64">
+      <G stroke="#05BFC9" strokeWidth={14} strokeLinecap="round" strokeLinejoin="round" fill="none">
+        <Path d="M9 52V23L25 39L41 23V52" />
+        <Circle cx={70} cy={37.5} r={14.5} />
+        <Path d="M99 52V23L115 39L131 23V52" />
+        <Path d="M153 29V52" />
+      </G>
+      <Path d="M152 17L149 6" stroke="#05BFC9" strokeWidth={6.5} strokeLinecap="round" />
+      <Path d="M160 19L170 7" stroke="#22D3DE" strokeWidth={6} strokeLinecap="round" />
+      <Path d="M165 25L177 21" stroke="#05BFC9" strokeWidth={5} strokeLinecap="round" />
     </Svg>
-  </View>
-);
+  );
+};
 
 export const SplashDrops: React.FC = () => (
-  <Svg width={36} height={28} viewBox="0 0 36 28">
-    <Ellipse cx={11} cy={12} rx={4} ry={8} transform="rotate(-22 11 12)" fill="#00C4C4" />
-    <Ellipse cx={22} cy={10} rx={3.5} ry={7} transform="rotate(14 22 10)" fill="#22D3EE" />
-    <Circle cx={28} cy={20} r={3.4} fill="#00B8B8" />
+  <Svg width={36} height={32} viewBox="0 0 36 32">
+    <Path d="M9 14L6 4" stroke="#12CBD6" strokeWidth={6} strokeLinecap="round" />
+    <Path d="M17 17L25 7" stroke="#22D3DE" strokeWidth={6} strokeLinecap="round" />
+    <Path d="M21 25L31 24" stroke="#05BFC9" strokeWidth={6} strokeLinecap="round" />
   </Svg>
 );
 
 export const CloudFooter: React.FC = () => (
   <View style={styles.cloudFooter} pointerEvents="none">
-    <Svg width="100%" height={54} viewBox="0 0 430 68" preserveAspectRatio="none">
-      <Path
-        d="M0,42 Q40,12 90,32 Q140,50 190,22 Q245,-4 300,26 Q350,52 395,22 Q415,12 430,26 L430,68 L0,68 Z"
-        fill="#C9F2F7"
-        opacity={0.72}
-      />
-      <Path
-        d="M0,54 Q55,24 120,46 Q190,66 260,34 Q320,10 380,40 Q408,52 430,38 L430,68 L0,68 Z"
-        fill="#B5EBF5"
-        opacity={0.62}
-      />
-    </Svg>
+    <Wave />
   </View>
 );
 
@@ -65,24 +62,44 @@ export const BackButton: React.FC<{ fallback: ScreenId }> = ({ fallback }) => {
   const { goBack } = useMomi();
   return (
     <Press onPress={() => goBack(fallback)} style={styles.backBtn} activeOpacity={0.75}>
-      <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
-        <Path d="M15 18l-6-6 6-6" stroke={COLORS.navy} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" />
+      <Svg width={28} height={28} viewBox="0 0 24 24" fill="none">
+        <Path d="M15 18l-6-6 6-6" stroke={COLORS.navy} strokeWidth={2.7} strokeLinecap="round" strokeLinejoin="round" />
       </Svg>
     </Press>
   );
 };
 
-export const TealButton: React.FC<{ label: string; onPress: () => void; style?: any; disabled?: boolean }> = ({ label, onPress, style, disabled }) => (
+/** A soft band of light that crosses the big button now and then. */
+function Sheen() {
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const a = Animated.loop(Animated.sequence([
+      Animated.delay(2600),
+      Animated.timing(v, { toValue: 1, duration: 1100, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
+      Animated.timing(v, { toValue: 0, duration: 0, useNativeDriver: true }),
+    ]));
+    a.start();
+    return () => a.stop();
+  }, []);
+  return (
+    <Animated.View pointerEvents="none" style={[styles.sheen, { transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-90, 420] }) }, { skewX: '-18deg' }] }]}>
+      <LinearGradient start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} colors={['rgba(255,255,255,0)', 'rgba(255,255,255,0.22)', 'rgba(255,255,255,0)']} style={{ flex: 1 }} />
+    </Animated.View>
+  );
+}
+
+export const TealButton: React.FC<{ label: string; onPress: () => void; style?: any; disabled?: boolean; big?: boolean }> = ({ label, onPress, style, disabled, big }) => (
   <Press onPress={onPress} disabled={disabled} activeOpacity={0.9} style={[styles.btnTealWrap, disabled && { boxShadow: 'none' }, style]}>
-    <LinearGradient colors={disabled ? ['#D5E3E7', '#D5E3E7'] : ['#00C4C4', '#00B0B0']} style={styles.btnTeal}>
-      <Text style={[styles.btnTealText, disabled && { color: '#8A9BA8' }]}>{label}</Text>
+    <LinearGradient colors={disabled ? ['#D5E3E7', '#D5E3E7'] : big ? ['#07C7D1', '#01BCC8'] : ['#00C4C4', '#00B0B0']} style={[styles.btnTeal, big && styles.btnBig]}>
+      {big && !disabled && <Sheen />}
+      <Text style={[styles.btnTealText, big && styles.btnBigText, disabled && { color: '#8A9BA8' }]}>{label}</Text>
     </LinearGradient>
   </Press>
 );
 
-export const OutlineButton: React.FC<{ label: string; onPress: () => void; style?: any }> = ({ label, onPress, style }) => (
+export const OutlineButton: React.FC<{ label: string; onPress: () => void; style?: any; textStyle?: any }> = ({ label, onPress, style, textStyle }) => (
   <Press onPress={onPress} activeOpacity={0.85} style={[styles.btnOutline, style]}>
-    <Text style={styles.btnOutlineText}>{label}</Text>
+    <Text style={[styles.btnOutlineText, textStyle]}>{label}</Text>
   </Press>
 );
 
@@ -134,6 +151,8 @@ export const AppIcon: React.FC<{ type: 'tiktok' | 'instagram' | 'youtube'; size?
   if (type === 'instagram') {
     return (
       <LinearGradient
+        start={{ x: 0.1, y: 1 }}
+        end={{ x: 0.9, y: 0 }}
         colors={['#FEDA75', '#FA7E1E', '#D62976', '#962FBF', '#4F5BD5']}
         style={{ width: size, height: size, borderRadius: radius, alignItems: 'center', justifyContent: 'center' }}
       >
@@ -155,8 +174,6 @@ export const AppIcon: React.FC<{ type: 'tiktok' | 'instagram' | 'youtube'; size?
 };
 
 const styles = StyleSheet.create({
-  logoRow: { flexDirection: 'row', alignItems: 'flex-start' },
-  logoText: { fontWeight: '900', letterSpacing: -0.8, color: COLORS.teal },
   cloudFooter: { width: '100%', marginTop: 'auto' },
   backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   btnTealWrap: { borderRadius: 999, boxShadow: '0px 10px 20px rgba(0,184,184,0.28)' },
@@ -164,5 +181,8 @@ const styles = StyleSheet.create({
   btnTealText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
   btnOutline: { backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1.5, borderColor: '#DCECEF', borderRadius: 999, paddingVertical: 14, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
   btnOutlineText: { color: COLORS.navy, fontWeight: '800', fontSize: 16 },
+  btnBig: { height: 68, paddingVertical: 0, overflow: 'hidden' },
+  btnBigText: { fontSize: 21, fontWeight: '700' },
+  sheen: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 70 },
   blob: { position: 'absolute', borderRadius: 999 },
 });

@@ -6,6 +6,7 @@ import { Popup } from './src/components/Limits';
 import { TealButton, OutlineButton } from './src/components/Common';
 import { Settings } from './src/screens/Settings';
 import { Frame } from './src/components/Frame';
+import { Loader } from './src/components/Loader';
 import { Cheer, Slide } from './src/components/Motion';
 import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall, ScreenPermissions } from './src/screens/Flow';
 import { StatusBar } from 'expo-status-bar';
@@ -77,7 +78,7 @@ const Router: React.FC = () => {
     }
   };
 
-  if (!ready) return null;
+  if (!ready) return <View style={[styles.shell, { justifyContent: 'center' }]}><Loader size={16} /></View>;
   if (speech) return <View style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} /></View>;
 
   return (

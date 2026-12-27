@@ -3,6 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import Svg, { Line } from 'react-native-svg';
 import { CharacterAvatar, CharacterType } from './CharacterAvatar';
+import { Wave } from './Wave';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -62,6 +63,15 @@ export function AnimatedBars({ bars }: { bars: { d: string; h: number; color: st
       <View style={styles.labels}>{bars.map((b) => <Text key={b.d} style={styles.label}>{b.d}</Text>)}</View>
     </View>
   );
+}
+
+/** Moves on after a while, without showing anything. */
+export function Timer({ after, onDone }: { after: number; onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, after);
+    return () => clearTimeout(t);
+  }, []);
+  return null;
 }
 
 /** A bar that fills, then moves on. */
@@ -128,6 +138,7 @@ export function Cheer({ text, char, onDone }: { text: string; char: CharacterTyp
       ] }}>
         <CharacterAvatar type={char} size={230} cloudHalo interactive={false} />
       </Animated.View>
+      <View style={styles.cheerWave} pointerEvents="none"><Wave /></View>
     </Pressable>
   );
 }
@@ -141,6 +152,7 @@ const styles = StyleSheet.create({
   autoTrack: { height: 6, borderRadius: 999, backgroundColor: '#DFF3F4', overflow: 'hidden' },
   autoFill: { height: '100%', borderRadius: 999, backgroundColor: '#00B8B8' },
   cheer: { flex: 1, backgroundColor: '#F4FCFC', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 18 },
+  cheerWave: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', padding: 20, alignSelf: 'stretch' },
   speech: { fontSize: 20, lineHeight: 28, fontWeight: '900', color: '#14213D', textAlign: 'center' },
   tail: { position: 'absolute', bottom: -11, alignSelf: 'center', width: 20, height: 20, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: '#E8F3F5', transform: [{ rotate: '45deg' }] },

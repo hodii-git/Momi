@@ -8,6 +8,7 @@ import { PICTURES, picture } from '../components/CharacterAvatar';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Press, Rise } from '../components/Motion';
 import { Page } from '../components/Page';
+import { RefreshScroll } from '../components/Refresh';
 import { FormPage, Title, useDraft } from '../components/Form';
 import { PERMS, usePermissions, email } from '../usage';
 import { DAY, trialEnd } from '../store';
@@ -40,7 +41,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
   const open = (page: string) => { set({ page }); goTo(16); };
   const paused = state.pausedUntil > Date.now();
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your profile</Text>
@@ -74,7 +75,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
         <Row icon="👋" title="Log out" value="Back to the welcome screen" onPress={() => { set({ history: [] }); goTo(1, false); }} />
         <Row icon="🗑️" title="Erase everything" danger onPress={() => Alert.alert('Erase everything?', 'Your profile, settings and history on this phone are removed.', [{ text: 'Cancel' }, { text: 'Erase', style: 'destructive', onPress: reset }])} />
       </Group>
-    </ScrollView>
+    </RefreshScroll>
   );
 };
 

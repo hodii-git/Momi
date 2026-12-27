@@ -168,6 +168,7 @@ function blankMouth(c,kind,T){
 /* ---------- moods ---------- */
 const M={
  idle:{pose:'phoneA',act:'phone'},
+ welcome:{pose:'phoneA',act:'welcome'},
  scroll:{pose:'phoneA',act:'scroll',fx:1,say:'Scrolling…'},
  toomuch:{pose:'angryA',act:'swat',fx:1,say:'Too much scrolling! Put it down! 🩴'},
  great:{pose:'clapB',act:'clap',fx:1,hop:1,say:'You are doing great! ⭐'},
@@ -200,6 +201,8 @@ function act(name,T){
    A.thumb={x:v*7,y:-v*30,rot:-v*.05};A.hold={rot:sin(T*1.7)*.025+v*.02,y:sin(T*2.3)*2.5};
    const t=T%6;if(t<3.8){E.ly=.9-v*.5;E.lx=.7+sin(T*(fast?6:2))*.25}else if(t<5){E.kind='arc'}else{E.lx=0;E.ly=0}
    H.rot=.02+sin(T*1.5)*.04+(t>=5?-.06:0);H.y+=v*4;H.jig+=v*2;break}
+  case'welcome':{E.kind=T%7>6.1?'open':'arc';E.lx=sin(T);A.hold={rot:sin(T*1.7)*.03,y:sin(T*2.3)*3};A.thumb={y:-abs(sin(T*1.4))*6};
+   H.rot=.03+sin(T*1.3)*.05;H.y=sin(T*2.3)*3;H.jig=sin(T*2.3-1)*3;break}
   case'happy':{const v=T%1.6<.8?swipe(T%1.6,1.25):0;A.thumb={x:v*7,y:-v*28};A.hold={rot:sin(T*6)*.05,y:sin(T*6)*4};
    joy(E,T,1.8,1.4);H.rot=sin(T*5)*.07;H.y=-abs(sin(T*5))*7;H.jig=sin(T*5-1)*5;q.mouth=abs(beat)*.14;break}
   case'clap':{const c=Math.pow(abs(sin(T*7.5)),.6);A.l={x:-20*(1-c),y:6*(1-c),rot:-.11*(1-c)};A.r={x:20*(1-c),y:6*(1-c),rot:.11*(1-c)};

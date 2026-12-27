@@ -24,7 +24,11 @@ import {
   COLORS,
 } from '../components/Common';
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
-import { MomiGrid } from '../components/Momi';
+import { Momi, MomiGrid } from '../components/Momi';
+import { Ionicons } from '@expo/vector-icons';
+import { RefreshScroll } from '../components/Refresh';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Check, Chevron, HeroClouds, HeroMist, Sparks } from '../components/Decor';
 import { Page } from '../components/Page';
 import { AppId, RelationshipType } from '../types';
 
@@ -47,18 +51,23 @@ function useToday() {
 export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
   const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => { set({ question: 0 }); goTo(11); });
+  const logIn = () => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } };
   return (
-    <Page clouds scroll={false} footer={<TealButton label="Sign up →" onPress={signUp} />}>
-      <View style={styles.centerTop}>
-        <MomiLogo fontSize={38} />
+    <Page clouds plain scroll={false} footerStyle={look.welcomeFooter} footer={<>
+      <Rise delay={420}><TealButton big label="Sign up →" onPress={signUp} /></Rise>
+      <Rise delay={500}><OutlineButton label="Log in" onPress={logIn} style={look.logIn} textStyle={{ fontSize: 20, fontWeight: '700' }} /></Rise>
+    </>}>
+      <LinearGradient colors={['#E6FBFD', '#F7FEFF']} style={look.sky} pointerEvents="none" />
+      <Rise style={look.logo}><MomiLogo fontSize={38} /></Rise>
+      <View style={look.hero}>
+        <HeroClouds />
+        <Rise delay={120} style={{ marginLeft: 14 }}><Momi mood="welcome" size={355} /></Rise>
+        <HeroMist />
+        <Sparks />
       </View>
-      <Rise delay={100} style={styles.heroWrap}>
-        <CharacterAvatar type="mamaMomi" size={240} />
-      </Rise>
-      <Rise delay={300} style={{ gap: 4 }}>
-        <Text style={styles.titleLg}>{'Make time\nyours again'}</Text>
-        <Text style={styles.subtitle}>{'Track. Limit. Get help.\nBuild better habits.'}</Text>
-        <OutlineButton label="Log in" onPress={() => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } }} style={{ marginTop: 18 }} />
+      <Rise delay={260}>
+        <Text style={look.headline}>{'Make time\nyours again'}</Text>
+        <Text style={look.pitch}>{'Track. Limit. Get help.\nBuild better habits.'}</Text>
       </Rise>
     </Page>
   );
@@ -67,38 +76,47 @@ export const Screen1Welcome: React.FC = () => {
 export const Screen2Mode: React.FC = () => {
   const { state, setSelectedMode, goTo, cheer } = useMomi();
   const next = (mode = state.selectedMode) => cheer(mode === 'own' ? `Solo mission, ${state.answers.name}. I believe in you.` : mode === 'together' ? `Teamwork, ${state.answers.name}! Better together.` : `Smart, ${state.answers.name}. A referee keeps it honest.`, mode === 'referee' ? 'refereeBear' : 'mamaMomi', () => goTo(3));
-  const modes: { id: 'own' | 'together' | 'referee'; title: string; desc: string; char: CharacterType }[] = [
-    { id: 'own', title: 'On my own', desc: 'Set limits and track progress.', char: 'mamaMomi' },
-    { id: 'together', title: 'Together', desc: 'Compete and support each other.', char: 'togetherDuo' },
-    { id: 'referee', title: 'With a referee', desc: 'Let someone you trust keep you accountable.', char: 'refereeBear' },
+  const modes: { id: 'own' | 'together' | 'referee'; title: string; desc: string }[] = [
+    { id: 'own', title: 'On my own', desc: 'Set limits and\ntrack progress.' },
+    { id: 'together', title: 'Together', desc: 'Compete and\nsupport each other.' },
+    { id: 'referee', title: 'With a referee', desc: 'Let someone you\ntrust keep you\naccountable.' },
   ];
+  const art = {
+    own: <Momi mood="welcome" size={132} />,
+    together: <View style={look.duo}><View style={look.duoLeft}><Momi mood="welcome" size={104} /></View><View style={look.duoRight}><Momi mood="happy" size={98} /></View></View>,
+    referee: <Momi mood="clap" size={132} />,
+  };
 
   return (
-    <Page clouds footer={<TealButton label="Continue →" onPress={() => next()} />}
-      top={<View style={styles.topRow}>
+    <Page clouds plain footerStyle={look.footer} footer={<TealButton big label="Continue →" onPress={() => next()} />}
+      top={<View style={[styles.topRow, look.topRow]}>
         <BackButton fallback={1} />
         <Press onPress={() => { setSelectedMode('own'); goTo(3); }}>
-          <Text style={styles.skip}>skip</Text>
+          <Text style={look.skip}>skip</Text>
         </Press>
       </View>}>
-      <Text style={styles.titleMd}>{'How do you want\nto make a change?'}</Text>
-      <Text style={styles.subtitle}>Pick what works for you:</Text>
-      <View style={{ gap: 12 }}>
-        {modes.map((m) => {
+      <Rise>
+        <Text style={look.title}>{'How do you want\nto make a change?'}</Text>
+        <Text style={look.sub}>Pick what works for you:</Text>
+      </Rise>
+      <View style={{ gap: 16, marginTop: 8 }}>
+        {modes.map((m, i) => {
           const active = state.selectedMode === m.id;
           return (
-            <Press
-              key={m.id}
-              onPress={() => { setSelectedMode(m.id); setTimeout(() => next(m.id), 350); }}
-              style={[styles.modeCard, active && styles.modeCardActive]}
-              activeOpacity={0.85}
-            >
-              <CharacterAvatar type={m.char} size={78} showPhone={false} interactive={false} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.cardTitle}>{m.title}</Text>
-                <Text style={styles.cardDesc}>{m.desc}</Text>
-              </View>
-            </Press>
+            <Rise key={m.id} delay={90 + i * 90}>
+              <Press
+                onPress={() => { setSelectedMode(m.id); setTimeout(() => next(m.id), 350); }}
+                style={[look.mode, active && look.modeOn]}
+                activeOpacity={0.85}
+              >
+                <LinearGradient colors={['#C6F5FD', '#DDF9FD']} style={look.tile}>{art[m.id]}</LinearGradient>
+                <View style={{ flex: 1 }}>
+                  <Text style={look.modeTitle}>{m.title}</Text>
+                  <Text style={look.modeDesc}>{m.desc}</Text>
+                </View>
+                {active ? <View style={look.badge}><Check size={32} /></View> : <Chevron />}
+              </Press>
+            </Rise>
           );
         })}
       </View>
@@ -118,33 +136,38 @@ export const Screen3Limits: React.FC = () => {
   ];
 
   return (
-    <Page footer={<TealButton label="Save and continue →" disabled={!state.apps.length} onPress={() => limits.save()} />}
-      top={<View style={styles.topRow}><BackButton fallback={2} /><SplashDrops /></View>}>
-      <Text style={styles.titleMd}>Set your limits</Text>
-      <Text style={styles.subtitle}>{'Choose the apps you want\nto monitor and set a daily goal.'}</Text>
-      <View style={[styles.appsRow, { flexWrap: 'wrap', gap: 14, paddingHorizontal: 0, marginTop: 0 }]}>
+    <Page clouds plain footerStyle={look.footer} footer={<TealButton big label="Next →" disabled={!state.apps.length} onPress={() => limits.save()} />}
+      top={<View style={[styles.topRow, look.topRow]}><BackButton fallback={2} /><SplashDrops /></View>}>
+      <Rise>
+        <Text style={[look.title, { fontSize: 30 }]}>Set your limits</Text>
+        <Text style={look.sub}>{'Choose the apps you want\nto monitor and set a daily goal.'}</Text>
+      </Rise>
+      <Rise delay={90} style={look.apps}>
         {apps.map((a) => {
           const on = state.apps.some((x) => knownId(x.pkg) === a.id);
           return (
-            <Press key={a.id} onPress={() => toggleApp(a.id)} style={styles.appCol}>
-              <View style={[styles.appRing, on && styles.appRingActive]}>
-                <AppIcon type={a.id} size={54} />
-              </View>
-              <Text style={styles.appLabel}>{a.name}</Text>
+            <Press key={a.id} onPress={() => toggleApp(a.id)} style={look.appCol}>
+              <View style={look.appTile}><AppIcon type={a.id} size={66} /></View>
+              <Text style={look.appName}>{a.name}</Text>
+              {on && <View style={look.appCheck}><Check /></View>}
             </Press>
           );
         })}
         {state.apps.filter((a) => !knownId(a.pkg)).map((a) => (
-          <Press key={a.pkg} onPress={() => setPicking(true)} style={styles.appCol}>
-            <View style={[styles.appRing, styles.appRingActive]}><Icon app={a} size={54} /></View>
-            <Text style={styles.appLabel} numberOfLines={1}>{a.label}</Text>
+          <Press key={a.pkg} onPress={() => setPicking(true)} style={look.appCol}>
+            <View style={look.appTile}><Icon app={a} size={66} /></View>
+            <Text style={look.appName} numberOfLines={1}>{a.label}</Text>
+            <View style={look.appCheck}><Check /></View>
           </Press>
         ))}
-      </View>
-      <Press onPress={() => setPicking(true)} style={styles.addMore}>
-        <Text style={styles.addMoreText}>+ Add more</Text>
-      </Press>
-      {limits.cards}
+      </Rise>
+      <Rise delay={180}>
+        <Press onPress={() => setPicking(true)} style={look.addMore}>
+          <Text style={look.addMoreText}>＋  Add more</Text>
+        </Press>
+      </Rise>
+      <Rise delay={270}>{limits.dial}</Rise>
+      <Rise delay={360}>{limits.perApp}</Rise>
       {limits.popups}
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}>
         <Frame><AppPickerPage value={state.apps} onChange={(apps) => set({ apps })} onDone={() => setPicking(false)} /></Frame>
@@ -167,40 +190,48 @@ export const Screen4Referee: React.FC = () => {
   };
   const rels: RelationshipType[] = ['Friend', 'Parent', 'Partner', 'Other'];
 
+  const icons = { Friend: 'people', Parent: 'person', Partner: 'heart', Other: 'ellipsis-horizontal' } as const;
+
   return (
-    <Page clouds footer={<TealButton label={to || required ? 'Send Invitation →' : 'Continue without one →'} disabled={!ok} onPress={invite} />}
-      top={<View style={styles.topRow}><BackButton fallback={3} /><SplashDrops /></View>}>
-      <Text style={styles.titleMd}>{'A little backup\nhelps'}</Text>
-      <Text style={styles.subtitle}>{'Invite a friend, parent or anyone\nyou trust to be your referee.'}</Text>
-      <View>
+    <Page clouds plain footerStyle={look.footer} footer={<TealButton big label={to || required ? 'Send Invitation →' : 'Continue without one →'} disabled={!ok} onPress={invite} />}
+      top={<View style={[styles.topRow, look.topRow]}><BackButton fallback={3} /><SplashDrops /></View>}>
+      <Rise>
+        <Text style={[look.title, { fontSize: 30 }]}>{'A little backup\nhelps'}</Text>
+        <Text style={look.sub}>{'Invite a friend, parent or anyone\nyou trust to be your referee.'}</Text>
+      </Rise>
+      <Rise delay={90} style={look.email}>
+        <Ionicons name="mail-outline" size={24} color={SOFT} />
         <TextInput
           value={state.refereeEmail}
           onChangeText={setRefereeEmail}
           placeholder="Enter their email address"
-          placeholderTextColor="#94A3B8"
+          placeholderTextColor="#7C89A8"
           keyboardType="email-address"
           autoCapitalize="none"
           returnKeyType="go"
           onSubmitEditing={invite}
-          style={styles.input}
+          style={look.emailInput}
         />
-        <Text style={styles.relLabel}>Relationship</Text>
-        <View style={styles.relGrid}>
+      </Rise>
+      <Rise delay={180}>
+        <Text style={look.relLabel}>Relationship</Text>
+        <View style={look.rels}>
           {rels.map((r) => {
             const active = state.relationship === r;
             return (
-              <Press
-                key={r}
-                onPress={() => setRelationship(r)}
-                style={[styles.relChip, active && styles.relChipActive]}
-              >
-                <Text style={[styles.relText, active && { color: COLORS.tealDark }]}>{r}</Text>
+              <Press key={r} onPress={() => setRelationship(r)} style={[look.rel, active && look.relOn]}>
+                <Ionicons name={icons[r]} size={22} color={active ? '#05AFBD' : INK} />
+                <Text style={look.relText}>{r}</Text>
               </Press>
             );
           })}
         </View>
-        {required && !valid && <Text style={styles.subtitle}>A referee needs an email address so your reports can reach them.</Text>}
-      </View>
+      </Rise>
+      {required && !valid && <Text style={look.hint}>A referee needs an email address so your reports can reach them.</Text>}
+      <Rise delay={320} style={look.note}>
+        <Ionicons name="shield-checkmark" size={30} color="#3B8FC4" />
+        <Text style={look.noteText}>{'They’ll get a simple invite\nto join Momi.'}</Text>
+      </Rise>
     </Page>
   );
 };
@@ -213,7 +244,7 @@ export const Screen5Home: React.FC = () => {
   const offset = circ * (1 - Math.min(1, used / limit));
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <View style={styles.homeTop}>
         <MomiLogo fontSize={28} />
@@ -269,7 +300,7 @@ export const Screen5Home: React.FC = () => {
         <WeekDots />
       </Press>
       <TealButton label="View progress →" onPress={() => goTo(9)} style={{ marginTop: 14 }} />
-    </ScrollView>
+    </RefreshScroll>
   );
 };
 
@@ -285,7 +316,7 @@ export const Screen7Leaderboard: React.FC = () => {
   const { totals } = useWeek();
   const usual = Number(state.answers.hours || 4) * 60;
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <BackButton fallback={10} />
       <Text style={styles.titleMd}>Less scroll, more life</Text>
@@ -309,7 +340,7 @@ export const Screen7Leaderboard: React.FC = () => {
         ))}
       </View>
       <TealButton label="Invite a partner →" onPress={() => goTo(4)} style={{ marginTop: 16 }} />
-    </ScrollView>
+    </RefreshScroll>
   );
 };
 
@@ -323,7 +354,7 @@ export const Screen8RefereeAlert: React.FC = () => {
     email(state.refereeEmail, `${name}'s screen time today`, `${fmtMins(used)} of ${fmtMins(limit)}\n${lines.join('\n')}`).catch(() => showToast('No email app found'));
   };
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{name}'s progress</Text>
@@ -337,7 +368,7 @@ export const Screen8RefereeAlert: React.FC = () => {
         {lines.map((l) => <Text key={l} style={styles.cardDesc}>{l}</Text>)}
       </View>
       <TealButton label="Send reminder" onPress={send} style={{ marginTop: 18 }} />
-    </ScrollView>
+    </RefreshScroll>
   );
 };
 
@@ -357,7 +388,7 @@ export const Screen9Progress: React.FC = () => {
   const share = state.apps.map((a) => `${a.label} ${all ? Math.round((days.reduce((n, d) => n + minutesOf(d, a.pkg), 0) / all) * 100) : 0}%`).join(' • ');
 
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your week in focus</Text>
@@ -375,7 +406,7 @@ export const Screen9Progress: React.FC = () => {
       <View style={styles.greenBanner}>
         <Text style={styles.greenBannerTitle}>{totals[0] <= state.dailyLimitMinutes ? 'Great progress! 🎉' : 'Tomorrow is a fresh start 💪'}</Text>
       </View>
-    </ScrollView>
+    </RefreshScroll>
   );
 };
 
@@ -383,7 +414,7 @@ export const Screen10Community: React.FC = () => {
   const { goTo } = useMomi();
   const { under } = useWeek();
   return (
-    <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{'Find your\naccountability circle'}</Text>
@@ -402,9 +433,53 @@ export const Screen10Community: React.FC = () => {
       <View style={styles.trioRow}>
         <MomiGrid moods={['great', 'clap', 'happy']} cols={3} width={350} cell={110} />
       </View>
-    </ScrollView>
+    </RefreshScroll>
   );
 };
+
+const INK = '#0C1A4B';
+const SOFT = '#35436C';
+// The first three onboarding screens, measured from the design
+const look = StyleSheet.create({
+  email: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 62, borderRadius: 22, borderWidth: 1.5, borderColor: '#DDEFF5', backgroundColor: '#FFFFFF', paddingHorizontal: 18, marginTop: 14, boxShadow: '0px 6px 16px rgba(20,150,170,0.06)' },
+  emailInput: { flex: 1, height: 58, fontSize: 16, fontWeight: '500', color: INK },
+  relLabel: { fontSize: 18, fontWeight: '700', color: INK, marginTop: 6, marginBottom: 12 },
+  rels: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  rel: { width: 169, height: 62, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, borderRadius: 22, borderWidth: 2, borderColor: '#E6F2F8', backgroundColor: '#FFFFFF' },
+  relOn: { borderColor: '#14CFE0', backgroundColor: '#E4FAFD' },
+  relText: { fontSize: 17, fontWeight: '700', color: INK },
+  hint: { fontSize: 13, fontWeight: '600', color: SOFT, textAlign: 'center' },
+  note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 20 },
+  noteText: { fontSize: 16, lineHeight: 23, fontWeight: '500', color: SOFT },
+  sky: { position: 'absolute', top: 0, left: 0, right: 0, height: 420 },
+  logo: { alignItems: 'center', paddingTop: 30 },
+  hero: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', marginHorizontal: -20, minHeight: 250 },
+  headline: { fontSize: 42, lineHeight: 48, fontWeight: '900', letterSpacing: -0.8, color: INK, textAlign: 'center' },
+  pitch: { fontSize: 19, lineHeight: 29, fontWeight: '600', color: SOFT, textAlign: 'center', marginTop: 14 },
+  welcomeFooter: { paddingHorizontal: 50, paddingTop: 20, paddingBottom: 48, gap: 14 },
+  logIn: { height: 60, paddingVertical: 0, borderColor: '#E1F5F9', borderWidth: 2, boxShadow: '0px 6px 16px rgba(20,150,170,0.08)' },
+  footer: { paddingHorizontal: 30, paddingTop: 10, paddingBottom: 62 },
+  topRow: { paddingTop: 16, minHeight: 56, paddingHorizontal: 16 },
+  skip: { color: '#08AFC0', fontWeight: '700', fontSize: 20, paddingHorizontal: 6 },
+  title: { fontSize: 29, lineHeight: 38, fontWeight: '800', letterSpacing: -0.5, color: INK, textAlign: 'center' },
+  sub: { fontSize: 18, lineHeight: 27, fontWeight: '500', color: SOFT, textAlign: 'center', marginTop: 8 },
+  mode: { flexDirection: 'row', alignItems: 'center', gap: 13, minHeight: 142, padding: 9, paddingRight: 16, borderRadius: 24, borderWidth: 2, borderColor: '#E6F7FB', backgroundColor: '#FFFFFF', boxShadow: '0px 8px 20px rgba(20,150,170,0.07)' },
+  modeOn: { borderColor: '#14CFE0', backgroundColor: '#F5FEFF' },
+  tile: { width: 128, height: 122, borderRadius: 18, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
+  modeTitle: { fontSize: 19, fontWeight: '800', color: INK },
+  modeDesc: { fontSize: 14.5, lineHeight: 21, fontWeight: '500', color: SOFT, marginTop: 8 },
+  badge: { position: 'absolute', top: 10, right: 10 },
+  duo: { width: 128, height: 112 },
+  duoLeft: { position: 'absolute', left: -16, bottom: 0 },
+  duoRight: { position: 'absolute', right: -15, bottom: 0 },
+  apps: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16, marginTop: 14 },
+  appCol: { width: 102, alignItems: 'center', gap: 10 },
+  appTile: { width: 102, height: 98, borderRadius: 22, backgroundColor: '#F1FAFD', alignItems: 'center', justifyContent: 'center' },
+  appName: { fontSize: 16, fontWeight: '700', color: INK },
+  appCheck: { position: 'absolute', top: -8, right: -5 },
+  addMore: { height: 60, borderRadius: 24, backgroundColor: '#F2F6F8', alignItems: 'center', justifyContent: 'center', marginTop: 4, marginHorizontal: 6 },
+  addMoreText: { fontSize: 18, fontWeight: '700', color: INK },
+});
 
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#F4FCFC' },

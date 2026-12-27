@@ -6,8 +6,10 @@ import { AmbientBlobs, CloudFooter } from './Common';
  * Header, scrolling middle and a footer that stays put. Every main button goes in the footer,
  * so it sits in the same place on every screen and does not move for the keyboard.
  */
-export function Page({ top, footer, children, scroll = true, clouds, center }: {
+export function Page({ top, footer, children, scroll = true, clouds, center, plain, footerStyle }: {
   top?: React.ReactNode; footer?: React.ReactNode; children: React.ReactNode; scroll?: boolean; clouds?: boolean; center?: boolean;
+  /** A clean background without the drifting blobs, as on the first onboarding screens */
+  plain?: boolean; footerStyle?: any;
 }) {
   // Lets a field near the bottom be scrolled above the keyboard
   const [keyboard, setKeyboard] = useState(0);
@@ -17,8 +19,8 @@ export function Page({ top, footer, children, scroll = true, clouds, center }: {
     return () => { show.remove(); hide.remove(); };
   }, []);
   return (
-    <View style={styles.screen}>
-      <AmbientBlobs />
+    <View style={[styles.screen, plain && { backgroundColor: '#F7FEFF' }]}>
+      {!plain && <AmbientBlobs />}
       {clouds && <View style={styles.clouds} pointerEvents="none"><CloudFooter /></View>}
       {top}
       {scroll ? (
@@ -29,7 +31,7 @@ export function Page({ top, footer, children, scroll = true, clouds, center }: {
       ) : (
         <View style={[styles.content, { flex: 1 }]}>{children}</View>
       )}
-      {!!footer && <View style={styles.footer}>{footer}</View>}
+      {!!footer && <View style={[styles.footer, footerStyle]}>{footer}</View>}
     </View>
   );
 }

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Image, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from './Text';
 import { Press, Rise } from './Motion';
 import { AppIcon, TealButton, OutlineButton } from './Common';
-import { Frame } from './Frame';
+import { Frame, DESIGN_WIDTH } from './Frame';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { knownId } from '../usage';
 
@@ -35,6 +36,38 @@ function Stepper({ value, onStep }: { value: string; onStep: (d: number) => void
       <Press onPress={() => onStep(-15)} style={styles.step}><Text style={styles.stepText}>−</Text></Press>
       <Text style={styles.value}>{value}</Text>
       <Press onPress={() => onStep(15)} style={styles.step}><Text style={styles.stepText}>+</Text></Press>
+    </View>
+  );
+}
+
+const Clock = () => (
+  <Svg width={26} height={26} viewBox="0 0 24 24">
+    <Circle cx={12} cy={12} r={12} fill="#03B9CC" />
+    <Path d="M12 6.5V12l3.5 2.5" stroke="#FFF" strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+  </Svg>
+);
+
+const TRACK = 320;
+/** The daily limit slider. Short limits get more room: 2 hours sits a little under half way. */
+function Slider({ value, onChange }: { value: number; onChange: (mins: number) => void }) {
+  const start = useRef(0);
+  const scale = useRef(1);
+  scale.current = useWindowDimensions().width / DESIGN_WIDTH;
+  const latest = useRef(onChange);
+  latest.current = onChange;
+  const share = Math.sqrt(Math.max(0, value - 15) / 705);
+  const at = (p: number) => latest.current(Math.round((15 + Math.min(1, Math.max(0, p)) ** 2 * 705) / 15) * 15);
+  const pan = useRef(PanResponder.create({
+    onStartShouldSetPanResponder: () => true,
+    onMoveShouldSetPanResponder: () => true,
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: (e) => { start.current = e.nativeEvent.locationX / TRACK; at(start.current); },
+    onPanResponderMove: (_, g) => at(start.current + g.dx / (TRACK * scale.current)),
+  })).current;
+  return (
+    <View style={styles.sliderHit} {...pan.panHandlers}>
+      <View pointerEvents="none" style={styles.track}><View style={[styles.trackFill, { width: share * TRACK }]} /></View>
+      <View pointerEvents="none" style={[styles.knob, { left: share * (TRACK - 28) }]} />
     </View>
   );
 }
@@ -71,6 +104,21 @@ export function useLimitEditor(onSaved: (total: number) => void) {
   };
   const dirty = total !== state.dailyLimitMinutes || JSON.stringify(picked(each)) !== JSON.stringify(picked(state.appLimits));
 
+  const perApp = (
+    <View style={styles.card}>
+      <Text style={styles.caption}>Time for each app</Text>
+      <ScrollView style={{ maxHeight: ROW * 5 }} nestedScrollEnabled>
+      {state.apps.map((a) => (
+        <View key={a.pkg} style={styles.row}>
+          <Icon app={a} size={34} />
+          <Text style={styles.name} numberOfLines={1}>{a.label}</Text>
+          <Stepper value={each[a.pkg] ? fmtMins(each[a.pkg]) : 'Shared'} onStep={(d) => stepApp(a.pkg, d)} />
+        </View>
+      ))}
+      </ScrollView>
+      <Text style={styles.note}>“Shared” apps use what is left of the total.</Text>
+    </View>
+  );
   const cards = (
     <View style={{ gap: 10 }}>
       <View style={styles.card}>
@@ -78,19 +126,7 @@ export function useLimitEditor(onSaved: (total: number) => void) {
         <Stepper value={fmtMins(total)} onStep={(d) => { const v = Math.max(15, Math.min(720, total + d)); if (auto && v < sum(each)) return showToast('Lower an app first'); change(v, each); }} />
         {auto && <Text style={styles.note}>Your total is adjusting as you edit</Text>}
       </View>
-      <View style={styles.card}>
-        <Text style={styles.caption}>Time for each app</Text>
-        <ScrollView style={{ maxHeight: ROW * 5 }} nestedScrollEnabled>
-        {state.apps.map((a) => (
-          <View key={a.pkg} style={styles.row}>
-            <Icon app={a} size={34} />
-            <Text style={styles.name} numberOfLines={1}>{a.label}</Text>
-            <Stepper value={each[a.pkg] ? fmtMins(each[a.pkg]) : 'Shared'} onStep={(d) => stepApp(a.pkg, d)} />
-          </View>
-        ))}
-        </ScrollView>
-        <Text style={styles.note}>“Shared” apps use what is left of the total.</Text>
-      </View>
+      {perApp}
     </View>
   );
   const popups = (
@@ -108,7 +144,28 @@ export function useLimitEditor(onSaved: (total: number) => void) {
       )}
     </>
   );
-  return { cards, popups, save, dirty };
+  const setTotal = (mins: number) => {
+    const v = Math.max(15, Math.min(720, mins));
+    if (v === total) return;
+    if (auto && v < sum(each)) return showToast('Lower an app first');
+    change(v, each);
+  };
+  const dial = (
+    <View style={styles.dial}>
+      <View style={styles.dialHead}>
+        <Clock />
+        <Text style={styles.dialTitle}>Daily limit</Text>
+      </View>
+      <View style={styles.dialRow}>
+        <Press onPress={() => setTotal(total - 15)} style={styles.dialStep}><Text style={styles.dialStepText}>−</Text></Press>
+        <Text style={styles.dialValue}>{`${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`}</Text>
+        <Press onPress={() => setTotal(total + 15)} style={styles.dialStep}><Text style={styles.dialStepText}>+</Text></Press>
+      </View>
+      <Slider value={total} onChange={setTotal} />
+      {auto && <Text style={styles.note}>Your total is adjusting as you edit</Text>}
+    </View>
+  );
+  return { cards, dial, perApp, popups, save, dirty };
 }
 
 export const ROW = 50;
@@ -123,6 +180,17 @@ const styles = StyleSheet.create({
   step: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#E6F7F7', alignItems: 'center', justifyContent: 'center' },
   stepText: { fontSize: 20, fontWeight: '800', color: '#009D9D' },
   value: { minWidth: 72, textAlign: 'center', fontSize: 17, fontWeight: '900', color: '#14213D' },
+  dial: { backgroundColor: '#EFFAFD', borderRadius: 26, borderWidth: 1.5, borderColor: '#DFF4FA', paddingVertical: 16, paddingHorizontal: 14, gap: 12, alignItems: 'center' },
+  dialHead: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dialTitle: { fontSize: 18, fontWeight: '700', color: '#0C1A4B' },
+  dialRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
+  dialStep: { width: 50, height: 50, borderRadius: 25, backgroundColor: '#C2EEF6', alignItems: 'center', justifyContent: 'center' },
+  dialStepText: { fontSize: 28, lineHeight: 32, fontWeight: '600', color: '#0C1A4B' },
+  dialValue: { fontSize: 36, fontWeight: '900', color: '#0C1A4B' },
+  sliderHit: { width: TRACK, height: 34, justifyContent: 'center' },
+  track: { height: 15, borderRadius: 8, backgroundColor: '#C9E4EE', overflow: 'hidden' },
+  trackFill: { height: '100%', borderRadius: 8, backgroundColor: '#05C2D0' },
+  knob: { position: 'absolute', top: 3, width: 28, height: 28, borderRadius: 14, backgroundColor: '#FFFFFF', boxShadow: '0px 2px 8px rgba(10,80,110,0.28)' },
   shade: { flex: 1, backgroundColor: 'rgba(20,33,61,0.55)', justifyContent: 'center', padding: 28 },
   popup: { backgroundColor: '#FFFFFF', borderRadius: 28, padding: 22, gap: 12 },
   title: { fontSize: 21, fontWeight: '900', color: '#14213D', textAlign: 'center' },
