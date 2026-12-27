@@ -86,7 +86,7 @@ export function HabitTracker({ only }: { only?: string }) {
       <View style={styles.hero}>
         <LinearGradient colors={['#00C4C4', '#4F8CFF', '#8B5CF6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <Animated.View style={[StyleSheet.absoluteFill, { opacity: glow }]}>
-          <LinearGradient colors={['#8B5CF6', '#FF6FA5', '#FF9F45']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} />
+          <LinearGradient colors={['#009D9D', '#00B8B8', '#1FE0E0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} />
         </Animated.View>
         <View style={styles.heroRow}>
           <View><Text style={styles.big}>🔥 {s.streak}</Text><Text style={styles.small}>day streak</Text></View>
