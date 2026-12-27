@@ -62,7 +62,7 @@ export const ScreenQuestions: React.FC = () => {
         <Rise key={q.key}>
           <Text style={styles.titleMd}>{q.title}</Text>
           <Text style={styles.subtitle}>{q.sub}</Text>
-          <View style={{ alignItems: 'center', marginTop: 10 }}><CharacterAvatar type={q.char} size={120} showPhone={false} /></View>
+          <View style={{ alignItems: 'center', marginTop: 10 }}><CharacterAvatar type={q.char} size={130} showPhone={false} /></View>
           <View style={styles.px24}>
             {!q.options ? (
               <TextInput value={value} onChangeText={(t) => answer(q.numeric ? t.replace(/\D/g, '') : t)} placeholder={q.placeholder} placeholderTextColor="#94A3B8"
@@ -100,7 +100,7 @@ export const ScreenProjection: React.FC = () => {
     return (
       <View style={[styles.screen, { justifyContent: 'center', padding: 32, gap: 20 }]}>
         <AmbientBlobs />
-        <Rise style={{ alignItems: 'center' }}><CharacterAvatar type="refereeBear" size={200} /></Rise>
+        <Rise style={{ alignItems: 'center' }}><CharacterAvatar type="refereeBear" size={220} mood="scroll" /></Rise>
         <Text style={styles.titleMd}>{`Working out your numbers, ${state.answers.name}`}</Text>
         <AutoNext after={2600} onDone={() => setWorking(false)} />
       </View>
@@ -191,7 +191,7 @@ export const ScreenPaywall: React.FC = () => {
   return (
     <ScrollView style={styles.scroll} contentContainerStyle={styles.scrollPad}>
       <AmbientBlobs />
-      <View style={{ alignItems: 'center', marginTop: 16 }}><CharacterAvatar type="mamaMomi" size={160} cloudHalo showPhone={false} /></View>
+      <View style={{ alignItems: 'center', marginTop: 16 }}><CharacterAvatar type="mamaMomi" size={180} mood={locked ? 'sad' : 'happy'} /></View>
       <Text style={styles.titleMd}>{locked ? 'Your free week has ended' : 'MOMI Premium'}</Text>
       <Text style={styles.subtitle}>{'Limits that stop you, real screen time\nand your time saved.'}</Text>
       {[['Yearly', '$29.99 a year'], ['Monthly', '$4.99 a month']].map(([name, price], i) => (

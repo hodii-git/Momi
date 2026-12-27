@@ -255,7 +255,7 @@ export const Screen5Home: React.FC = () => {
             <Text style={styles.ringSub}>of {fmtMins(limit)}</Text>
           </View>
         </View>
-        <CharacterAvatar type={state.featuredCrewId as CharacterType} size={160} showPhone />
+        <CharacterAvatar type="mamaMomi" size={160} mood={state.pausedUntil > Date.now() ? 'wink' : left <= 0 ? 'toomuch' : used > limit * 0.75 ? 'bored' : 'idle'} />
       </View>
       <View style={styles.glassCard}>
         <Text style={styles.cardTitle}>App Usage Today</Text>

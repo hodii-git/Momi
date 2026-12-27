@@ -1,7 +1,7 @@
 package expo.modules.momiusage
 
 import android.app.*
-import android.widget.ImageView
+import android.webkit.WebView
 import android.widget.FrameLayout
 import android.view.animation.OvershootInterpolator
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -75,7 +75,7 @@ class LimitService : Service() {
         over -> "Time's up for today!\nYou hit your total limit. Go enjoy something real."
         else -> "That's it for this app today!\nYou hit the time you gave it."
       }
-      if (front in apps && !paused && (bedtime || over || appOver)) show(message) else hide()
+      if (front in apps && !paused && (bedtime || over || appOver)) show(message, if (bedtime) "sleep" else "toomuch") else hide()
     } catch (e: Exception) { hide() }
     handler.postDelayed({ tick() }, 1500)
   }
@@ -97,7 +97,9 @@ class LimitService : Service() {
     }
 
   /** Momi bounces in, floats over pulsing rings and says why the app is covered. */
-  private fun show(message: String) {
+  private var web: WebView? = null
+
+  private fun show(message: String, mood: String) {
     if (cover != null) return
     val navy = Color.parseColor("#14213D")
     val layout = LinearLayout(this).apply {
@@ -116,15 +118,15 @@ class LimitService : Service() {
         })
       }
     }
-    val momi = ImageView(this).apply {
-      setImageResource(R.drawable.momi_art)
-      background = round(Color.WHITE, 56)
-      clipToOutline = true
+    val momi = WebView(this).apply {
+      setBackgroundColor(Color.TRANSPARENT)
+      settings.javaScriptEnabled = true
+      settings.allowFileAccess = true
+      loadUrl("file:///android_asset/momi.html#$mood")
     }
-    stage.addView(momi, FrameLayout.LayoutParams(dp(230), dp(230), Gravity.CENTER))
+    web = momi
+    stage.addView(momi, FrameLayout.LayoutParams(dp(330), dp(287), Gravity.CENTER))
     layout.addView(stage, LinearLayout.LayoutParams(-1, dp(310)))
-    loop(momi, "translationY", 1500, -dp(9).toFloat(), dp(9).toFloat())
-    loop(momi, "rotation", 2100, -3f, 3f)
 
     val bubble = TextView(this).apply {
       textSize = 21f; setTextColor(navy); gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
@@ -174,7 +176,9 @@ class LimitService : Service() {
   private fun hide() {
     running.forEach { it.cancel() }
     running.clear()
-    cover?.let { getSystemService(WindowManager::class.java).removeView(it) }
+    cover?.let { getSystemService(WindowManager::class.java).removeView(it)
+      web?.destroy()
+      web = null }
     cover = null
   }
 

@@ -25,9 +25,25 @@ interface Props {
   interactive?: boolean;
 }
 
+import { Momi, Mood } from './Momi';
+
 const REACTIONS = ['✨', '💖', '🔥', '🎉', '👀'];
 
-export const CharacterAvatar: React.FC<Props> = ({
+const MOOD_FOR: Record<CharacterType, Mood> = {
+  mamaMomi: 'hi', togetherDuo: 'clap', refereeBear: 'great', panda: 'happy', peacock: 'wow', octopus: 'clap',
+  polarBear: 'talk', monkey: 'wink', sloth: 'sleep', fox: 'moody', locked: 'idle',
+};
+
+/**
+ * Every character in the app is Momi. The other drawings are only for the profile picture the person picks.
+ */
+export const CharacterAvatar: React.FC<Props & { profile?: boolean; mood?: Mood }> = ({ profile, mood, ...p }) => {
+  if (profile && p.type !== 'mamaMomi') return <Drawing {...p} />;
+  const size = p.size ?? 140;
+  return <Momi mood={mood ?? (profile ? 'idle' : MOOD_FOR[p.type])} size={size} live={!profile && size >= 110} />;
+};
+
+const Drawing: React.FC<Props> = ({
   type,
   size = 140,
   showPhone = true,

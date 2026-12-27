@@ -44,7 +44,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your profile</Text>
       <Rise style={styles.spotlight}>
-        <CharacterAvatar type={me.id as CharacterType} size={120} showPhone={false} />
+        <CharacterAvatar profile type={me.id as CharacterType} size={120} showPhone={false} />
         <Text style={styles.cardTitle}>{state.answers.name || 'Your name'}</Text>
         <Text style={styles.badgePill}>{state.trialStart ? `Free trial: ${daysLeft(state.trialStart)} days left` : 'Not started yet'}</Text>
         <OutlineButton label="Edit profile" onPress={() => open('edit')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
@@ -142,12 +142,12 @@ export const Settings: React.FC = () => {
 
   const pages: Record<string, [string, React.ReactNode]> = {
     edit: ['Edit profile', <>
-      <View style={styles.spotlight}><CharacterAvatar type={state.featuredCrewId as CharacterType} size={120} showPhone={false} /><Text style={styles.cardTitle}>Choose your character</Text></View>
+      <View style={styles.spotlight}><CharacterAvatar profile type={state.featuredCrewId as CharacterType} size={120} showPhone={false} /><Text style={styles.cardTitle}>Choose your profile picture</Text></View>
       <View style={styles.crewGrid}>
         {AVATARS.filter((c) => c.id !== 'locked').concat(AVATARS.filter((c) => c.id === 'locked')).map((c) => (
           <Press key={c.id} onPress={() => (c.id === 'locked' && streak < 6 ? showToast('Stay under your limit 6 days running to unlock! 🔒') : set({ featuredCrewId: c.id }))}
             style={[styles.crewCell, state.featuredCrewId === c.id && styles.modeCardActive]}>
-            <CharacterAvatar type={c.id as CharacterType} size={74} showPhone={false} interactive={false} />
+            <CharacterAvatar profile type={c.id as CharacterType} size={74} showPhone={false} interactive={false} />
           </Press>
         ))}
       </View>
