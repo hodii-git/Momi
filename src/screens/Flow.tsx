@@ -82,6 +82,7 @@ export const ScreenQuestions: React.FC = () => {
           </View>
         </Rise>
       </ScrollView>
+      {!ok && !!value && (q.key === 'age' || q.key === 'name') && <Text style={styles.subtitle}>{q.key === 'age' ? 'MOMI is for ages 13 and up.' : 'Use at least two letters.'}</Text>}
       <View style={[styles.px24, { paddingBottom: 16, opacity: ok ? 1 : 0.4 }]}><TealButton label="Continue →" onPress={() => ok && next()} /></View>
     </KeyboardAvoidingView>
   );
@@ -148,8 +149,8 @@ export const ScreenPlan: React.FC = () => {
         <CountUp to={saved} suffix=" hours" style={local.big} />
         <Text style={styles.greenBannerTitle}>back in a year if you stick to it</Text>
       </Rise>
-      <AutoNext after={6000} paused={wentBack.current} onDone={() => goTo(4)} />
-      <TealButton label="Continue →" onPress={() => goTo(4)} />
+      <AutoNext after={6000} paused={wentBack.current} onDone={() => goTo(state.selectedMode === 'own' ? 14 : 4)} />
+      <TealButton label="Continue →" onPress={() => goTo(state.selectedMode === 'own' ? 14 : 4)} />
     </ScrollView>
   );
 };

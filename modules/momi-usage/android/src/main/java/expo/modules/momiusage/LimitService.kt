@@ -50,17 +50,32 @@ class LimitService : Service() {
       val now = usage(this, startOfDay(0), System.currentTimeMillis())
       now.foreground?.let { front = it }
       val used = apps.sumOf { now.millis[it] ?: 0L }
+      val options = org.json.JSONObject(prefs.getString("options", "{}")!!)
       val clock = java.util.Calendar.getInstance()
       val minute = clock.get(java.util.Calendar.HOUR_OF_DAY) * 60 + clock.get(java.util.Calendar.MINUTE)
-      val from = prefs.getInt("bedStart", -1)
-      val to = prefs.getInt("bedEnd", -1)
+      val from = options.optInt("bedStart", -1)
+      val to = options.optInt("bedEnd", -1)
       // Bedtime may run past midnight
       val bedtime = from >= 0 && if (from <= to) minute in from until to else minute >= from || minute < to
-      val paused = System.currentTimeMillis() < prefs.getLong("pausedUntil", 0)
+      val paused = System.currentTimeMillis() < options.optLong("pausedUntil", 0)
       // 0 is Sunday
-      val dayOff = (clock.get(java.util.Calendar.DAY_OF_WEEK) - 1).toString() in prefs.getStringSet("offDays", emptySet())!!
-      val over = !dayOff && used >= prefs.getInt("minutes", 120) * 60000L
-      if (front in apps && !paused && (bedtime || over)) show(if (bedtime) "Shh, it's bedtime.\nThese apps are resting until morning." else "Time's up for today!\nYou hit the limit you set. Go enjoy something real.") else hide()
+      val off = options.optJSONArray("offDays")
+      val dayOff = off != null && (0 until off.length()).any { off.getInt(it) == clock.get(java.util.Calendar.DAY_OF_WEEK) - 1 }
+      val over = !dayOff && used >= options.optInt("minutes", 120) * 60000L
+      // The app in front may have a smaller limit of its own
+      val groups = options.optJSONArray("groups")
+      val appOver = !dayOff && groups != null && (0 until groups.length()).any { i ->
+        val group = groups.getJSONObject(i)
+        val list = group.getJSONArray("pkgs")
+        val pkgs = (0 until list.length()).map { list.getString(it) }
+        front in pkgs && pkgs.sumOf { now.millis[it] ?: 0L } >= group.getInt("limit") * 60000L
+      }
+      val message = when {
+        bedtime -> "Shh, it's bedtime.\nThese apps are resting until morning."
+        over -> "Time's up for today!\nYou hit your total limit. Go enjoy something real."
+        else -> "That's it for this app today!\nYou hit the time you gave it."
+      }
+      if (front in apps && !paused && (bedtime || over || appOver)) show(message) else hide()
     } catch (e: Exception) { hide() }
     handler.postDelayed({ tick() }, 1500)
   }

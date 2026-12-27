@@ -10,6 +10,7 @@ import { PERMS, usePermissions, email, knownId } from '../usage';
 import { DAY, trialEnd } from '../store';
 import { AppPicker, QUESTIONS } from './Flow';
 import { styles, useStreak } from './Screens';
+import { LimitEditor } from '../components/Limits';
 import { RelationshipType } from '../types';
 
 const AVATARS = [{ id: 'mamaMomi', name: 'Mama Momi' }, ...CREW_GRID];
@@ -53,7 +54,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
         <View style={styles.streakTrack}><View style={[styles.streakFill, { width: `${(Math.min(7, streak) / 7) * 100}%` }]} /></View>
       </View>
       <Group title="Screen time" delay={80}>
-        <Row icon="⏱️" title="Daily limit" value={fmtMins(state.dailyLimitMinutes)} onPress={() => open('limit')} />
+        <Row icon="⏱️" title="Time limits" value={`${fmtMins(state.dailyLimitMinutes)} total`} onPress={() => open('limit')} />
         <Row icon="📱" title="Limited apps" value={`${state.apps.length} chosen`} onPress={() => open('apps')} />
         <Row icon="⏸️" title="Pause blocking" value={paused ? `Paused until ${new Date(state.pausedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Off'} onPress={() => open('pause')} />
         <Row icon="🌙" title="Bedtime" value={state.bedtime.on ? `${clock(state.bedtime.start)} to ${clock(state.bedtime.end)}` : 'Off'} onPress={() => open('bedtime')} />
@@ -102,7 +103,7 @@ const Toggle: React.FC<{ label: string; value: boolean; onChange: (v: boolean) =
 );
 
 export const Settings: React.FC = () => {
-  const { state, set, goBack, showToast, stepDailyLimit } = useMomi();
+  const { state, set, goBack, showToast } = useMomi();
   const { perms, ask } = usePermissions();
   const streak = useStreak();
   const answers = state.answers;
@@ -153,7 +154,7 @@ export const Settings: React.FC = () => {
       {['name', 'age', 'gender', 'country', 'occupation'].map(question)}
     </>],
     habits: ['My habits', <>{['hours', 'checks', 'hardness', 'times', 'goals'].map(question)}</>],
-    limit: ['Daily limit', <Stepper label="Across your limited apps" value={fmtMins(state.dailyLimitMinutes)} onStep={(d) => stepDailyLimit(d * 15)} />],
+    limit: ['Time limits', <LimitEditor saveLabel="Save limits" onSaved={() => goBack(6)} />],
     pause: ['Pause blocking', <>
       <Text style={styles.subtitle}>{state.pausedUntil > Date.now() ? `Paused until ${new Date(state.pausedUntil).toLocaleString()}` : 'The stop screen is active.'}</Text>
       {([['15 minutes', 15], ['30 minutes', 30], ['1 hour', 60], ['Rest of today', 0]] as const).map(([label, mins]) => (
@@ -188,8 +189,8 @@ export const Settings: React.FC = () => {
       <TextInput value={state.refereeEmail} onChangeText={(refereeEmail) => set({ refereeEmail })} placeholder="Their email address" placeholderTextColor="#94A3B8"
         keyboardType="email-address" autoCapitalize="none" style={styles.input} />
       <Chips options={['Friend', 'Parent', 'Partner', 'Other']} on={(o) => state.relationship === o} pick={(o) => set({ relationship: o as RelationshipType })} />
-      <TealButton label="Send invitation →" onPress={() => (state.refereeEmail ? email(state.refereeEmail, 'Be my MOMI referee', `Will you keep me honest? My limit is ${fmtMins(state.dailyLimitMinutes)} a day.`).catch(() => showToast('No email app found')) : showToast('Add their email first'))} />
-      <OutlineButton label="Remove referee" onPress={() => { set({ refereeEmail: '' }); showToast('Referee removed'); }} />
+      <TealButton label="Send invitation →" onPress={() => (/^\S+@\S+\.\S+$/.test(state.refereeEmail.trim()) ? (set({ selectedMode: 'referee' }), email(state.refereeEmail.trim(), 'Be my MOMI referee', `Will you keep me honest? My limit is ${fmtMins(state.dailyLimitMinutes)} a day.`).catch(() => showToast('No email app found'))) : showToast('Enter a valid email first'))} />
+      <OutlineButton label="Remove referee" onPress={() => { set({ refereeEmail: '', selectedMode: 'own' }); showToast('Referee removed. You are on your own now.'); }} />
     </>],
     permissions: ['Permissions', <>
       {PERMS.map(([k, title, why]) => (

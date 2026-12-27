@@ -25,6 +25,8 @@ export interface AppState {
   onboarded: boolean;
   trialStart: number;
   lastSeen: number;
+  appLimits: Record<string, number>;
+  log: import('./history').Log;
   page: string;
   pausedUntil: number;
   offDays: number[];

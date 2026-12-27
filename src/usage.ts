@@ -12,6 +12,12 @@ export const KNOWN: Record<string, string[]> = {
 export const knownId = (pkg: string) => Object.keys(KNOWN).find((k) => KNOWN[k].includes(pkg)) as 'tiktok' | 'instagram' | 'youtube' | undefined;
 
 /** Minutes per app for the last 7 days, today first. */
+/** TikTok ships under two package names; both count. */
+export const minutesOf = (day: Record<string, number> = {}, pkg: string) => {
+  const id = knownId(pkg);
+  return (id ? KNOWN[id] : [pkg]).reduce((n, p) => n + (day[p] || 0), 0);
+};
+
 export function useUsage(): Record<string, number>[] {
   const [days, setDays] = useState<Record<string, number>[]>([]);
   useEffect(() => {

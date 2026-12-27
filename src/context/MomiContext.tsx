@@ -3,7 +3,8 @@ import { AppState as NativeState } from 'react-native';
 import Usage from '../../modules/momi-usage';
 import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
-import { KNOWN, knownId, allGranted, usePermissions } from '../usage';
+import { KNOWN, knownId, allGranted, usePermissions, useUsage, minutesOf } from '../usage';
+import { keyAgo } from '../history';
 import type { CharacterType } from '../components/CharacterAvatar';
 import { AppState, ScreenId, ModeId, AppId, RelationshipType, CrewMember } from '../types';
 
@@ -57,6 +58,8 @@ const initialState: AppState = {
   onboarded: false,
   trialStart: 0,
   lastSeen: 0,
+  appLimits: {},
+  log: {},
   page: 'edit',
   pausedUntil: 0,
   offDays: [],
@@ -97,6 +100,26 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => { sub.remove(); clearInterval(timer); };
   }, []);
 
+  // Android forgets old usage, so each day is kept here
+  const usage = useUsage();
+  useEffect(() => {
+    if (!ready || !state.onboarded || !usage.length) return;
+    setState((p) => {
+      const log = { ...p.log };
+      const joined = new Date(p.trialStart).setHours(0, 0, 0, 0);
+      usage.forEach((minutes, ago) => {
+        const date = new Date(); date.setHours(12); date.setDate(date.getDate() - ago);
+        if (date.getTime() < joined) return;
+        const key = keyAgo(ago);
+        const old = log[key];
+        const apps = Object.fromEntries(p.apps.map((a) => [a.pkg, Math.max(minutesOf(minutes, a.pkg), old?.apps[a.pkg] || 0)]));
+        // Past days keep the limits they were played under
+        log[key] = ago && old ? { ...old, apps: { ...apps, ...old.apps } } : { apps, limit: p.dailyLimitMinutes, limits: p.appLimits, off: p.offDays.includes(date.getDay()) };
+      });
+      return { ...p, log };
+    });
+  }, [ready, usage, state.onboarded, state.apps, state.dailyLimitMinutes, state.appLimits, state.offDays]);
+
   const locked = expired(state.trialStart, state.lastSeen);
   const active = ready && state.onboarded && !locked && allGranted(perms);
   useEffect(() => {
@@ -104,8 +127,11 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // TikTok ships under two package names
     const pkgs = state.apps.flatMap((a) => { const id = knownId(a.pkg); return id ? KNOWN[id] : [a.pkg]; });
     const bed = state.bedtime;
-    Usage.watch(pkgs, state.dailyLimitMinutes, active ? trialEnd(state.trialStart) : 0, state.pausedUntil, state.offDays, bed.on ? bed.start : -1, bed.on ? bed.end : -1);
-  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart, state.pausedUntil, state.offDays, state.bedtime]);
+    Usage.watch(pkgs, active ? trialEnd(state.trialStart) : 0, JSON.stringify({
+      minutes: state.dailyLimitMinutes, pausedUntil: state.pausedUntil, offDays: state.offDays, bedStart: bed.on ? bed.start : -1, bedEnd: bed.on ? bed.end : -1,
+      groups: state.apps.filter((a) => state.appLimits[a.pkg]).map((a) => { const id = knownId(a.pkg); return { pkgs: id ? KNOWN[id] : [a.pkg], limit: state.appLimits[a.pkg] }; }),
+    }));
+  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart, state.pausedUntil, state.offDays, state.bedtime, state.appLimits]);
   // A permission switched off later brings the permissions screen back
   useEffect(() => {
     if (ready && state.onboarded && perms && !allGranted(perms) && state.screen !== 14 && state.screen !== 1) setState((p) => ({ ...p, screen: 14 }));
@@ -154,9 +180,8 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const toggleApp = useCallback((app: AppId) => {
     setState((prev) => ({
       ...prev,
-      selectedApps: { ...prev.selectedApps, [app]: !prev.selectedApps[app] },
-      apps: prev.selectedApps[app]
-        ? prev.apps.filter((a) => !KNOWN[app].includes(a.pkg))
+      apps: prev.apps.some((a) => knownId(a.pkg) === app)
+        ? prev.apps.filter((a) => knownId(a.pkg) !== app)
         : [...prev.apps, { pkg: KNOWN[app][0], label: app === 'tiktok' ? 'TikTok' : app === 'youtube' ? 'YouTube' : 'Instagram' }],
     }));
   }, []);

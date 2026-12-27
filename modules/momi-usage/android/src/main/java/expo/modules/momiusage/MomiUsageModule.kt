@@ -58,11 +58,9 @@ class MomiUsageModule : Module() {
       (0 until days).map { usage(context, startOfDay(it), if (it == 0) System.currentTimeMillis() else startOfDay(it - 1)).millis.mapValues { e -> (e.value / 60000).toInt() } }
     }
 
-    Function("watch") { apps: List<String>, minutes: Int, until: Double, pausedUntil: Double, offDays: List<Int>, bedStart: Int, bedEnd: Int ->
+    Function("watch") { apps: List<String>, until: Double, options: String ->
       context.getSharedPreferences("momi", Context.MODE_PRIVATE).edit()
-        .putStringSet("apps", apps.toSet()).putInt("minutes", minutes).putLong("until", until.toLong())
-        .putLong("pausedUntil", pausedUntil.toLong()).putStringSet("offDays", offDays.map { it.toString() }.toSet())
-        .putInt("bedStart", bedStart).putInt("bedEnd", bedEnd).apply()
+        .putStringSet("apps", apps.toSet()).putLong("until", until.toLong()).putString("options", options).apply()
       val service = Intent(context, LimitService::class.java)
       if (until > System.currentTimeMillis() && apps.isNotEmpty()) context.startForegroundService(service) else context.stopService(service)
       Unit

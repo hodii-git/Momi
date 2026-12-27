@@ -3,7 +3,10 @@ import { View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Svg, { Circle } from 'react-native-svg';
 import { Press, AnimatedBars, Rise } from '../components/Motion';
-import { useUsage, knownId, KNOWN, email } from '../usage';
+import { useUsage, knownId, minutesOf, email } from '../usage';
+import { won, stats, keyAgo } from '../history';
+import { HabitTracker, WeekDots } from '../components/Habits';
+import { LimitEditor, Icon } from '../components/Limits';
 import { DAY } from '../store';
 import { AppPicker } from './Flow';
 import { Frame } from '../components/Frame';
@@ -23,20 +26,12 @@ import {
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
 import { AppId, RelationshipType } from '../types';
 
-const minutesOf = (day: Record<string, number> = {}, pkg: string) => {
-  const id = knownId(pkg);
-  return (id ? KNOWN[id] : [pkg]).reduce((n, p) => n + (day[p] || 0), 0);
-};
-
 function useWeek() {
   const { state } = useMomi();
   const days = useUsage();
   const totals = days.map((d) => state.apps.reduce((n, a) => n + minutesOf(d, a.pkg), 0));
-  // Finished days since joining; a day with no records does not count
-  const joined = state.trialStart ? Math.floor((Date.now() - state.trialStart) / DAY) : 0;
-  const past = totals.slice(1, joined + 1);
-  const broke = past.findIndex((t) => t === 0 || t > state.dailyLimitMinutes);
-  return { days, totals, streak: broke < 0 ? past.length : broke, under: totals.filter((t) => t > 0 && t <= state.dailyLimitMinutes).length };
+  const under = [0, 1, 2, 3, 4, 5, 6].filter((ago) => won(state.log[keyAgo(ago)], null)).length;
+  return { days, totals, streak: stats(state.log, null).streak, under };
 }
 
 function useToday() {
@@ -46,11 +41,6 @@ function useToday() {
   const used = rows.reduce((n, r) => n + r.minutes, 0);
   return { rows, used, limit: state.dailyLimitMinutes, left: state.dailyLimitMinutes - used };
 }
-
-const Icon: React.FC<{ app: { pkg: string; icon?: string }; size: number }> = ({ app, size }) => {
-  const id = knownId(app.pkg);
-  return id ? <AppIcon type={id} size={size} /> : <Image source={{ uri: app.icon }} style={{ width: size, height: size }} />;
-};
 
 export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
@@ -89,7 +79,7 @@ export const Screen2Mode: React.FC = () => {
       <AmbientBlobs />
       <View style={styles.topRow}>
         <BackButton fallback={1} />
-        <Press onPress={() => goTo(3)}>
+        <Press onPress={() => { setSelectedMode('own'); goTo(3); }}>
           <Text style={styles.skip}>skip</Text>
         </Press>
       </View>
@@ -123,12 +113,9 @@ export const Screen2Mode: React.FC = () => {
 };
 
 export const Screen3Limits: React.FC = () => {
-  const { state, toggleApp, stepDailyLimit, goTo, showToast, cheer } = useMomi();
+  const { state, toggleApp, goTo, cheer } = useMomi();
   const [picking, setPicking] = useState(false);
-  const next = () => {
-    if (!state.apps.length) return showToast('Pick at least one app');
-    cheer(`${fmtMins(state.dailyLimitMinutes)} a day it is, ${state.answers.name}. Look what that wins you.`, 'panda', () => goTo(15));
-  };
+  const next = (total: number) => cheer(`${fmtMins(total)} a day it is, ${state.answers.name}. Look what that wins you.`, 'panda', () => goTo(15));
   const apps: { id: AppId; name: string }[] = [
     { id: 'tiktok', name: 'TikTok' },
     { id: 'instagram', name: 'Instagram' },
@@ -136,7 +123,7 @@ export const Screen3Limits: React.FC = () => {
   ];
 
   return (
-    <View style={styles.screen}>
+    <ScrollView style={styles.screen} contentContainerStyle={{ paddingBottom: 16 }}>
       <AmbientBlobs />
       <View style={styles.topRow}>
         <BackButton fallback={2} />
@@ -144,9 +131,9 @@ export const Screen3Limits: React.FC = () => {
       </View>
       <Text style={styles.titleMd}>Set your limits</Text>
       <Text style={styles.subtitle}>{'Choose the apps you want\nto monitor and set a daily goal.'}</Text>
-      <View style={styles.appsRow}>
+      <View style={[styles.appsRow, { flexWrap: 'wrap', gap: 14 }]}>
         {apps.map((a) => {
-          const on = state.selectedApps[a.id];
+          const on = state.apps.some((x) => knownId(x.pkg) === a.id);
           return (
             <Press key={a.id} onPress={() => toggleApp(a.id)} style={styles.appCol}>
               <View style={[styles.appRing, on && styles.appRingActive]}>
@@ -156,39 +143,35 @@ export const Screen3Limits: React.FC = () => {
             </Press>
           );
         })}
+        {state.apps.filter((a) => !knownId(a.pkg)).map((a) => (
+          <Press key={a.pkg} onPress={() => setPicking(true)} style={styles.appCol}>
+            <View style={[styles.appRing, styles.appRingActive]}><Icon app={a} size={54} /></View>
+            <Text style={styles.appLabel} numberOfLines={1}>{a.label}</Text>
+          </Press>
+        ))}
       </View>
       <Press onPress={() => setPicking(true)} style={styles.addMore}>
-        <Text style={styles.addMoreText}>{`+ Add more${state.apps.some((a) => !knownId(a.pkg)) ? ` (${state.apps.filter((a) => !knownId(a.pkg)).length} added)` : ''}`}</Text>
+        <Text style={styles.addMoreText}>+ Add more</Text>
       </Press>
-      <View style={styles.glassCard}>
-        <Text style={styles.limitCaption}>Daily limit</Text>
-        <View style={styles.stepperRow}>
-          <Press onPress={() => stepDailyLimit(-15)} style={styles.stepBtn}>
-            <Text style={styles.stepText}>−</Text>
-          </Press>
-          <Text style={styles.limitValue}>{fmtMins(state.dailyLimitMinutes)}</Text>
-          <Press onPress={() => stepDailyLimit(15)} style={styles.stepBtn}>
-            <Text style={styles.stepText}>+</Text>
-          </Press>
-        </View>
+      <View style={{ paddingHorizontal: 20, marginTop: 16 }}>
+        <LimitEditor saveLabel="Save and continue →" onSaved={next} />
       </View>
-      <View style={styles.px24}>
-        <TealButton label="Next →" onPress={next} style={{ marginTop: 22 }} />
-      </View>
-      <CloudFooter />
       <Modal visible={picking} animationType="slide" onRequestClose={() => setPicking(false)}><Frame><AppPicker onDone={() => setPicking(false)} /></Frame></Modal>
-    </View>
+    </ScrollView>
   );
 };
 
 export const Screen4Referee: React.FC = () => {
   const { state, setRefereeEmail, setRelationship, goTo, showToast, cheer } = useMomi();
+  const required = state.selectedMode === 'referee';
+  const to = state.refereeEmail.trim();
+  const valid = /^\S+@\S+\.\S+$/.test(to);
+  const ok = valid || (!required && !to);
   const invite = async () => {
-    const to = state.refereeEmail.trim();
-    if (to && !/^\S+@\S+\.\S+$/.test(to)) return showToast('That email doesn’t look right');
+    if (!ok) return showToast(to ? 'That email doesn’t look right' : 'Add your referee’s email to continue');
     if (to) await email(to, 'Be my MOMI referee', `Hi! I'm keeping my screen time under ${fmtMins(state.dailyLimitMinutes)} a day. Will you keep me honest?`).catch(() => showToast('No email app found'));
     if (state.onboarded) return goTo(5);
-    cheer(to ? `Backup is on the way, ${state.answers.name}!` : `No referee yet, ${state.answers.name}. I'll keep watch.`, 'refereeBear', () => goTo(14));
+    cheer(to ? `Backup is on the way, ${state.answers.name}!` : `Just us then, ${state.answers.name}. I'll keep watch.`, 'refereeBear', () => goTo(14));
   };
   const rels: RelationshipType[] = ['Friend', 'Parent', 'Partner', 'Other'];
 
@@ -224,11 +207,8 @@ export const Screen4Referee: React.FC = () => {
             );
           })}
         </View>
-        <TealButton
-          label="Send Invitation →"
-          onPress={invite}
-          style={{ marginTop: 26 }}
-        />
+        <View style={{ marginTop: 26, opacity: ok ? 1 : 0.4 }}><TealButton label={to || required ? 'Send Invitation →' : 'Continue without one →'} onPress={invite} /></View>
+        {required && !valid && <Text style={styles.subtitle}>A referee needs an email address so your reports can reach them.</Text>}
       </View>
       <CloudFooter />
     </View>
@@ -285,13 +265,17 @@ export const Screen5Home: React.FC = () => {
               <Icon app={item} size={32} />
               <Text style={styles.usageName}>{item.label}</Text>
             </View>
-            <Text style={styles.usageTime}>{fmtMins(item.minutes)} ›</Text>
+            <Text style={[styles.usageTime, state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg] && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}{state.appLimits[item.pkg] ? ` / ${fmtMins(state.appLimits[item.pkg])}` : ''} ›</Text>
           </Press>
         ))}
       </View>
       <View style={left > 0 ? styles.greenBanner : styles.redBanner}>
         <Text style={left > 0 ? styles.greenBannerTitle : styles.redTitle}>{left > 0 ? `${left}m remaining • You're on track!` : 'Limit reached. Your apps are blocked.'}</Text>
       </View>
+      <Press onPress={() => goTo(9)} style={styles.glassCard}>
+        <Text style={styles.cardTitle}>This week</Text>
+        <WeekDots />
+      </Press>
       <TealButton label="View progress →" onPress={() => goTo(9)} style={{ marginTop: 14 }} />
     </ScrollView>
   );
@@ -338,12 +322,12 @@ export const Screen7Leaderboard: React.FC = () => {
 };
 
 export const Screen8RefereeAlert: React.FC = () => {
-  const { showToast, state } = useMomi();
+  const { showToast, state, goTo } = useMomi();
   const { rows, used, limit, left } = useToday();
   const name = state.answers.name || 'Your';
   const lines = rows.map((r) => `${r.label}: ${fmtMins(r.minutes)} · ${used ? Math.round((r.minutes / used) * 100) : 0}%`);
   const send = () => {
-    if (!state.refereeEmail) return showToast('Add a referee email first');
+    if (!state.refereeEmail) { showToast('Add your referee’s email'); return goTo(4); }
     email(state.refereeEmail, `${name}'s screen time today`, `${fmtMins(used)} of ${fmtMins(limit)}\n${lines.join('\n')}`).catch(() => showToast('No email app found'));
   };
   return (
@@ -385,6 +369,7 @@ export const Screen9Progress: React.FC = () => {
       <AmbientBlobs />
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your week in focus</Text>
+      <HabitTracker />
       <View style={styles.chartCard}>
         <AnimatedBars bars={bars} />
       </View>
