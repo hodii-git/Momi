@@ -14,12 +14,12 @@ export const Icon: React.FC<{ app: { pkg: string; icon?: string; label: string }
   return app.icon ? <Image source={{ uri: app.icon }} style={{ width: size, height: size }} /> : <View style={{ width: size, height: size }} />;
 };
 
-export function Popup({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
+export function Popup({ title, body, children, high, onClose }: { title: string; body: string; children: React.ReactNode; high?: boolean; onClose?: () => void }) {
   return (
-    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent>
+    <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <View style={{ flex: 1, backgroundColor: 'rgba(20,33,61,0.55)' }}>
       <Frame clear>
-        <View style={styles.shade}>
+        <View style={[styles.shade, high && { justifyContent: 'flex-start', paddingTop: 90 }]}>
           <Rise style={styles.popup}>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.body}>{body}</Text>

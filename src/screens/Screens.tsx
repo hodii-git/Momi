@@ -28,6 +28,7 @@ import { Momi, MomiGrid } from '../components/Momi';
 import { Ionicons } from '@expo/vector-icons';
 import { CoachText } from '../components/Coach';
 import { RefreshScroll } from '../components/Refresh';
+import { Header, Bell } from '../components/Header';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Check, Chevron, HeroClouds, HeroMist, Sparks } from '../components/Decor';
 import { Page } from '../components/Page';
@@ -256,15 +257,7 @@ export const Screen5Home: React.FC = () => {
   useEffect(() => { Animated.timing(ring, { toValue: offset, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [offset]);
 
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
-      <View style={styles.homeTop}>
-        <MomiLogo fontSize={28} />
-        <Press onPress={() => goTo(8)} style={styles.bellBtn}>
-          <Text style={{ fontSize: 16 }}>🔔</Text>
-          {left <= 0 && <View style={styles.badge}><Text style={styles.badgeText}>1</Text></View>}
-        </Press>
-      </View>
-      </>}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header left={<MomiLogo fontSize={28} />} right={<Bell />} />}>
       <AmbientBlobs />
       <Text style={styles.homeHeading}>{greeting(state.answers.name)}</Text>
       <View style={styles.ringRow}>
@@ -329,10 +322,7 @@ export const Screen7Leaderboard: React.FC = () => {
   const { totals } = useWeek();
   const usual = Number(state.answers.hours || 4) * 60;
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
-      <BackButton fallback={10} />
-      <Text style={styles.titleMd}>Less scroll, more life</Text>
-      </>}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={10} title="Less scroll, more life" />}>
       <AmbientBlobs />
       <Text style={styles.subtitle}>Compete with your partner and reach the top!</Text>
       <View style={styles.vsRow}>
@@ -368,10 +358,7 @@ export const Screen8RefereeAlert: React.FC = () => {
     email(state.refereeEmail, `${name}'s screen time today`, `${fmtMins(used)} of ${fmtMins(limit)}\n${lines.join('\n')}`).catch(() => showToast('No email app found'));
   };
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
-      <BackButton fallback={5} />
-      <Text style={styles.titleMd}>{name}'s progress</Text>
-      </>}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={`${name}'s progress`} />}>
       <AmbientBlobs />
       <Text style={styles.subtitle}>{new Date().toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
       <View style={left <= 0 ? styles.redBanner : styles.greenBanner}>
@@ -408,10 +395,7 @@ export const Screen9Progress: React.FC = () => {
   const share = state.apps.map((a) => `${a.label} ${all ? Math.round((days.reduce((n, d) => n + minutesOf(d, a.pkg), 0) / all) * 100) : 0}%`).join(' • ');
 
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
-      <BackButton fallback={5} />
-      <Text style={styles.titleMd}>{one ? `${one.label} this week` : 'Your week in focus'}</Text>
-      </>}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={one ? `${one.label} this week` : 'Your week in focus'} />}>
       <AmbientBlobs />
       <HabitTracker key={one?.pkg ?? 'all'} only={one?.pkg} />
       <View style={styles.chartCard}>
@@ -435,10 +419,7 @@ export const Screen10Community: React.FC = () => {
   const { goTo } = useMomi();
   const { under } = useWeek();
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
-      <BackButton fallback={5} />
-      <Text style={styles.titleMd}>{'Find your\naccountability circle'}</Text>
-      </>}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title="Accountability circle" />}>
       <AmbientBlobs />
       <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
       <Press onPress={() => goTo(7)} style={styles.glassCard}>

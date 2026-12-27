@@ -20,10 +20,10 @@ export function Page({ top, footer, children, scroll = true, clouds, center, pla
     return () => { show.remove(); hide.remove(); };
   }, []);
   return (
-    <View style={[styles.screen, plain && { backgroundColor: '#F7FEFF' }]}>
+    <View style={[styles.screen, plain && { backgroundColor: '#F4FCFC' }]}>
       {!plain && <AmbientBlobs />}
       {clouds && <View style={styles.clouds} pointerEvents="none"><CloudFooter /></View>}
-      {!!top && <View style={{ zIndex: 2, backgroundColor: plain ? '#F7FEFF' : '#F4FCFC' }}>{top}<Fade edge="top" height={18} /></View>}
+      {!!top && <><View style={{ zIndex: 2, backgroundColor: '#F4FCFC' }}>{top}</View><Fade edge="top" /></>}
       {scroll ? (
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, center && { flexGrow: 1, justifyContent: 'center' }, !!top && { paddingTop: 14 }, { paddingBottom: 16 + keyboard * 0.6 }]}>

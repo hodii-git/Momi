@@ -1,9 +1,17 @@
 import React from 'react';
+import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
-/** A soft edge where the page slides under a fixed bar. Sits just outside the bar. */
-export const Fade = ({ edge, height = 24 }: { edge: 'top' | 'bottom'; height?: number }) => (
-  <LinearGradient pointerEvents="none"
-    colors={edge === 'top' ? ['#F4FCFC', 'rgba(244,252,252,0.8)', 'rgba(244,252,252,0)'] : ['rgba(244,252,252,0)', 'rgba(244,252,252,0.8)', '#F4FCFC']}
-    style={[{ position: 'absolute', left: 0, right: 0, height }, edge === 'top' ? { top: '100%' } : { bottom: '100%' }]} />
+/** The one background colour, so the status bar, header, page and tab bar all match. */
+export const BG = '#F4FCFC';
+
+/**
+ * A soft edge where the page slides under a fixed bar. Place it as a sibling right after a header,
+ * or right before a bottom bar: it takes no room and never covers the bar itself.
+ */
+export const Fade = ({ edge, height = 26 }: { edge: 'top' | 'bottom'; height?: number }) => (
+  <View pointerEvents="none" style={[{ height, zIndex: 2 }, edge === 'top' ? { marginBottom: -height } : { marginTop: -height }]}>
+    <LinearGradient style={{ flex: 1 }}
+      colors={edge === 'top' ? [BG, 'rgba(244,252,252,0.82)', 'rgba(244,252,252,0)'] : ['rgba(244,252,252,0)', 'rgba(244,252,252,0.82)', BG]} />
+  </View>
 );

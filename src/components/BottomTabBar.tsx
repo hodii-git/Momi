@@ -50,13 +50,14 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
 
 export const BottomTabBar: React.FC = () => {
   const { state, goTo, set } = useMomi();
-  if (state.screen < 5 || (state.screen > 10 && state.screen !== 16)) return null;
+  if (state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17)) return null;
 
-  const activeTab: ScreenId = state.screen === 7 ? 10 : state.screen === 8 ? 5 : state.screen === 16 ? 6 : state.screen;
+  const activeTab: ScreenId = state.screen === 7 ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 ? 6 : state.screen;
 
   return (
+    <>
+    <Fade edge="bottom" height={34} />
     <View style={styles.bar}>
-      <Fade edge="bottom" height={30} />
       {TABS.map((t) => {
         const active = activeTab === t.screen;
         return (
@@ -67,6 +68,7 @@ export const BottomTabBar: React.FC = () => {
         );
       })}
     </View>
+    </>
   );
 };
 

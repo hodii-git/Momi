@@ -29,7 +29,7 @@ export function RefreshScroll({ children, style, header, ...p }: ScrollViewProps
   return (
     <GestureDetector gesture={drag}>
       <View style={{ flex: 1, backgroundColor: '#F4FCFC' }}>
-        {!!header && <View style={{ zIndex: 2, backgroundColor: '#F4FCFC', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4, gap: 4 }}>{header}<Fade edge="top" /></View>}
+        {!!header && <><View style={{ zIndex: 2, backgroundColor: '#F4FCFC' }}>{header}</View><Fade edge="top" /></>}
         <GestureDetector gesture={scroll}>
           <ScrollView {...p} contentContainerStyle={[p.contentContainerStyle, !!header && { paddingTop: 22 }]} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
             {pull > 30 && !busy && <View style={{ height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}

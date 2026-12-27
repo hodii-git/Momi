@@ -1,15 +1,17 @@
 import React from 'react';
-import { View, ScrollView, Alert, Share, Switch, StyleSheet } from 'react-native';
+import { View, ScrollView, Share, Switch, StyleSheet } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
 import { useMomi, fmtMins } from '../context/MomiContext';
-import { BackButton, TealButton, OutlineButton, AmbientBlobs, COLORS } from '../components/Common';
+import { TealButton, OutlineButton, AmbientBlobs, COLORS } from '../components/Common';
 import { PICTURES, picture } from '../components/CharacterAvatar';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Press, Rise } from '../components/Motion';
 import { Page } from '../components/Page';
 import { RefreshScroll } from '../components/Refresh';
-import { FormPage, Title, useDraft } from '../components/Form';
+import { FormPage, useDraft } from '../components/Form';
+import { Header, Bell } from '../components/Header';
+import { Confirm, Ask } from '../components/Confirm';
 import { PERMS, usePermissions, email } from '../usage';
 import { DAY, trialEnd } from '../store';
 import { AppList, QUESTIONS } from './Flow';
@@ -40,11 +42,14 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
   const { state, set, goTo, reset } = useMomi();
   const open = (page: string) => { set({ page }); goTo(16); };
   const paused = state.pausedUntil > Date.now();
+  const [confirm, setConfirm] = React.useState<Ask | null>(null);
+  const logOut: Ask = { title: 'Log out?', body: 'Your data stays on this phone and your limits keep working.', action: 'Log out', run: () => { set({ history: [] }); goTo(1, false); } };
+  const erase: Ask = {
+    title: 'Erase everything?', body: 'Your profile, settings, streaks and history on this phone will be removed.', action: 'Continue',
+    then: { title: 'This cannot be undone', body: 'There is no copy anywhere else.', action: 'Erase everything', word: 'ERASE', run: reset },
+  };
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
-      <BackButton fallback={5} />
-      <Text style={styles.titleMd}>Your profile</Text>
-      </>}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header title="Your profile" back={5} right={<Bell />} />}>
       <AmbientBlobs />
       <Rise style={styles.spotlight}>
         <Momi mood={picture(state.featuredCrewId)} size={120} />
@@ -73,9 +78,10 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
         <Row icon="🔐" title="Permissions" value="What MOMI is allowed to do" onPress={() => open('permissions')} />
         <Row icon="🛡️" title="Privacy and my data" value="Export or erase" onPress={() => open('privacy')} />
         <Row icon="❓" title="How MOMI works" onPress={() => open('help')} />
-        <Row icon="👋" title="Log out" value="Back to the welcome screen" onPress={() => { set({ history: [] }); goTo(1, false); }} />
-        <Row icon="🗑️" title="Erase everything" danger onPress={() => Alert.alert('Erase everything?', 'Your profile, settings and history on this phone are removed.', [{ text: 'Cancel' }, { text: 'Erase', style: 'destructive', onPress: reset }])} />
+        <Row icon="👋" title="Log out" value="Back to the welcome screen" onPress={() => setConfirm(logOut)} />
+        <Row icon="🗑️" title="Erase everything" danger onPress={() => setConfirm(erase)} />
       </Group>
+      {confirm && <Confirm ask={confirm} onClose={() => setConfirm(null)} />}
     </RefreshScroll>
   );
 };
@@ -272,6 +278,7 @@ function Referee() {
   const { state, set, showToast } = useMomi();
   const [d, setD, dirty] = useDraft({ email: state.refereeEmail, relationship: state.relationship });
   const to = d.email.trim();
+  const [removing, setRemoving] = React.useState(false);
   const save = () => {
     set({ refereeEmail: to, relationship: d.relationship, selectedMode: to ? 'referee' : 'own' });
     setD({ ...d, email: to });
@@ -285,7 +292,11 @@ function Referee() {
       {!dirty && !!state.refereeEmail && (
         <>
           <OutlineButton label="Send invitation →" onPress={() => email(state.refereeEmail, 'Be my MOMI referee', `Will you keep me honest? My limit is ${fmtMins(state.dailyLimitMinutes)} a day.`).catch(() => showToast('No email app found'))} />
-          <OutlineButton label="Remove referee" onPress={() => { set({ refereeEmail: '', selectedMode: 'own' }); setD({ ...d, email: '' }); showToast('Referee removed. You are on your own now.'); }} />
+          <OutlineButton label="Remove referee" onPress={() => setRemoving(true)} />
+          {removing && <Confirm onClose={() => setRemoving(false)} ask={{
+            title: 'Remove your referee?', body: `${state.refereeEmail} will no longer be your referee.`, action: 'Continue',
+            then: { title: 'Are you sure?', body: 'You will be keeping yourself honest on your own.', action: 'Remove referee', run: () => { set({ refereeEmail: '', selectedMode: 'own' }); setD({ ...d, email: '' }); showToast('Referee removed.'); } },
+          }} />}
         </>
       )}
     </FormPage>
@@ -294,7 +305,7 @@ function Referee() {
 
 /** Screens with nothing to save. */
 function Info({ title, children }: { title: string; children: React.ReactNode }) {
-  return <Page top={<View style={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: 14, gap: 4 }}><BackButton fallback={6} /><Title>{title}</Title></View>}>{children}</Page>;
+  return <Page top={<Header title={title} back={6} />}>{children}</Page>;
 }
 
 export const Settings: React.FC = () => {

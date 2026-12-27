@@ -128,7 +128,7 @@ export function Cheer({ text, char, onDone, hold, onBack }: { text: string; char
   }, []);
   return (
     <Pressable style={styles.cheer} onPress={() => (shown < text.length ? setShown(text.length) : finish())}>
-      <Pressable accessibilityLabel="Back" onPress={onBack} style={{ position: 'absolute', top: 60, left: 12, padding: 14 }}>
+      <Pressable accessibilityLabel="Back" onPress={onBack} hitSlop={14} style={{ position: 'absolute', top: 18, left: 16, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
         <Ionicons name="chevron-back" size={28} color="#14213D" />
       </Pressable>
       <Animated.View style={[styles.bubble, { opacity: enter, transform: [{ scale: enter }] }]}>

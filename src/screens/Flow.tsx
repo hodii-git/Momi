@@ -15,7 +15,7 @@ import { ScreenId } from '../types';
 import { CharacterType } from '../components/CharacterAvatar';
 import { Page } from '../components/Page';
 import { Press, Rise, AnimatedBars, CountUp, AutoNext, Timer } from '../components/Motion';
-import { PERMS, Picked, allGranted, usePermissions } from '../usage';
+import { Picked } from '../usage';
 import { styles } from './Screens';
 import { reply, shock } from '../messages';
 
@@ -166,7 +166,7 @@ export const ScreenProjection: React.FC = () => {
   }
   return (
     <Page clouds plain center footerStyle={local.footer} top={top(11)}
-      footer={<><AutoNext after={8000} paused={wentBack.current} onDone={next} /><TealButton big label="Oh no, fix that for me →" onPress={next} /></>}>
+      footer={<><AutoNext after={8000} onDone={next} /><TealButton big label="Oh no, fix that for me →" onPress={next} /></>}>
       <Rise><Text style={local.shockLine}>{hello}</Text></Rise>
       <Rise delay={500}>
         <Svg width="100%" height={210} viewBox="0 0 350 210">
@@ -183,7 +183,7 @@ export const ScreenProjection: React.FC = () => {
 
 /** What the chosen limit wins back. */
 export const ScreenPlan: React.FC = () => {
-  const { state, goTo, goBack, wentBack } = useMomi();
+  const { state, goTo, goBack } = useMomi();
   const now = Number(state.answers.hours || 4) * 60;
   const goal = state.dailyLimitMinutes;
   const saved = Math.max(0, Math.round(((now - goal) * 365) / 60));
@@ -194,7 +194,7 @@ export const ScreenPlan: React.FC = () => {
     <Page clouds plain footerStyle={local.footer} top={top(3)}
       footer={tooHigh
         ? <><TealButton big label="Pick a lower limit" onPress={() => goBack(3)} /><Press onPress={go}><Text style={local.sub}>Keep it anyway</Text></Press></>
-        : <><AutoNext after={6000} paused={wentBack.current} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
+        : <><AutoNext after={6000} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
       <Head title={`Your year, ${state.answers.name || 'friend'}`} sub="Daily time now against your goal" />
       <Rise delay={80}><Hero mood="happy" size={180} height={165} /></Rise>
       <Rise delay={180} style={local.card}>
@@ -203,51 +203,6 @@ export const ScreenPlan: React.FC = () => {
       <Rise delay={340}>{tooHigh
         ? <View style={local.card}><Text style={local.shockLine}>{`That limit is ${goal > now ? 'more than' : 'the same as'} what you use now, so it wins you nothing back.`}</Text></View>
         : <Figure colors={['#12D0B0', '#05AFC0']} icon="trophy" to={saved} suffix=" hours" caption="back in a year if you stick to it" />}</Rise>
-    </Page>
-  );
-};
-
-const PERM_ICONS = { usage: 'stats-chart', overlay: 'layers', battery: 'battery-charging', notify: 'notifications' } as const;
-
-export const ScreenPermissions: React.FC = () => {
-  const { state, goTo, cheer, wentBack } = useMomi();
-  const { perms, ask } = usePermissions();
-  const ok = allGranted(perms);
-  const [at, setAt] = useState<number | null>(null);
-  const x = useRef(new Animated.Value(1)).current;
-  const done = () => (state.onboarded ? goTo(5, false) : cheer(`All set, ${state.answers.name || 'friend'}. I'll catch you when the scrolling runs long.`, 'refereeBear', () => goTo(13, false)));
-  // Slide the old card out to the left, then bring the next one in from the right
-  const show = (n: number) => Animated.timing(x, { toValue: -1, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => { setAt(n); x.setValue(1); });
-  useEffect(() => {
-    if (at !== null) Animated.spring(x, { toValue: 0, friction: 7, tension: 50, useNativeDriver: true }).start();
-  }, [at]);
-  useEffect(() => {
-    if (!perms) return;
-    const missing = PERMS.findIndex(([k]) => !perms[k]);
-    if (at === null) return setAt(missing < 0 ? 0 : missing);
-    if (!perms[PERMS[at][0]] || wentBack.current) return;
-    const t = setTimeout(() => (missing < 0 ? done() : show(missing)), 800);
-    return () => clearTimeout(t);
-  }, [perms]);
-  const item = at === null ? null : PERMS[at];
-  return (
-    <Page clouds plain center footerStyle={local.footer} top={top(4)} footer={ok ? <TealButton big label="Continue →" onPress={done} /> : undefined}>
-      <Head title="Allow MOMI to work" sub={at === null ? '' : `${at + 1} of ${PERMS.length}`} />
-      {!perms || !item ? <Loader /> : (
-        <Animated.View style={[local.bigCard, { opacity: x.interpolate({ inputRange: [-1, 0, 1], outputRange: [0, 1, 0] }), transform: [
-          { translateX: x.interpolate({ inputRange: [-1, 0, 1], outputRange: [-380, 0, 380] }) },
-          { rotate: x.interpolate({ inputRange: [-1, 0, 1], outputRange: ['-8deg', '0deg', '8deg'] }) },
-        ] }]}>
-          <View style={local.bigIcon}><Ionicons name={perms[item[0]] ? 'checkmark' : PERM_ICONS[item[0]]} size={54} color="#05AFBD" /></View>
-          <Text style={local.bigTitle}>{item[1]}</Text>
-          <Text style={local.bigWhy}>{item[2]}</Text>
-          <View style={{ alignSelf: 'stretch', marginTop: 14 }}>
-            <TealButton big label={perms[item[0]] ? 'Allowed ✓' : 'Allow'} onPress={() => !perms[item[0]] && ask(item[0])} />
-          </View>
-        </Animated.View>
-      )}
-      <View style={local.dots}>{PERMS.map(([k], i) => (
-        <Press key={k} onPress={() => perms?.[k] && i !== at && show(i)} style={[local.dot, i === at && { width: 26 }, (perms?.[k] || i === at) && { backgroundColor: '#05BFC9' }]} />))}</View>
     </Page>
   );
 };

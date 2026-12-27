@@ -9,7 +9,9 @@ import { Settings } from './src/screens/Settings';
 import { Frame } from './src/components/Frame';
 import { Loader } from './src/components/Loader';
 import { Cheer, Slide } from './src/components/Motion';
-import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall, ScreenPermissions } from './src/screens/Flow';
+import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall } from './src/screens/Flow';
+import { ScreenPermissions } from './src/screens/Permissions';
+import { Notifications } from './src/screens/Notifications';
 import { StatusBar } from 'expo-status-bar';
 import { MomiProvider, useMomi } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
@@ -76,11 +78,13 @@ const Router: React.FC = () => {
         return <ScreenPlan />;
       case 16:
         return <Settings />;
+      case 17:
+        return <Notifications />;
     }
   };
 
   if (!ready) return <View style={[styles.shell, { justifyContent: 'center' }]}><Loader size={16} /></View>;
-  if (speech) return <View style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} hold={!!speech.goBack} onBack={back} /></View>;
+  if (speech) return <View style={styles.shell}><Cheer key={speech.id} text={speech.text} char={speech.char} onDone={speech.then} onBack={back} /></View>;
 
   return (
     <View style={styles.shell}>
@@ -116,7 +120,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  shell: { flex: 1, backgroundColor: '#E6F7F7' },
+  shell: { flex: 1, backgroundColor: '#F4FCFC' },
   body: { flex: 1 },
   toast: {
     position: 'absolute',

@@ -87,17 +87,19 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     load().then((saved) => {
       setState((prev) => {
-        const next = { ...prev, ...saved, history: [] };
-        if (next.onboarded) next.screen = 5;
+        // Reopened within five minutes is the same session: stay put, with Back intact. Later, start at the top.
+        const same = Date.now() - (saved.lastActive || 0) < 5 * 60000;
+        const next = { ...prev, ...saved, history: same ? saved.history || [] : [] };
+        if (next.onboarded && !same) next.screen = 5;
         return next;
       });
       setReady(true);
     });
   }, []);
-  useEffect(() => { if (ready) save(state); }, [ready, state]);
+  useEffect(() => { if (ready) save({ ...state, lastActive: Date.now() }); }, [ready, state]);
   useEffect(() => {
     const touch = () => setState((p) => ({ ...p, lastSeen: Math.max(p.lastSeen, Date.now()) }));
-    const sub = NativeState.addEventListener('change', (s) => s === 'active' && touch());
+    const sub = NativeState.addEventListener('change', touch);
     const timer = setInterval(touch, 60000);
     return () => { sub.remove(); clearInterval(timer); };
   }, []);

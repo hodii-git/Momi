@@ -14,7 +14,7 @@ export const Frame: React.FC<{ children: React.ReactNode; clear?: boolean }> = (
   if (tallest.current.width !== width || height > tallest.current.height) tallest.current = { width, height };
   const h = (tallest.current.height - inset.top - inset.bottom) / scale;
   return (
-    <View style={{ flex: 1, backgroundColor: clear ? 'transparent' : '#E6F7F7', paddingTop: inset.top, paddingBottom: inset.bottom, overflow: 'hidden' }}>
+    <View style={{ flex: 1, backgroundColor: clear ? 'transparent' : '#F4FCFC', paddingTop: inset.top, paddingBottom: inset.bottom, overflow: 'hidden' }}>
       <View style={{ width: DESIGN_WIDTH, height: h, transformOrigin: 'top left', transform: [{ scale }] }}>{children}</View>
     </View>
   );

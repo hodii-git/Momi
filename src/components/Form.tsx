@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
-import { Text } from './Text';
-import { BackButton, TealButton, COLORS } from './Common';
+import { TealButton } from './Common';
+import { Header } from './Header';
 import { Page } from './Page';
 import { useMomi } from '../context/MomiContext';
 
@@ -10,10 +9,6 @@ export function useDraft<T>(saved: T) {
   const [draft, setDraft] = useState<T>(saved);
   return [draft, setDraft, JSON.stringify(draft) !== JSON.stringify(saved)] as const;
 }
-
-export const Title = ({ children }: { children: React.ReactNode }) => (
-  <Text style={{ fontSize: 24, fontWeight: '900', color: COLORS.navy, textAlign: 'center' }}>{children}</Text>
-);
 
 /**
  * A settings screen with a Save button. Untouched, the button is greyed out at the end of the content.
@@ -28,7 +23,7 @@ export function FormPage({ title, dirty, valid = true, onSave, children, label =
   useEffect(() => () => { guard.current = null; }, []);
   const button = <TealButton label={label} disabled={!dirty || !valid} onPress={() => onSave()} />;
   return (
-    <Page scroll={scroll} top={<View style={{ paddingHorizontal: 20, paddingTop: 8, gap: 4 }}><BackButton fallback={6} /><Title>{title}</Title><View style={{ height: 10 }} /></View>}
+    <Page scroll={scroll} top={<Header title={title} back={6} />}
       footer={dirty || !scroll ? button : undefined}>
       {children}
       {!dirty && scroll && button}
