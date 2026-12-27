@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Svg, { Circle } from 'react-native-svg';
 import { Press, AnimatedBars, Rise } from '../components/Motion';
@@ -38,6 +38,8 @@ function greeting(name?: string) {
   const hi = h < 5 ? 'Still awake' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Winding down';
   return `${hi}${name ? `, ${name}` : ''} ${h >= 5 && h < 17 ? '☀️' : '🌙'}`;
 }
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 function useWeek() {
   const { state } = useMomi();
@@ -244,15 +246,17 @@ export const Screen4Referee: React.FC = () => {
 };
 
 export const Screen5Home: React.FC = () => {
-  const { goTo, state } = useMomi();
+  const { goTo, state, set } = useMomi();
+  const week = () => { set({ focus: '' }); goTo(9); };
   const { rows, used, limit, left } = useToday();
   const r = 56;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - Math.min(1, used / limit));
+  const ring = useRef(new Animated.Value(circ)).current;
+  useEffect(() => { Animated.timing(ring, { toValue: offset, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [offset]);
 
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
       <View style={styles.homeTop}>
         <MomiLogo fontSize={28} />
         <Press onPress={() => goTo(8)} style={styles.bellBtn}>
@@ -260,12 +264,14 @@ export const Screen5Home: React.FC = () => {
           {left <= 0 && <View style={styles.badge}><Text style={styles.badgeText}>1</Text></View>}
         </Press>
       </View>
+      </>}>
+      <AmbientBlobs />
       <Text style={styles.homeHeading}>{greeting(state.answers.name)}</Text>
       <View style={styles.ringRow}>
         <View style={styles.ringWrap}>
           <Svg width={144} height={144} viewBox="0 0 144 144">
             <Circle cx={72} cy={72} r={r} stroke="#DFF3F4" strokeWidth={12} fill="none" />
-            <Circle
+            <AnimatedCircle
               cx={72}
               cy={72}
               r={r}
@@ -273,7 +279,7 @@ export const Screen5Home: React.FC = () => {
               strokeWidth={12}
               fill="none"
               strokeDasharray={`${circ}`}
-              strokeDashoffset={`${offset}`}
+              strokeDashoffset={ring}
               strokeLinecap="round"
               transform="rotate(-90 72 72)"
             />
@@ -289,7 +295,7 @@ export const Screen5Home: React.FC = () => {
         <Text style={styles.cardTitle}>App Usage Today</Text>
         <ScrollView style={{ maxHeight: ROW * 5 }} nestedScrollEnabled showsVerticalScrollIndicator>
         {rows.map((item) => (
-          <Press key={item.pkg} onPress={() => goTo(9)} style={[styles.usageRow, { height: ROW }]}>
+          <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={[styles.usageRow, { height: ROW }]}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Icon app={item} size={32} />
               <Text style={styles.usageName}>{item.label}</Text>
@@ -302,11 +308,11 @@ export const Screen5Home: React.FC = () => {
       <View style={left > 0 ? styles.greenBanner : styles.redBanner}>
         <CoachText style={left > 0 ? styles.greenBannerTitle : styles.redTitle} />
       </View>
-      <Press onPress={() => goTo(9)} style={styles.glassCard}>
+      <Press onPress={week} style={styles.glassCard}>
         <Text style={styles.cardTitle}>This week</Text>
         <WeekDots />
       </Press>
-      <TealButton label="View progress →" onPress={() => goTo(9)} style={{ marginTop: 14 }} />
+      <TealButton label="View progress →" onPress={week} style={{ marginTop: 14 }} />
     </RefreshScroll>
   );
 };
@@ -323,10 +329,11 @@ export const Screen7Leaderboard: React.FC = () => {
   const { totals } = useWeek();
   const usual = Number(state.answers.hours || 4) * 60;
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
       <BackButton fallback={10} />
       <Text style={styles.titleMd}>Less scroll, more life</Text>
+      </>}>
+      <AmbientBlobs />
       <Text style={styles.subtitle}>Compete with your partner and reach the top!</Text>
       <View style={styles.vsRow}>
         <CharacterAvatar type="mamaMomi" size={96} showPhone={false} />
@@ -361,10 +368,11 @@ export const Screen8RefereeAlert: React.FC = () => {
     email(state.refereeEmail, `${name}'s screen time today`, `${fmtMins(used)} of ${fmtMins(limit)}\n${lines.join('\n')}`).catch(() => showToast('No email app found'));
   };
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{name}'s progress</Text>
+      </>}>
+      <AmbientBlobs />
       <Text style={styles.subtitle}>{new Date().toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
       <View style={left <= 0 ? styles.redBanner : styles.greenBanner}>
         <Text style={left <= 0 ? styles.redTitle : styles.greenBannerTitle}>{left <= 0 ? '! Limit reached' : 'Within the limit'}</Text>
@@ -381,8 +389,13 @@ export const Screen8RefereeAlert: React.FC = () => {
 
 export const Screen9Progress: React.FC = () => {
   const { state } = useMomi();
-  const { days, totals } = useWeek();
-  const top = Math.max(state.dailyLimitMinutes, ...totals, 1);
+  const week = useWeek();
+  const one = state.apps.find((a) => a.pkg === state.focus);
+  const days = week.days;
+  const totals = one ? days.map((d) => minutesOf(d, one.pkg)) : week.totals;
+  const limit = one ? state.appLimits[one.pkg] ?? state.dailyLimitMinutes : state.dailyLimitMinutes;
+  const everything = week.totals.reduce((a, b) => a + b, 0);
+  const top = Math.max(limit, ...totals, 1);
   // Oldest first, today in orange
   const bars = [6, 5, 4, 3, 2, 1, 0].map((ago) => ({
     d: new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' }),
@@ -395,23 +408,24 @@ export const Screen9Progress: React.FC = () => {
   const share = state.apps.map((a) => `${a.label} ${all ? Math.round((days.reduce((n, d) => n + minutesOf(d, a.pkg), 0) / all) * 100) : 0}%`).join(' • ');
 
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
       <BackButton fallback={5} />
-      <Text style={styles.titleMd}>Your week in focus</Text>
-      <HabitTracker />
+      <Text style={styles.titleMd}>{one ? `${one.label} this week` : 'Your week in focus'}</Text>
+      </>}>
+      <AmbientBlobs />
+      <HabitTracker key={one?.pkg ?? 'all'} only={one?.pkg} />
       <View style={styles.chartCard}>
         <AnimatedBars bars={bars} />
       </View>
       <View style={styles.greenBanner}>
-        <Text style={styles.greenBannerTitle}>🏆 {fmtMins(saved)} saved this week</Text>
+        <Text style={styles.greenBannerTitle}>{one ? `${fmtMins(all)} on ${one.label} this week` : `🏆 ${fmtMins(saved)} saved this week`}</Text>
       </View>
       <View style={styles.glassCard}>
-        <Text style={styles.cardTitle}>App Breakdown</Text>
-        <Text style={styles.cardDesc}>{share}</Text>
+        <Text style={styles.cardTitle}>{one ? `${one.label} in numbers` : 'App Breakdown'}</Text>
+        <Text style={styles.cardDesc}>{one ? `Today ${fmtMins(totals[0] || 0)} of ${fmtMins(limit)} • Daily average ${fmtMins(Math.round(all / Math.max(1, totals.filter((t) => t > 0).length)))} • ${everything ? Math.round((all / everything) * 100) : 0}% of your tracked time` : share}</Text>
       </View>
       <View style={styles.greenBanner}>
-        <CoachText about="week" style={styles.greenBannerTitle} />
+        <CoachText key={one?.pkg ?? 'all'} about="week" pkg={one?.pkg} style={styles.greenBannerTitle} />
       </View>
     </RefreshScroll>
   );
@@ -421,10 +435,11 @@ export const Screen10Community: React.FC = () => {
   const { goTo } = useMomi();
   const { under } = useWeek();
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>{'Find your\naccountability circle'}</Text>
+      </>}>
+      <AmbientBlobs />
       <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
       <Press onPress={() => goTo(7)} style={styles.glassCard}>
         <View style={styles.squadRow}>

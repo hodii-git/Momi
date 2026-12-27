@@ -183,21 +183,26 @@ export const ScreenProjection: React.FC = () => {
 
 /** What the chosen limit wins back. */
 export const ScreenPlan: React.FC = () => {
-  const { state, goTo, wentBack } = useMomi();
+  const { state, goTo, goBack, wentBack } = useMomi();
   const now = Number(state.answers.hours || 4) * 60;
   const goal = state.dailyLimitMinutes;
   const saved = Math.max(0, Math.round(((now - goal) * 365) / 60));
   const most = Math.max(now, goal);
   const go = () => goTo(state.selectedMode === 'own' ? 14 : 4);
+  const tooHigh = goal >= now;
   return (
     <Page clouds plain footerStyle={local.footer} top={top(3)}
-      footer={<><AutoNext after={6000} paused={wentBack.current} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
+      footer={tooHigh
+        ? <><TealButton big label="Pick a lower limit" onPress={() => goBack(3)} /><Press onPress={go}><Text style={local.sub}>Keep it anyway</Text></Press></>
+        : <><AutoNext after={6000} paused={wentBack.current} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
       <Head title={`Your year, ${state.answers.name || 'friend'}`} sub="Daily time now against your goal" />
       <Rise delay={80}><Hero mood="happy" size={180} height={165} /></Rise>
       <Rise delay={180} style={local.card}>
         <AnimatedBars bars={[{ d: 'Now', h: (now / most) * 100, color: '#FF8A4C', value: fmtMins(now) }, { d: 'Goal', h: (goal / most) * 100, color: '#05BFC9', value: fmtMins(goal) }]} />
       </Rise>
-      <Rise delay={340}><Figure colors={['#12D0B0', '#05AFC0']} icon="trophy" to={saved} suffix=" hours" caption="back in a year if you stick to it" /></Rise>
+      <Rise delay={340}>{tooHigh
+        ? <View style={local.card}><Text style={local.shockLine}>{`That limit is ${goal > now ? 'more than' : 'the same as'} what you use now, so it wins you nothing back.`}</Text></View>
+        : <Figure colors={['#12D0B0', '#05AFC0']} icon="trophy" to={saved} suffix=" hours" caption="back in a year if you stick to it" />}</Rise>
     </Page>
   );
 };

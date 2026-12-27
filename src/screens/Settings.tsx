@@ -41,10 +41,11 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
   const open = (page: string) => { set({ page }); goTo(16); };
   const paused = state.pausedUntil > Date.now();
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad}>
-      <AmbientBlobs />
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<>
       <BackButton fallback={5} />
       <Text style={styles.titleMd}>Your profile</Text>
+      </>}>
+      <AmbientBlobs />
       <Rise style={styles.spotlight}>
         <Momi mood={picture(state.featuredCrewId)} size={120} />
         <Text style={styles.cardTitle}>{state.answers.name || 'Your name'}</Text>

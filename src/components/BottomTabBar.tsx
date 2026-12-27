@@ -2,7 +2,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import Svg, { Path, Circle } from 'react-native-svg';
-import { BlurView } from 'expo-blur';
+import { Fade } from './Fade';
 import { useMomi } from '../context/MomiContext';
 import { COLORS } from './Common';
 import { Press } from './Motion';
@@ -49,23 +49,24 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
 ];
 
 export const BottomTabBar: React.FC = () => {
-  const { state, goTo } = useMomi();
+  const { state, goTo, set } = useMomi();
   if (state.screen < 5 || (state.screen > 10 && state.screen !== 16)) return null;
 
   const activeTab: ScreenId = state.screen === 7 ? 10 : state.screen === 8 ? 5 : state.screen === 16 ? 6 : state.screen;
 
   return (
-    <BlurView intensity={65} tint="light" style={styles.bar}>
+    <View style={styles.bar}>
+      <Fade edge="bottom" height={30} />
       {TABS.map((t) => {
         const active = activeTab === t.screen;
         return (
-          <Press key={t.label} onPress={() => goTo(t.screen)} style={styles.btn} activeOpacity={0.8}>
+          <Press key={t.label} onPress={() => { set({ focus: '' }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>
             {t.icon(active)}
             <Text style={[styles.label, active && { color: COLORS.teal }]}>{t.label}</Text>
           </Press>
         );
       })}
-    </BlurView>
+    </View>
   );
 };
 
@@ -75,9 +76,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingVertical: 10,
     paddingBottom: 18,
-    borderTopWidth: 1,
-    borderTopColor: '#E6F2F4',
-    backgroundColor: 'rgba(255,255,255,0.88)',
+    zIndex: 2,
+    backgroundColor: '#F4FCFC',
   },
   btn: { alignItems: 'center', gap: 3, paddingHorizontal: 12 },
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },

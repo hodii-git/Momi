@@ -4,11 +4,12 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import { refreshUsage } from '../usage';
 import { nextVisit } from './Coach';
 import { Loader } from './Loader';
+import { Fade } from './Fade';
 
 /** How far the finger must travel, from the very top of the page, before letting go refreshes. */
 const PULL = 170;
 
-export function RefreshScroll({ children, style, ...p }: ScrollViewProps) {
+export function RefreshScroll({ children, style, header, ...p }: ScrollViewProps & { header?: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [pull, setPull] = useState(0);
   const y = useRef(0);
@@ -27,9 +28,10 @@ export function RefreshScroll({ children, style, ...p }: ScrollViewProps) {
     .onFinalize(() => setPull(0));
   return (
     <GestureDetector gesture={drag}>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1, backgroundColor: '#F4FCFC' }}>
+        {!!header && <View style={{ zIndex: 2, backgroundColor: '#F4FCFC', paddingHorizontal: 20, paddingTop: 8, paddingBottom: 4, gap: 4 }}>{header}<Fade edge="top" /></View>}
         <GestureDetector gesture={scroll}>
-          <ScrollView {...p} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
+          <ScrollView {...p} contentContainerStyle={[p.contentContainerStyle, !!header && { paddingTop: 22 }]} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
             {pull > 30 && !busy && <View style={{ height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}
             {busy && <Loader />}
             {children}

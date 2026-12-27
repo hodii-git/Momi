@@ -49,6 +49,7 @@ const initialState: AppState = {
   featuredCrewId: 'idle',
   answers: {},
   question: 0,
+  focus: '',
   said: {},
   apps: Object.keys(KNOWN).map((k) => ({ pkg: KNOWN[k][0], label: k === 'tiktok' ? 'TikTok' : k === 'youtube' ? 'YouTube' : 'Instagram' })),
   onboarded: false,

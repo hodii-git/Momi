@@ -3,7 +3,7 @@ import { Text } from './Text';
 import { useMomi } from '../context/MomiContext';
 import { useUsage, minutesOf } from '../usage';
 import { keyAgo, stats } from '../history';
-import { coach } from '../messages';
+import { coach, appLine } from '../messages';
 
 let visit = Math.floor(Math.random() * 10000);
 const listeners = new Set<() => void>();
@@ -12,7 +12,7 @@ export const nextVisit = () => { visit++; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
 /** MOMI's comment on the numbers, typed out letter by letter. */
-export function CoachText({ about = 'today', style }: { about?: 'today' | 'week'; style?: any }) {
+export function CoachText({ about = 'today', style, pkg }: { about?: 'today' | 'week'; style?: any; pkg?: string }) {
   const { state } = useMomi();
   const days = useUsage();
   const seed = useSyncExternalStore(subscribe, () => visit);
@@ -24,8 +24,16 @@ export function CoachText({ about = 'today', style }: { about?: 'today' | 'week'
   const yesterday = state.log[keyAgo(1)];
   const ready = days.length > 0;
   // A new line also when the minutes have moved on
-  const step = Math.floor(rows.reduce((n, r) => n + r.m, 0) / 15);
-  const text = useMemo(() => !ready ? '' : coach({
+  const step = Math.floor((pkg ? minutesOf(days[0], pkg) : rows.reduce((n, r) => n + r.m, 0)) / 15);
+  const one = state.apps.find((a) => a.pkg === pkg);
+  const average = (app: string) => {
+    const seen = [1, 2, 3, 4, 5, 6, 7].map((i) => state.log[keyAgo(i)]?.apps[app]).filter((m): m is number => m !== undefined);
+    return seen.length > 1 ? Math.round(seen.reduce((x, y) => x + y, 0) / seen.length) : undefined;
+  };
+  const text = useMemo(() => !ready ? '' : one ? appLine({
+    name: String(state.answers.name || '').trim(), app: one.label, used: minutesOf(days[0], one.pkg),
+    limit: state.appLimits[one.pkg] ?? state.dailyLimitMinutes, yesterday: yesterday?.apps[one.pkg], average: average(one.pkg), hour: new Date().getHours(),
+  }, seed) : coach({
     name: String(state.answers.name || '').trim(), used: rows.reduce((n, r) => n + r.m, 0), limit: state.dailyLimitMinutes,
     yesterday: yesterday && total(yesterday.apps), lastWeek: past.length > 1 ? Math.round(past.reduce((a, b) => a + b, 0) / past.length) : undefined,
     top: rows[0]?.m ? rows[0].label : undefined, streak: stats(state.log, null).streak, hour: new Date().getHours(),

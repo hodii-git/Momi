@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { AmbientBlobs, CloudFooter } from './Common';
+import { Fade } from './Fade';
 
 /**
  * Header, scrolling middle and a footer that stays put. Every main button goes in the footer,
@@ -22,10 +23,10 @@ export function Page({ top, footer, children, scroll = true, clouds, center, pla
     <View style={[styles.screen, plain && { backgroundColor: '#F7FEFF' }]}>
       {!plain && <AmbientBlobs />}
       {clouds && <View style={styles.clouds} pointerEvents="none"><CloudFooter /></View>}
-      {top}
+      {!!top && <View style={{ zIndex: 2, backgroundColor: plain ? '#F7FEFF' : '#F4FCFC' }}>{top}<Fade edge="top" height={18} /></View>}
       {scroll ? (
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
-          contentContainerStyle={[styles.content, center && { flexGrow: 1, justifyContent: 'center' }, { paddingBottom: 16 + keyboard * 0.6 }]}>
+          contentContainerStyle={[styles.content, center && { flexGrow: 1, justifyContent: 'center' }, !!top && { paddingTop: 14 }, { paddingBottom: 16 + keyboard * 0.6 }]}>
           {children}
         </ScrollView>
       ) : (

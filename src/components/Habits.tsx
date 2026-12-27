@@ -54,9 +54,9 @@ export function WeekDots({ app = null }: { app?: string | null }) {
   );
 }
 
-export function HabitTracker() {
+export function HabitTracker({ only }: { only?: string }) {
   const { state } = useMomi();
-  const [app, setApp] = useState<string | null>(null);
+  const [app, setApp] = useState<string | null>(only ?? null);
   const s = stats(state.log, app);
   const glow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -73,6 +73,7 @@ export function HabitTracker() {
 
   return (
     <View style={{ gap: 12 }}>
+      {!only && (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {[{ pkg: null as string | null, label: 'All apps' }, ...state.apps].map((a) => (
           <Press key={a.pkg ?? 'all'} onPress={() => setApp(a.pkg)} style={[styles.chip, app === a.pkg && styles.chipOn]}>
@@ -80,6 +81,7 @@ export function HabitTracker() {
           </Press>
         ))}
       </ScrollView>
+      )}
 
       <View style={styles.hero}>
         <LinearGradient colors={['#00C4C4', '#4F8CFF', '#8B5CF6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />

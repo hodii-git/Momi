@@ -82,3 +82,20 @@ export function coach(d: Numbers, seed: number, about: 'today' | 'week' = 'today
   if (!extra.length) return first;
   return about === 'week' ? mix(extra, 3) + ' ' + first : `${first} ${mix(extra, 2)}`;
 }
+
+/** A line about one app only, for its own page. It never mentions any other app. */
+export function appLine(d: { name: string; app: string; used: number; limit: number; yesterday?: number; average?: number; hour: number }, seed: number): string {
+  const n = d.name || 'friend', a = d.app;
+  const u = time(d.used), left = time(Math.max(0, d.limit - d.used));
+  const late = d.hour >= 21 || d.hour < 5;
+  const thing = /tiktok/i.test(a) ? 'one more video' : /instagram/i.test(a) ? 'one more reel' : /youtube/i.test(a) ? 'one more episode' : /whatsapp|telegram|message/i.test(a) ? 'one more chat' : 'one more scroll';
+  const lines = d.used >= d.limit ? [`${n}, ${a} is done for today at ${u}.`, `That's your ${a} limit, ${n}. No ${thing}.`, `${u} on ${a}, ${n}. It gets no more of you today.`]
+    : d.used >= d.limit * 0.8 ? [`Only ${left} of ${a} left, ${n}. Choose it wisely.`, `${n}, that "${thing}" could end it: ${left} to go.`, `So close on ${a}, ${n}. ${left} is all that's left.`]
+    : d.used === 0 ? [`No ${a} yet today, ${n}. Beautiful.`, `${a} hasn't had a minute of you today, ${n}.`, `Zero on ${a}, ${n}. Long may it last.`]
+    : late ? [`${u} of ${a} today, ${n}. Skip the ${thing} and sleep.`, `${n}, ${a} got ${u}. Call it a night.`, `Bed beats ${thing}, ${n}. ${a} is at ${u}.`]
+    : [`${u} on ${a} so far, ${n}. ${left} still in hand.`, `${a} has had ${u} of your day, ${n}.`, `${n}, ${u} of ${a}. Is the ${thing} worth it?`];
+  const extra: string[] = [];
+  if (d.yesterday) extra.push(d.used > d.yesterday ? `That's past yesterday's ${time(d.yesterday)}.` : late ? `${time(d.yesterday - d.used)} less than yesterday.` : `Yesterday it got ${time(d.yesterday)}.`);
+  if (d.average) extra.push(d.used > d.average ? `You usually give it ${time(d.average)}.` : late ? `That's under your usual ${time(d.average)}.` : `Your usual is ${time(d.average)} a day.`);
+  return pick(lines, seed) + (extra.length ? ` ${pick(extra, seed >> 1)}` : '');
+}

@@ -21,6 +21,8 @@ export interface AppState {
   featuredCrewId: string;
   answers: Record<string, any>;
   question: number;
+  /** The app whose own progress page is open; empty for all apps */
+  focus: string;
   said: Record<string, { text: string; char: import('./components/CharacterAvatar').CharacterType }>;
   apps: { pkg: string; label: string; icon?: string }[];
   onboarded: boolean;
