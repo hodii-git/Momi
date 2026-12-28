@@ -200,7 +200,10 @@ function Shock({ hello, number, unit, line }: { hello: string; number: string; u
       <View style={local.bubble}>
         <Typed text={hello} delay={300} full={full} />
         <Animated.View style={{ opacity: figure, transform: [{ scale: figure }] }}>
-          <Text style={local.shockNumber}>{number} <Text style={local.shockUnit}>{unit}</Text></Text>
+          <View style={local.shockRow}>
+            <Text style={local.shockNumber}>{number}</Text>
+            <Text style={local.shockUnit}>{unit}</Text>
+          </View>
         </Animated.View>
         <Typed text={line} delay={counted + 500} full={full} />
         <View style={local.tail} />
@@ -318,9 +321,10 @@ const MOODS: Mood[] = ['hi', 'happy', 'wow', 'talk', 'clap', 'great', 'wink', 'h
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 1.5, borderColor: '#E6F5FA', boxShadow: '0px 8px 20px rgba(20,150,170,0.07)' } as const;
 const local = StyleSheet.create({
-  bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', padding: 20, gap: 10 },
-  shockNumber: { fontSize: 56, lineHeight: 66, fontWeight: '900', color: '#00A7B5', textAlign: 'center' },
-  shockUnit: { fontSize: 28, fontWeight: '900', color: '#00A7B5' },
+  bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 20, paddingVertical: 16, gap: 2 },
+  shockRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
+  shockNumber: { fontSize: 56, lineHeight: 58, fontWeight: '900', color: '#00A7B5' },
+  shockUnit: { fontSize: 28, lineHeight: 29, fontWeight: '900', color: '#00A7B5' },
   tail: { position: 'absolute', bottom: -11, alignSelf: 'center', width: 20, height: 20, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: '#E8F3F5', transform: [{ rotate: '45deg' }] },
   bigCard: { ...card, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 36, gap: 14, borderRadius: 32 },
   bigIcon: { width: 112, height: 112, borderRadius: 56, backgroundColor: '#E1F8FB', alignItems: 'center', justifyContent: 'center' },

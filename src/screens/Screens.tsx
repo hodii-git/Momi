@@ -287,7 +287,6 @@ export const Screen5Home: React.FC = () => {
     <RefreshScroll style={styles.scroll} contentContainerStyle={home.page} header={<Header left={<MomiLogo fontSize={30} />} right={<Bell />} />}>
       <LinearGradient colors={['#F4FCFC', '#D6F7FA', '#E4FAFC', '#F4FCFC']} locations={[0, 0.38, 0.72, 1]} style={home.sky} pointerEvents="none" />
       <View style={home.stage}>
-        <HeroClouds />
         <Svg width={350} height={270} viewBox="0 0 350 270" style={home.halo}>
           <Path d={path} stroke="#FFFFFF" strokeWidth={20} strokeLinecap="round" fill="none" />
           <AnimatedPath d={path} stroke={over ? COLORS.redFg : COLORS.teal} strokeOpacity={hearts ? 1 : 0} strokeWidth={12} strokeLinecap="round" fill="none" strokeDasharray={`${arc} ${arc}`} strokeDashoffset={halo} />
@@ -297,13 +296,12 @@ export const Screen5Home: React.FC = () => {
             <Momi size={over ? 244 : 276} mood={state.pausedUntil > Date.now() ? 'wink' : over ? 'toomuch' : used > limit * 0.75 ? 'bored' : used < limit * 0.35 ? 'welcome' : 'idle'} />
           </Press>
         </Rise>
-        <HeroMist />
         <Orb style={{ left: 0 }} top="⭐" value={`Lv ${level}`} label={`${xp % 100}/100 XP`} colors={['#8B7CFF', '#5B4BE0']} onPress={week} />
         <Orb style={{ right: 0 }} top="🔥" value={`${streak}`} label="streak" colors={['#FFB23E', '#FF7A2F']} onPress={week} />
       </View>
 
       <Rise delay={130} style={home.card}>
-        <Text style={home.cardHead}>App Usage Today</Text>
+        <Text style={home.cardHead}>Who’s stealing your time today</Text>
         <ScrollView style={{ maxHeight: APP_ROW * 5 }} nestedScrollEnabled showsVerticalScrollIndicator={rows.length > 5} persistentScrollbar={rows.length > 5}>
           {rows.map((item) => {
             const full = state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg];

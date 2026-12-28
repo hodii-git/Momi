@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { BackButton, COLORS } from './Common';
 import { Press } from './Motion';
@@ -28,9 +28,7 @@ export function Bell() {
   const urgent = useNotices().filter((n) => n.urgent).length;
   return (
     <Press accessibilityLabel="Notifications" onPress={() => goTo(17)} style={styles.bell}>
-      <Svg width={22} height={22} viewBox="0 0 24 24">
-        <Path d="M12 3a6 6 0 0 0-6 6v3.5L4.3 16a.7.7 0 0 0 .6 1h14.2a.7.7 0 0 0 .6-1L18 12.500V9a6 6 0 0 0-6-6zM9.500 19a2.500 2.500 0 0 0 5 0z" fill={COLORS.navy} />
-      </Svg>
+      <Ionicons name="notifications-outline" size={30} color={COLORS.navy} />
       {urgent > 0 && <View style={styles.badge}><Text style={styles.badgeText}>{urgent}</Text></View>}
     </Press>
   );
@@ -40,7 +38,7 @@ const styles = StyleSheet.create({
   row: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   middle: { position: 'absolute', left: 62, right: 62, top: 0, bottom: 0, justifyContent: 'center' },
   title: { fontSize: 20, lineHeight: 28, fontWeight: '900', color: COLORS.navy, textAlign: 'center' },
-  bell: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
-  badge: { position: 'absolute', top: 0, right: 0, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: COLORS.redFg, alignItems: 'center', justifyContent: 'center' },
+  bell: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  badge: { position: 'absolute', top: 1, right: 1, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: COLORS.redFg, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
 });
