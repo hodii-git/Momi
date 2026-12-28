@@ -4,7 +4,7 @@ import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { TealButton, OutlineButton, AmbientBlobs, COLORS } from '../components/Common';
-import { PICTURES, picture } from '../components/CharacterAvatar';
+import { PICTURES, FRIEND_PICTURES, isFriend, picture } from '../components/avatars';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Press, Rise } from '../components/Motion';
 import { Page } from '../components/Page';
@@ -155,18 +155,23 @@ function EditProfile() {
   const age = Number(d.answers.age || 0);
   const valid = (d.answers.name === undefined || d.answers.name.trim().length > 1) && (!d.answers.age || (age >= 13 && age < 120));
   const locked = streak < 6;
+  const [tab, setTab] = React.useState(isFriend(d.picture) ? 'Friends' : 'Momi');
+  const shown = tab === 'Friends' ? FRIEND_PICTURES : PICTURES;
   const pick = (m: typeof d.picture) => (m === 'congrats' && locked ? showToast('Stay under your limit 6 days running to unlock! 🔒') : setD({ ...d, picture: m }));
   return (
     <FormPage title="Edit profile" dirty={dirty} valid={valid} onSave={(stay) => done({ featuredCrewId: d.picture, answers: d.answers }, stay)}>
       <View style={styles.spotlight}><Momi mood={d.picture} size={120} /><Text style={styles.cardTitle}>Choose your profile picture</Text></View>
       <View>
-        <MomiGrid moods={PICTURES} cols={3} width={350} cell={104} />
-        <View style={local.cells}>
-          {PICTURES.map((m) => (
-            <Press key={m} onPress={() => pick(m)} style={local.cell}>
-              <View style={[local.ring, d.picture === m && local.ringOn]}>{m === 'congrats' && locked && <Text style={local.lock}>🔒</Text>}</View>
-            </Press>
-          ))}
+        <Chips options={['Momi', 'Friends']} on={(o) => o === tab} pick={setTab} />
+        <View>
+          <MomiGrid moods={shown} cols={3} width={350} cell={104} />
+          <View style={local.cells}>
+            {shown.map((m) => (
+              <Press key={m} onPress={() => pick(m)} style={local.cell}>
+                <View style={[local.ring, d.picture === m && local.ringOn]}>{m === 'congrats' && locked && <Text style={local.lock}>🔒</Text>}</View>
+              </Press>
+            ))}
+          </View>
         </View>
       </View>
       <Questions keys={['name', 'age', 'gender', 'country', 'occupation']} answers={d.answers} change={(answers) => setD({ ...d, answers })} />
