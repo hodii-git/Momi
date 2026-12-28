@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
-import { AmbientBlobs, CloudFooter } from './Common';
+import { CloudFooter } from './Common';
 import { Fade } from './Fade';
 
 /**
@@ -21,7 +21,6 @@ export function Page({ top, footer, children, scroll = true, clouds, center, pla
   }, []);
   return (
     <View style={[styles.screen, plain && { backgroundColor: '#F4FCFC' }]}>
-      {!plain && <AmbientBlobs />}
       {clouds && <View style={styles.clouds} pointerEvents="none"><CloudFooter /></View>}
       {!!top && <><View style={{ zIndex: 2, backgroundColor: '#F4FCFC' }}>{top}</View><Fade edge="top" /></>}
       {scroll ? (

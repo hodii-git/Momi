@@ -3,8 +3,8 @@ import { View, ScrollView, Share, Switch, StyleSheet } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
 import { useMomi, fmtMins } from '../context/MomiContext';
-import { TealButton, OutlineButton, AmbientBlobs, COLORS } from '../components/Common';
-import { PICTURES, FRIEND_PICTURES, isFriend, picture } from '../components/avatars';
+import { TealButton, OutlineButton, COLORS } from '../components/Common';
+import { PICTURES, FRIEND_PICTURES, picture } from '../components/avatars';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Press, Rise } from '../components/Motion';
 import { Page } from '../components/Page';
@@ -51,7 +51,6 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
   };
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header title="Your profile" back={5} right={<Bell />} />}>
-      <AmbientBlobs />
       <Rise style={styles.spotlight}>
         <Momi mood={picture(state.featuredCrewId)} size={120} />
         <Text style={styles.cardTitle}>{state.answers.name || 'Your name'}</Text>
@@ -155,14 +154,14 @@ function EditProfile() {
   const age = Number(d.answers.age || 0);
   const valid = (d.answers.name === undefined || d.answers.name.trim().length > 1) && (!d.answers.age || (age >= 13 && age < 120));
   const locked = streak < 6;
-  const [tab, setTab] = React.useState(isFriend(d.picture) ? 'Friends' : 'Momi');
-  const shown = tab === 'Friends' ? FRIEND_PICTURES : PICTURES;
+  const [tab, setTab] = React.useState('Friends');
+  const shown = tab === 'Friends' ? [...FRIEND_PICTURES, 'idle' as const] : PICTURES;
   const pick = (m: typeof d.picture) => (m === 'congrats' && locked ? showToast('Stay under your limit 6 days running to unlock! 🔒') : setD({ ...d, picture: m }));
   return (
     <FormPage title="Edit profile" dirty={dirty} valid={valid} onSave={(stay) => done({ featuredCrewId: d.picture, answers: d.answers }, stay)}>
       <View style={styles.spotlight}><Momi mood={d.picture} size={120} /><Text style={styles.cardTitle}>Choose your profile picture</Text></View>
       <View>
-        <Chips options={['Momi', 'Friends']} on={(o) => o === tab} pick={setTab} />
+        <Chips options={['Friends', 'Momi']} on={(o) => o === tab} pick={setTab} />
         <View>
           <MomiGrid moods={shown} cols={3} width={350} cell={104} />
           <View style={local.cells}>

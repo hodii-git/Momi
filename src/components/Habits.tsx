@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
@@ -55,9 +55,8 @@ export function WeekDots({ app = null }: { app?: string | null }) {
   );
 }
 
-export function HabitTracker({ only }: { only?: string }) {
+export function HabitTracker({ app, onPick }: { app: string | null; onPick: (pkg: string | null) => void }) {
   const { state } = useMomi();
-  const [app, setApp] = useState<string | null>(only ?? null);
   const s = stats(state.log, app);
   // Five weeks ending with this one, Monday first
   const todayIndex = (new Date().getDay() + 6) % 7;
@@ -65,15 +64,13 @@ export function HabitTracker({ only }: { only?: string }) {
 
   return (
     <View style={{ gap: 12 }}>
-      {!only && (
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
         {[{ pkg: null as string | null, label: 'All apps' }, ...state.apps].map((a) => (
-          <Press key={a.pkg ?? 'all'} onPress={() => setApp(a.pkg)} style={[styles.chip, app === a.pkg && styles.chipOn]}>
+          <Press key={a.pkg ?? 'all'} onPress={() => onPick(a.pkg)} style={[styles.chip, app === a.pkg && styles.chipOn]}>
             <Text style={[styles.chipText, app === a.pkg && { color: '#FFFFFF' }]}>{a.label}</Text>
           </Press>
         ))}
       </ScrollView>
-      )}
 
       <StreakCard streak={s.streak}>
         <Text style={styles.extra}>Lv {s.level} · {s.xp % 100} / 100 XP · Best streak {s.best} · {s.wins} days won</Text>

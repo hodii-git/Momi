@@ -19,7 +19,6 @@ import {
   BackButton,
   TealButton,
   OutlineButton,
-  AmbientBlobs,
   AppIcon,
   COLORS,
 } from '../components/Common';
@@ -408,7 +407,6 @@ export const Screen7Leaderboard: React.FC = () => {
   const usual = Number(state.answers.hours || 4) * 60;
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={10} title="Less scroll, more life" />}>
-      <AmbientBlobs />
       <Text style={styles.subtitle}>Compete with your partner and reach the top!</Text>
       <View style={styles.vsRow}>
         <CharacterAvatar type="mamaMomi" size={96} showPhone={false} />
@@ -444,7 +442,6 @@ export const Screen8RefereeAlert: React.FC = () => {
   };
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={`${name}'s progress`} />}>
-      <AmbientBlobs />
       <Text style={styles.subtitle}>{new Date().toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
       <View style={left <= 0 ? styles.redBanner : styles.greenBanner}>
         <Text style={left <= 0 ? styles.redTitle : styles.greenBannerTitle}>{left <= 0 ? '! Limit reached' : 'Within the limit'}</Text>
@@ -460,7 +457,7 @@ export const Screen8RefereeAlert: React.FC = () => {
 };
 
 export const Screen9Progress: React.FC = () => {
-  const { state } = useMomi();
+  const { state, set } = useMomi();
   const week = useWeek();
   const one = state.apps.find((a) => a.pkg === state.focus);
   const days = week.days;
@@ -481,14 +478,13 @@ export const Screen9Progress: React.FC = () => {
 
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={one ? `${one.label} this week` : 'Your week in focus'} />}>
-      <AmbientBlobs />
       <View style={styles.glassCard}>
         <Text style={styles.cardTitle}>This week</Text>
         <WeekDots app={one?.pkg ?? null} />
       </View>
-      <HabitTracker key={one?.pkg ?? 'all'} only={one?.pkg} />
+      <HabitTracker app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
       <View style={styles.chartCard}>
-        <AnimatedBars bars={bars} />
+        <AnimatedBars key={one?.pkg ?? 'all'} bars={bars} />
       </View>
       <View style={styles.greenBanner}>
         <Text style={styles.greenBannerTitle}>{one ? `${fmtMins(all)} on ${one.label} this week` : `🏆 ${fmtMins(saved)} saved this week`}</Text>
@@ -509,7 +505,6 @@ export const Screen10Community: React.FC = () => {
   const { under } = useWeek();
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title="Accountability circle" />}>
-      <AmbientBlobs />
       <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
       <Press onPress={() => goTo(7)} style={styles.glassCard}>
         <View style={styles.squadRow}>

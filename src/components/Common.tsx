@@ -103,38 +103,6 @@ export const OutlineButton: React.FC<{ label: string; onPress: () => void; style
   </Press>
 );
 
-export const AmbientBlobs: React.FC = () => {
-  const anim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    Animated.loop(
-      Animated.sequence([
-        Animated.timing(anim, { toValue: 1, duration: 5000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-        Animated.timing(anim, { toValue: 0, duration: 5000, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
-      ])
-    ).start();
-  }, [anim]);
-
-  const tx = anim.interpolate({ inputRange: [0, 1], outputRange: [-10, 14] });
-  const ty = anim.interpolate({ inputRange: [0, 1], outputRange: [0, -16] });
-
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Animated.View
-        style={[
-          styles.blob,
-          { top: -40, left: -50, width: 220, height: 220, backgroundColor: 'rgba(0, 196, 196, 0.14)', transform: [{ translateX: tx }, { translateY: ty }] },
-        ]}
-      />
-      <Animated.View
-        style={[
-          styles.blob,
-          { bottom: 80, right: -60, width: 240, height: 240, backgroundColor: 'rgba(255, 158, 181, 0.14)', transform: [{ translateX: Animated.multiply(tx, -1) }, { translateY: ty }] },
-        ]}
-      />
-    </View>
-  );
-};
-
 export const AppIcon: React.FC<{ type: 'tiktok' | 'instagram' | 'youtube'; size?: number }> = ({ type, size = 48 }) => {
   const radius = Math.round(size * 0.29);
   if (type === 'tiktok') {
@@ -184,5 +152,4 @@ const styles = StyleSheet.create({
   btnBig: { height: 68, paddingVertical: 0, overflow: 'hidden' },
   btnBigText: { fontSize: 21, fontWeight: '700' },
   sheen: { position: 'absolute', top: 0, bottom: 0, left: 0, width: 70 },
-  blob: { position: 'absolute', borderRadius: 999 },
 });
