@@ -14,7 +14,7 @@ export const COLORS = {
   navy: '#14213D',
   slate: '#64748B',
   mintTop: '#E6F7F7',
-  mintMid: '#F4FCFC',
+  mintMid: '#FAFEFF',
   pinkRobe: '#FF9EB5',
   orangeShades: '#FF7A33',
   yellow: '#FFC83D',

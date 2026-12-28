@@ -5,7 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Press, AnimatedBars, Rise } from '../components/Motion';
 import { useUsage, knownId, minutesOf, email } from '../usage';
 import { won, stats, keyAgo } from '../history';
-import { HabitTracker, WeekDots } from '../components/Habits';
+import { WeekDots } from '../components/Habits';
 import { useLimitEditor, Icon, ROW } from '../components/Limits';
 import { DAY } from '../store';
 import { AppPickerPage } from './Flow';
@@ -284,7 +284,7 @@ export const Screen5Home: React.FC = () => {
 
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={home.page} header={<Header left={<MomiLogo fontSize={30} />} right={<Bell />} />}>
-      <LinearGradient colors={['#F4FCFC', '#D6F7FA', '#E4FAFC', '#F4FCFC']} locations={[0, 0.38, 0.72, 1]} style={home.sky} pointerEvents="none" />
+      <LinearGradient colors={['#FAFEFF', '#D6F7FA', '#E4FAFC', '#FAFEFF']} locations={[0, 0.38, 0.72, 1]} style={home.sky} pointerEvents="none" />
       <View style={home.stage}>
         <Svg width={350} height={270} viewBox="0 0 350 270" style={home.halo}>
           <Path d={path} stroke="#FFFFFF" strokeWidth={20} strokeLinecap="round" fill="none" />
@@ -431,75 +431,6 @@ export const Screen7Leaderboard: React.FC = () => {
   );
 };
 
-export const Screen8RefereeAlert: React.FC = () => {
-  const { showToast, state, goTo } = useMomi();
-  const { rows, used, limit, left } = useToday();
-  const name = state.answers.name || 'Your';
-  const lines = rows.map((r) => `${r.label}: ${fmtMins(r.minutes)} · ${used ? Math.round((r.minutes / used) * 100) : 0}%`);
-  const send = () => {
-    if (!state.refereeEmail) { showToast('Add your referee’s email'); return goTo(4); }
-    email(state.refereeEmail, `${name}'s screen time today`, `${fmtMins(used)} of ${fmtMins(limit)}\n${lines.join('\n')}`).catch(() => showToast('No email app found'));
-  };
-  return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={`${name}'s progress`} />}>
-      <Text style={styles.subtitle}>{new Date().toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</Text>
-      <View style={left <= 0 ? styles.redBanner : styles.greenBanner}>
-        <Text style={left <= 0 ? styles.redTitle : styles.greenBannerTitle}>{left <= 0 ? '! Limit reached' : 'Within the limit'}</Text>
-        <Text style={left <= 0 ? styles.redSub : styles.cardDesc}>{fmtMins(used)} · Limit: {fmtMins(limit)}</Text>
-      </View>
-      <View style={styles.glassCard}>
-        <Text style={styles.cardTitle}>App Usage</Text>
-        {lines.map((l) => <Text key={l} style={styles.cardDesc}>{l}</Text>)}
-      </View>
-      <TealButton label="Send reminder" onPress={send} style={{ marginTop: 18 }} />
-    </RefreshScroll>
-  );
-};
-
-export const Screen9Progress: React.FC = () => {
-  const { state, set } = useMomi();
-  const week = useWeek();
-  const one = state.apps.find((a) => a.pkg === state.focus);
-  const days = week.days;
-  const totals = one ? days.map((d) => minutesOf(d, one.pkg)) : week.totals;
-  const limit = one ? state.appLimits[one.pkg] ?? state.dailyLimitMinutes : state.dailyLimitMinutes;
-  const everything = week.totals.reduce((a, b) => a + b, 0);
-  const top = Math.max(limit, ...totals, 1);
-  // Oldest first, today in orange
-  const bars = [6, 5, 4, 3, 2, 1, 0].map((ago) => ({
-    d: new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' }),
-    h: ((totals[ago] || 0) / top) * 100,
-    color: ago ? COLORS.teal : COLORS.orangeShades,
-  }));
-  const usual = Number(state.answers.hours || 4) * 60;
-  const saved = totals.filter((t) => t > 0).reduce((n, t) => n + Math.max(0, usual - t), 0);
-  const all = totals.reduce((a, b) => a + b, 0);
-  const share = state.apps.map((a) => `${a.label} ${all ? Math.round((days.reduce((n, d) => n + minutesOf(d, a.pkg), 0) / all) * 100) : 0}%`).join(' • ');
-
-  return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={one ? `${one.label} this week` : 'Your week in focus'} />}>
-      <View style={styles.glassCard}>
-        <Text style={styles.cardTitle}>This week</Text>
-        <WeekDots app={one?.pkg ?? null} />
-      </View>
-      <HabitTracker app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
-      <View style={styles.chartCard}>
-        <AnimatedBars key={one?.pkg ?? 'all'} bars={bars} />
-      </View>
-      <View style={styles.greenBanner}>
-        <Text style={styles.greenBannerTitle}>{one ? `${fmtMins(all)} on ${one.label} this week` : `🏆 ${fmtMins(saved)} saved this week`}</Text>
-      </View>
-      <View style={styles.glassCard}>
-        <Text style={styles.cardTitle}>{one ? `${one.label} in numbers` : 'App Breakdown'}</Text>
-        <Text style={styles.cardDesc}>{one ? `Today ${fmtMins(totals[0] || 0)} of ${fmtMins(limit)} • Daily average ${fmtMins(Math.round(all / Math.max(1, totals.filter((t) => t > 0).length)))} • ${everything ? Math.round((all / everything) * 100) : 0}% of your tracked time` : share}</Text>
-      </View>
-      <View style={styles.greenBanner}>
-        <CoachText key={one?.pkg ?? 'all'} about="week" pkg={one?.pkg} style={styles.greenBannerTitle} />
-      </View>
-    </RefreshScroll>
-  );
-};
-
 export const Screen10Community: React.FC = () => {
   const { goTo } = useMomi();
   const { under } = useWeek();
@@ -569,8 +500,8 @@ const look = StyleSheet.create({
 });
 
 export const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F4FCFC' },
-  scroll: { flex: 1, backgroundColor: '#F4FCFC' },
+  screen: { flex: 1, backgroundColor: '#FAFEFF' },
+  scroll: { flex: 1 },
   scrollPad: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
   centerTop: { alignItems: 'center', paddingTop: 12 },
   heroWrap: { flex: 1, alignItems: 'center', justifyContent: 'center' },

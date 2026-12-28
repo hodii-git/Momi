@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, View } from 'react-native';
 import { CloudFooter } from './Common';
 import { Fade } from './Fade';
+import { Sky } from './Sky';
 
 /**
  * Header, scrolling middle and a footer that stays put. Every main button goes in the footer,
@@ -20,9 +21,10 @@ export function Page({ top, footer, children, scroll = true, clouds, center, pla
     return () => { show.remove(); hide.remove(); };
   }, []);
   return (
-    <View style={[styles.screen, plain && { backgroundColor: '#F4FCFC' }]}>
+    <View style={[styles.screen, plain && { backgroundColor: '#FAFEFF' }]}>
+      {!clouds && !plain && <Sky />}
       {clouds && <View style={styles.clouds} pointerEvents="none"><CloudFooter /></View>}
-      {!!top && <><View style={{ zIndex: 2, backgroundColor: '#F4FCFC' }}>{top}</View><Fade edge="top" /></>}
+      {!!top && <><View style={{ zIndex: 2, backgroundColor: '#FAFEFF' }}>{top}</View><Fade edge="top" /></>}
       {scroll ? (
         <ScrollView style={{ flex: 1 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}
           contentContainerStyle={[styles.content, center && { flexGrow: 1, justifyContent: 'center' }, !!top && { paddingTop: 14 }, { paddingBottom: 16 + keyboard * 0.6 }]}>
@@ -37,7 +39,7 @@ export function Page({ top, footer, children, scroll = true, clouds, center, pla
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#F4FCFC' },
+  screen: { flex: 1, backgroundColor: '#FAFEFF' },
   content: { paddingHorizontal: 20, gap: 14 },
   footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 22, gap: 10 },
   clouds: { position: 'absolute', left: 0, right: 0, bottom: 0 },

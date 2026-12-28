@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     paddingBottom: 18,
     zIndex: 2,
-    backgroundColor: '#F4FCFC',
+    backgroundColor: '#FAFEFF',
   },
   btn: { alignItems: 'center', gap: 3, paddingHorizontal: 12 },
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },

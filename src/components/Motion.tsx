@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },
   autoTrack: { height: 6, borderRadius: 999, backgroundColor: '#DFF3F4', overflow: 'hidden' },
   autoFill: { height: '100%', borderRadius: 999, backgroundColor: '#00B8B8' },
-  cheer: { flex: 1, backgroundColor: '#F4FCFC', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 18 },
+  cheer: { flex: 1, backgroundColor: '#FAFEFF', alignItems: 'center', justifyContent: 'center', padding: 28, gap: 18 },
   cheerWave: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', padding: 20, alignSelf: 'stretch' },
   speech: { fontSize: 20, lineHeight: 28, fontWeight: '900', color: '#14213D', textAlign: 'center' },

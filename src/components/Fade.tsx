@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 
 /** The one background colour, so the status bar, header, page and tab bar all match. */
-export const BG = '#F4FCFC';
+export const BG = '#FAFEFF';
 
 /**
  * A soft edge where the page slides under a fixed bar. Place it as a sibling right after a header,

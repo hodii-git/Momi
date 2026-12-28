@@ -5,6 +5,7 @@ import { refreshUsage } from '../usage';
 import { nextVisit } from './Coach';
 import { Loader } from './Loader';
 import { Fade } from './Fade';
+import { Sky } from './Sky';
 
 /** How far the finger must travel, from the very top of the page, before letting go refreshes. */
 const PULL = 170;
@@ -28,8 +29,9 @@ export function RefreshScroll({ children, style, header, ...p }: ScrollViewProps
     .onFinalize(() => setPull(0));
   return (
     <GestureDetector gesture={drag}>
-      <View style={{ flex: 1, backgroundColor: '#F4FCFC' }}>
-        {!!header && <><View style={{ zIndex: 2, backgroundColor: '#F4FCFC' }}>{header}</View><Fade edge="top" /></>}
+      <View style={{ flex: 1 }}>
+        <Sky />
+        {!!header && <><View style={{ zIndex: 2, backgroundColor: '#FAFEFF' }}>{header}</View><Fade edge="top" /></>}
         <GestureDetector gesture={scroll}>
           <ScrollView {...p} contentContainerStyle={[p.contentContainerStyle, !!header && { paddingTop: 22 }]} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
             {pull > 30 && !busy && <View style={{ height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}

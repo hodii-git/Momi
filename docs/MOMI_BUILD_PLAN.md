@@ -238,6 +238,7 @@ Start the Apple Family Controls entitlement request in phase 0.
 | 2026-12-28 | UI fix | Years card: unit centred on number, tighter spacing. Home: title back to "Who’s stealing your time today", clouds and mist removed. Outline bell. Files: Flow.tsx, Screens.tsx, Header.tsx | Type check only; not run on a device |
 | 2026-12-28 | AVATARS | 12 animated friends (deer, hippo, lion, bear, peacock, octopus, panda, monkey, polar bear, owl, fox, locked) from the owner's sheets, on Momi's rig and moods. Library: `src/components/avatars.ts`, use `<Momi mood="fox.happy">`. One drawing + rig per file in `friends/` (two copies: `public/`, Android assets), engine in `momi.html`. Edit profile has a Momi / Friends switch; `locked` is in the library but not pickable. Other screens unchanged | Type check, web preview, browser frame checks; not run on a device. Left: sharper source art, device performance check |
 | 2026-12-28 | UI fix | Edit profile: Friends tab first and open by default, Momi is the 12th friend. Progress: the app chips filter the whole screen. Background circles removed. Left: match screenshots, referee screen | Not type checked, not run |
+| 2026-12-28 | UI, REF | Progress and referee progress screens cloned from the owner's screenshot (`src/screens/Progress.tsx`); one-app view shows only that app; referee screen opens from Progress; new background (`Sky.tsx`). Referee screen shows this phone's data only. Owner chose MongoDB for the backend (not started) | Not type checked, not run |
 
 ## Appendix: the owner's original brief, in their words
 

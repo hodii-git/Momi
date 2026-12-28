@@ -24,10 +24,9 @@ import {
   Screen5Home,
   Screen6Crew,
   Screen7Leaderboard,
-  Screen8RefereeAlert,
-  Screen9Progress,
   Screen10Community,
 } from './src/screens/Screens';
+import { Screen8RefereeAlert, Screen9Progress } from './src/screens/Progress';
 
 /** Only once signed up, so nothing is pushed during onboarding. */
 const Push = () => { usePush(); return null; };
@@ -125,7 +124,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  shell: { flex: 1, backgroundColor: '#F4FCFC' },
+  shell: { flex: 1, backgroundColor: '#FAFEFF' },
   body: { flex: 1 },
   toast: {
     position: 'absolute',

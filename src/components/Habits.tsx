@@ -55,7 +55,21 @@ export function WeekDots({ app = null }: { app?: string | null }) {
   );
 }
 
-export function HabitTracker({ app, onPick }: { app: string | null; onPick: (pkg: string | null) => void }) {
+/** All apps, or one of them. */
+export function AppChips({ app, onPick }: { app: string | null; onPick: (pkg: string | null) => void }) {
+  const { state } = useMomi();
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+      {[{ pkg: null as string | null, label: 'All apps' }, ...state.apps].map((a) => (
+        <Press key={a.pkg ?? 'all'} onPress={() => onPick(a.pkg)} style={[styles.chip, app === a.pkg && styles.chipOn]}>
+          <Text style={[styles.chipText, app === a.pkg && { color: '#FFFFFF' }]}>{a.label}</Text>
+        </Press>
+      ))}
+    </ScrollView>
+  );
+}
+
+export function HabitTracker({ app }: { app: string | null }) {
   const { state } = useMomi();
   const s = stats(state.log, app);
   // Five weeks ending with this one, Monday first
@@ -64,13 +78,6 @@ export function HabitTracker({ app, onPick }: { app: string | null; onPick: (pkg
 
   return (
     <View style={{ gap: 12 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
-        {[{ pkg: null as string | null, label: 'All apps' }, ...state.apps].map((a) => (
-          <Press key={a.pkg ?? 'all'} onPress={() => onPick(a.pkg)} style={[styles.chip, app === a.pkg && styles.chipOn]}>
-            <Text style={[styles.chipText, app === a.pkg && { color: '#FFFFFF' }]}>{a.label}</Text>
-          </Press>
-        ))}
-      </ScrollView>
 
       <StreakCard streak={s.streak}>
         <Text style={styles.extra}>Lv {s.level} · {s.xp % 100} / 100 XP · Best streak {s.best} · {s.wins} days won</Text>
