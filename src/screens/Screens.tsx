@@ -26,7 +26,7 @@ import {
 import { CharacterAvatar, CharacterType } from '../components/CharacterAvatar';
 import { Momi, MomiGrid } from '../components/Momi';
 import { Ionicons } from '@expo/vector-icons';
-import { CoachText } from '../components/Coach';
+import { CoachText, LiveGreeting } from '../components/Coach';
 import { RefreshScroll } from '../components/Refresh';
 import { Header, Bell } from '../components/Header';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -250,65 +250,81 @@ export const Screen5Home: React.FC = () => {
   const { goTo, state, set } = useMomi();
   const week = () => { set({ focus: '' }); goTo(9); };
   const { rows, used, limit, left } = useToday();
-  const r = 56;
+  const [nudge, setNudge] = useState(0);
+  const r = 70;
   const circ = 2 * Math.PI * r;
-  const offset = circ * (1 - Math.min(1, used / limit));
+  const done = Math.min(1, used / limit);
+  const offset = circ * (1 - done);
   const ring = useRef(new Animated.Value(circ)).current;
   useEffect(() => { Animated.timing(ring, { toValue: offset, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [offset]);
+  const color = left > 0 ? COLORS.teal : COLORS.redFg;
+  const tip = -Math.PI / 2 + done * 2 * Math.PI;
 
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header left={<MomiLogo fontSize={28} />} right={<Bell />} />}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={home.page} header={<Header left={<MomiLogo fontSize={30} />} right={<Bell />} />}>
       <AmbientBlobs />
-      <Text style={styles.homeHeading}>{greeting(state.answers.name)}</Text>
-      <View style={styles.ringRow}>
-        <View style={styles.ringWrap}>
-          <Svg width={144} height={144} viewBox="0 0 144 144">
-            <Circle cx={72} cy={72} r={r} stroke="#DFF3F4" strokeWidth={12} fill="none" />
-            <AnimatedCircle
-              cx={72}
-              cy={72}
-              r={r}
-              stroke={left > 0 ? COLORS.teal : COLORS.redFg}
-              strokeWidth={12}
-              fill="none"
-              strokeDasharray={`${circ}`}
-              strokeDashoffset={ring}
-              strokeLinecap="round"
-              transform="rotate(-90 72 72)"
-            />
+      <LiveGreeting hello={greeting(state.answers.name)} nudge={nudge} />
+      <Rise style={home.hero}>
+        <View style={home.ring}>
+          <Svg width={168} height={168} viewBox="0 0 168 168">
+            <Circle cx={84} cy={84} r={r} stroke="#D6F1F4" strokeWidth={15} fill="none" />
+            <AnimatedCircle cx={84} cy={84} r={r} stroke={color} strokeWidth={15} fill="none" strokeDasharray={`${circ}`} strokeDashoffset={ring} strokeLinecap="round" transform="rotate(-90 84 84)" />
+            <Circle cx={84 + r * Math.cos(tip)} cy={84 + r * Math.sin(tip)} r={5} fill="#FFFFFF" />
           </Svg>
           <View style={styles.ringCenter}>
-            <Text style={styles.ringMain}>{fmtMins(used)}</Text>
-            <Text style={styles.ringSub}>of {fmtMins(limit)}</Text>
+            <Text style={home.used}>{fmtMins(used)}</Text>
+            <Text style={home.of}>of {fmtMins(limit)}</Text>
           </View>
         </View>
-        <CharacterAvatar type="mamaMomi" size={160} mood={state.pausedUntil > Date.now() ? 'wink' : left <= 0 ? 'toomuch' : used > limit * 0.75 ? 'bored' : 'idle'} />
-      </View>
-      <View style={styles.glassCard}>
+        {/* Momi reacts to the day, and a tap makes her say something else */}
+        <Press onPress={() => setNudge((n) => n + 1)} style={home.momi}>
+          <CharacterAvatar type="mamaMomi" size={188} mood={state.pausedUntil > Date.now() ? 'wink' : left <= 0 ? 'toomuch' : used > limit * 0.75 ? 'bored' : 'idle'} />
+        </Press>
+      </Rise>
+      <Rise delay={90} style={home.card}>
         <Text style={styles.cardTitle}>App Usage Today</Text>
-        <ScrollView style={{ maxHeight: ROW * 5 }} nestedScrollEnabled showsVerticalScrollIndicator>
-        {rows.map((item) => (
-          <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={[styles.usageRow, { height: ROW }]}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <Icon app={item} size={32} />
-              <Text style={styles.usageName}>{item.label}</Text>
-            </View>
-            <Text style={[styles.usageTime, state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg] && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}{state.appLimits[item.pkg] ? ` / ${fmtMins(state.appLimits[item.pkg])}` : ''} ›</Text>
-          </Press>
-        ))}
+        <ScrollView style={{ maxHeight: 44 * 4 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+          {rows.map((item) => {
+            const over = state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg];
+            return (
+              <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={home.row}>
+                <Icon app={item} size={30} />
+                <Text style={[styles.usageName, { flex: 1 }]}>{item.label}</Text>
+                <Text style={[home.time, over && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}{state.appLimits[item.pkg] ? ` / ${fmtMins(state.appLimits[item.pkg])}` : ''}</Text>
+                <Chevron />
+              </Press>
+            );
+          })}
         </ScrollView>
-      </View>
-      <View style={left > 0 ? styles.greenBanner : styles.redBanner}>
-        <CoachText style={left > 0 ? styles.greenBannerTitle : styles.redTitle} />
-      </View>
-      <Press onPress={week} style={styles.glassCard}>
-        <Text style={styles.cardTitle}>This week</Text>
-        <WeekDots />
-      </Press>
-      <TealButton label="View progress →" onPress={week} style={{ marginTop: 14 }} />
+      </Rise>
+      <Rise delay={180} style={[home.status, left <= 0 && { backgroundColor: COLORS.redBg }]}>
+        <View style={[home.badge, left <= 0 && { backgroundColor: COLORS.redFg }]}><Ionicons name={left > 0 ? 'leaf' : 'hand-left'} size={22} color="#FFFFFF" /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={[home.statusTitle, left <= 0 && { color: COLORS.redFg }]}>{left > 0 ? `${left < 60 ? `${left}m` : fmtMins(left)} remaining` : 'Limit reached'}</Text>
+          <Text style={[home.statusSub, left <= 0 && { color: COLORS.redFg }]}>{left > 0 ? 'You’re on track!' : 'Your apps are blocked.'}</Text>
+        </View>
+        <Ionicons name={left > 0 ? 'checkmark-circle' : 'close-circle'} size={30} color={left > 0 ? '#17B45A' : COLORS.redFg} />
+      </Rise>
+      <Rise delay={270}><TealButton big label="View progress →" onPress={week} /></Rise>
     </RefreshScroll>
   );
 };
+
+const home = StyleSheet.create({
+  page: { paddingHorizontal: 20, paddingBottom: 20, gap: 12 },
+  hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  ring: { width: 168, height: 168, alignItems: 'center', justifyContent: 'center' },
+  momi: { marginRight: -10 },
+  used: { fontSize: 29, fontWeight: '900', letterSpacing: -0.5, color: '#0C1A4B' },
+  of: { fontSize: 14, fontWeight: '700', color: '#35436C' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, gap: 4, boxShadow: '0px 8px 20px rgba(20,150,170,0.08)' },
+  row: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  time: { fontSize: 14, fontWeight: '800', color: '#0C1A4B' },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 13, borderRadius: 20, backgroundColor: '#DDF8E6' },
+  badge: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#2BC46B', alignItems: 'center', justifyContent: 'center' },
+  statusTitle: { fontSize: 17, fontWeight: '900', color: '#0F3D24' },
+  statusSub: { fontSize: 13.5, fontWeight: '700', color: '#1F6B41' },
+});
 
 export const Screen6Crew: React.FC = () => {
   const { streak } = useWeek();
@@ -397,6 +413,10 @@ export const Screen9Progress: React.FC = () => {
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title={one ? `${one.label} this week` : 'Your week in focus'} />}>
       <AmbientBlobs />
+      <View style={styles.glassCard}>
+        <Text style={styles.cardTitle}>This week</Text>
+        <WeekDots app={one?.pkg ?? null} />
+      </View>
       <HabitTracker key={one?.pkg ?? 'all'} only={one?.pkg} />
       <View style={styles.chartCard}>
         <AnimatedBars bars={bars} />

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Svg, { Defs, LinearGradient as SvgGradient, Stop, Text as SvgText } from 'react-native-svg';
-import { Animated, Easing, View, FlatList, Image, StyleSheet } from 'react-native';
+import Svg, { Defs, LinearGradient as SvgGradient, Stop, Text as SvgText, TSpan } from 'react-native-svg';
+import { Animated, Easing, Pressable, View, FlatList, Image, StyleSheet } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Usage from '../../modules/momi-usage';
 import { useMomi, fmtMins } from '../context/MomiContext';
@@ -10,11 +10,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Momi, Mood } from '../components/Momi';
 import { Check, HeroClouds, HeroMist } from '../components/Decor';
 import { Loader } from '../components/Loader';
+import { Thought } from '../components/Thought';
 import { Wave } from '../components/Wave';
 import { ScreenId } from '../types';
 import { CharacterType } from '../components/CharacterAvatar';
 import { Page } from '../components/Page';
-import { Press, Rise, AnimatedBars, CountUp, AutoNext, Timer } from '../components/Motion';
+import { Press, Rise, AnimatedBars, CountUp, Timer } from '../components/Motion';
 import { Picked } from '../usage';
 import { styles } from './Screens';
 import { reply, shock } from '../messages';
@@ -166,20 +167,54 @@ export const ScreenProjection: React.FC = () => {
   }
   return (
     <Page clouds plain center footerStyle={local.footer} top={top(11)}
-      footer={<><AutoNext after={8000} onDone={next} /><TealButton big label="Oh no, fix that for me →" onPress={next} /></>}>
-      <Rise><Text style={local.shockLine}>{hello}</Text></Rise>
-      <Rise delay={500}>
-        <Svg width="100%" height={136} viewBox="0 0 350 136">
-          <Defs><SvgGradient id="teal" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#1FE0E0" /><Stop offset="1" stopColor="#008C9D" /></SvgGradient></Defs>
-          <SvgText fontFamily="Inter" x="175" y="86" textAnchor="middle" fontSize="96" fontWeight="900" fill="url(#teal)">{number}</SvgText>
-          <SvgText fontFamily="Inter" x="175" y="126" textAnchor="middle" fontSize="34" fontWeight="900" fill="url(#teal)">{unit}</SvgText>
-        </Svg>
-      </Rise>
-      <Rise delay={1100}><Text style={local.shockLine}>{line}</Text></Rise>
-      <Rise delay={1500}><Hero mood="sad" size={170} height={155} /></Rise>
+      footer={<><Timer after={9000} onDone={next} /><TealButton big label="Oh no, fix that for me →" onPress={next} /></>}>
+      <Shock hello={hello} number={number} unit={unit} line={line} />
+      <Rise delay={300}><Hero mood="sad" size={230} height={215} /></Rise>
     </Page>
   );
 };
+
+/** Types its words out, holding their full space from the start so nothing jumps. */
+function Typed({ text, delay, full }: { text: string; delay: number; full: boolean }) {
+  const [shown, setShown] = useState(0);
+  useEffect(() => {
+    let typing: ReturnType<typeof setInterval> | undefined;
+    const start = setTimeout(() => { typing = setInterval(() => setShown((n) => Math.min(text.length, n + 1)), 28); }, delay);
+    return () => { clearTimeout(start); clearInterval(typing); };
+  }, []);
+  const n = full ? text.length : shown;
+  return <Text style={local.speech}>{text.slice(0, n)}<Text style={{ color: 'transparent' }}>{text.slice(n)}</Text></Text>;
+}
+
+/** The same speech card Momi talks from, with the big number inside it. */
+function Shock({ hello, number, unit, line }: { hello: string; number: string; unit: string; line: string }) {
+  const [full, setFull] = useState(false);
+  const pop = useRef(new Animated.Value(0)).current;
+  const figure = useRef(new Animated.Value(0)).current;
+  const counted = 300 + hello.length * 28;
+  useEffect(() => {
+    Animated.spring(pop, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }).start();
+    Animated.spring(figure, { toValue: 1, delay: counted, friction: 4, tension: 90, useNativeDriver: true }).start();
+  }, []);
+  return (
+    <Pressable onPress={() => { setFull(true); figure.setValue(1); }}>
+      <Animated.View style={{ opacity: pop, transform: [{ scale: pop }] }}>
+      <Thought>
+        <Typed text={hello} delay={300} full={full} />
+        <Animated.View style={{ opacity: figure, transform: [{ scale: figure }] }}>
+          <Svg width="100%" height={46} viewBox="0 0 300 46">
+            <Defs><SvgGradient id="teal" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#14CFD6" /><Stop offset="1" stopColor="#008C9D" /></SvgGradient></Defs>
+            <SvgText fontFamily="Inter" x="150" y="36" textAnchor="middle" fontWeight="900" fill="url(#teal)">
+              <TSpan fontSize="36">{number}</TSpan><TSpan fontSize="24">{` ${unit}`}</TSpan>
+            </SvgText>
+          </Svg>
+        </Animated.View>
+        <Typed text={line} delay={counted + 500} full={full} />
+      </Thought>
+      </Animated.View>
+    </Pressable>
+  );
+}
 
 /** What the chosen limit wins back. */
 export const ScreenPlan: React.FC = () => {
@@ -194,7 +229,7 @@ export const ScreenPlan: React.FC = () => {
     <Page clouds plain footerStyle={local.footer} top={top(3)}
       footer={tooHigh
         ? <><TealButton big label="Pick a lower limit" onPress={() => goBack(3)} /><Press onPress={go}><Text style={local.sub}>Keep it anyway</Text></Press></>
-        : <><AutoNext after={6000} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
+        : <><Timer after={6000} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
       <Head title={`Your year, ${state.answers.name || 'friend'}`} sub="Daily time now against your goal" />
       <Rise delay={80}><Hero mood="happy" size={180} height={165} /></Rise>
       <Rise delay={180} style={local.card}>
@@ -295,6 +330,7 @@ const local = StyleSheet.create({
   bigWhy: { fontSize: 16, lineHeight: 23, color: SOFT, textAlign: 'center' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#CFE9EC' },
+  speech: { fontSize: 20, lineHeight: 28, fontWeight: '900', color: '#14213D', textAlign: 'center' },
   shockLine: { fontSize: 24, lineHeight: 31, fontWeight: '800', color: INK, textAlign: 'center' },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, minHeight: 56 },
   footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 56 },

@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useHasWave, WAVE_FOOT } from './foot';
 
 export const DESIGN_WIDTH = 390;
 
@@ -9,6 +10,7 @@ export const Frame: React.FC<{ children: React.ReactNode; clear?: boolean }> = (
   const { width, height } = useWindowDimensions();
   const inset = useSafeAreaInsets();
   const scale = width / DESIGN_WIDTH;
+  const wave = useHasWave();
   // The tallest the window has been, so the keyboard never pushes footers around
   const tallest = useRef({ width, height });
   if (tallest.current.width !== width || height > tallest.current.height) tallest.current = { width, height };
@@ -16,6 +18,7 @@ export const Frame: React.FC<{ children: React.ReactNode; clear?: boolean }> = (
   return (
     <View style={{ flex: 1, backgroundColor: clear ? 'transparent' : '#F4FCFC', paddingTop: inset.top, paddingBottom: inset.bottom, overflow: 'hidden' }}>
       <View style={{ width: DESIGN_WIDTH, height: h, transformOrigin: 'top left', transform: [{ scale }] }}>{children}</View>
+      {wave && !clear && <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: inset.bottom, backgroundColor: WAVE_FOOT }} />}
     </View>
   );
 };

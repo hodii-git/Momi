@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { DESIGN_WIDTH } from './Frame';
+import { useWaveOnScreen, WAVE_FOOT } from './foot';
 
 const W = DESIGN_WIDTH;
 const PERIOD = W * 2;
@@ -60,7 +61,9 @@ function Layer({ d, id, top, bottom, ms, reverse }: { d: string; id: string; top
 }
 
 /** The moving wave along the bottom of a screen, with a faint haze rising off it. */
-export const Wave: React.FC = () => (
+export const Wave: React.FC = () => {
+  useWaveOnScreen();
+  return (
   <View style={styles.wrap} pointerEvents="none">
     <Svg width={W} height={WAVE_HEIGHT + 60} style={styles.layer}>
       <Defs>
@@ -72,9 +75,10 @@ export const Wave: React.FC = () => (
       <Rect width={W} height={WAVE_HEIGHT + 60} fill="url(#haze)" />
     </Svg>
     <Layer id="waveBack" d={BACK} top="rgba(196,245,250,0.45)" bottom="rgba(200,244,252,0.2)" ms={34000} reverse />
-    <Layer id="waveFront" d={FRONT} top="#B8F5F9" bottom="#C6F3FC" ms={22000} />
+    <Layer id="waveFront" d={FRONT} top="#B8F5F9" bottom={WAVE_FOOT} ms={22000} />
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   wrap: { width: W, height: WAVE_HEIGHT + 60, overflow: 'hidden' },

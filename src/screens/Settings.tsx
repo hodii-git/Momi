@@ -16,6 +16,7 @@ import { PERMS, usePermissions, email } from '../usage';
 import { DAY, trialEnd } from '../store';
 import { AppList, QUESTIONS } from './Flow';
 import { styles, useStreak } from './Screens';
+import { StreakCard } from '../components/StreakCard';
 import { useLimitEditor } from '../components/Limits';
 import { RelationshipType } from '../types';
 
@@ -57,10 +58,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
         <Text style={styles.badgePill}>{state.trialStart ? `Free trial: ${daysLeft(state.trialStart)} days left` : 'Not started yet'}</Text>
         <OutlineButton label="Edit profile" onPress={() => open('edit')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
       </Rise>
-      <View style={local.card}>
-        <Text style={styles.cardTitle}>🔥 {streak} Day Streak</Text>
-        <View style={styles.streakTrack}><View style={[styles.streakFill, { width: `${(Math.min(7, streak) / 7) * 100}%` }]} /></View>
-      </View>
+      <StreakCard streak={streak} />
       <Group title="Screen time" delay={80}>
         <Row icon="⏱️" title="Time limits" value={`${fmtMins(state.dailyLimitMinutes)} total`} onPress={() => open('limit')} />
         <Row icon="📱" title="Limited apps" value={`${state.apps.length} chosen`} onPress={() => open('apps')} />

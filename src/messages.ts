@@ -99,3 +99,15 @@ export function appLine(d: { name: string; app: string; used: number; limit: num
   if (d.average) extra.push(d.used > d.average ? `You usually give it ${time(d.average)}.` : late ? `That's under your usual ${time(d.average)}.` : `Your usual is ${time(d.average)} a day.`);
   return pick(lines, seed) + (extra.length ? ` ${pick(extra, seed >> 1)}` : '');
 }
+
+/** Short facts for the top of the home screen, only ones the numbers really support. */
+export function homeStats(d: Numbers & { saved: number; under: number; days: number }): string[] {
+  const out: string[] = [];
+  if (d.saved >= 30) out.push(`You've won back ${time(d.saved)} this week. 🏆`);
+  if (d.streak > 0) out.push(d.streak === 1 ? 'Day one of your streak is in. Make it two. 🔥' : `${d.streak} days in a row. Don't drop it now. 🔥`);
+  if (d.yesterday && d.used < d.yesterday) out.push(`${time(d.yesterday - d.used)} under yesterday so far.`);
+  if (d.lastWeek && d.used < d.lastWeek) out.push(`Your usual day is ${time(d.lastWeek)}. Today: ${time(d.used)}.`);
+  if (d.top && d.used > 0) out.push(`${d.top} is getting most of you today.`);
+  if (d.days > 2) out.push(`${d.under} of your last ${d.days} days stayed under the limit.`);
+  return out;
+}

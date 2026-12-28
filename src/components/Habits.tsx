@@ -3,6 +3,7 @@ import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
 import { Press } from './Motion';
+import { StreakCard } from './StreakCard';
 import { useMomi } from '../context/MomiContext';
 import { dayKey, keyAgo, stats, won } from '../history';
 
@@ -58,15 +59,6 @@ export function HabitTracker({ only }: { only?: string }) {
   const { state } = useMomi();
   const [app, setApp] = useState<string | null>(only ?? null);
   const s = stats(state.log, app);
-  const glow = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const a = Animated.loop(Animated.sequence([
-      Animated.timing(glow, { toValue: 1, duration: 3000, useNativeDriver: true }),
-      Animated.timing(glow, { toValue: 0, duration: 3000, useNativeDriver: true }),
-    ]));
-    a.start();
-    return () => a.stop();
-  }, []);
   // Five weeks ending with this one, Monday first
   const todayIndex = (new Date().getDay() + 6) % 7;
   const cells = Array.from({ length: 35 }, (_, i) => 28 + todayIndex - i);
@@ -83,18 +75,9 @@ export function HabitTracker({ only }: { only?: string }) {
       </ScrollView>
       )}
 
-      <View style={styles.hero}>
-        <LinearGradient colors={['#00C4C4', '#4F8CFF', '#8B5CF6']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <Animated.View style={[StyleSheet.absoluteFill, { opacity: glow }]}>
-          <LinearGradient colors={['#009D9D', '#00B8B8', '#1FE0E0']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1 }} />
-        </Animated.View>
-        <View style={styles.heroRow}>
-          <View><Text style={styles.big}>🔥 {s.streak}</Text><Text style={styles.small}>day streak</Text></View>
-          <View style={{ alignItems: 'flex-end' }}><Text style={styles.big}>Lv {s.level}</Text><Text style={styles.small}>{s.xp % 100} / 100 XP</Text></View>
-        </View>
-        <View style={styles.xpTrack}><View style={[styles.xpFill, { width: `${s.xp % 100}%` }]} /></View>
-        <Text style={styles.small}>Best streak {s.best} · {s.wins} days won</Text>
-      </View>
+      <StreakCard streak={s.streak}>
+        <Text style={styles.extra}>Lv {s.level} · {s.xp % 100} / 100 XP · Best streak {s.best} · {s.wins} days won</Text>
+      </StreakCard>
 
       <View style={styles.card}>
         <Text style={styles.title}>Daily dots</Text>
@@ -123,12 +106,7 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E8F3F5' },
   chipOn: { backgroundColor: '#00B8B8', borderColor: '#00B8B8' },
   chipText: { fontSize: 13, fontWeight: '800', color: '#14213D' },
-  hero: { borderRadius: 24, padding: 18, overflow: 'hidden', gap: 10 },
-  heroRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  big: { fontSize: 30, fontWeight: '900', color: '#FFFFFF' },
-  small: { fontSize: 12, fontWeight: '800', color: '#FFFFFF' },
-  xpTrack: { height: 10, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },
-  xpFill: { height: '100%', borderRadius: 999, backgroundColor: '#FFFFFF' },
+  extra: { fontSize: 12, fontWeight: '800', color: '#8A4B12' },
   card: { backgroundColor: '#FFFFFF', borderRadius: 22, padding: 16, borderWidth: 1.5, borderColor: '#E8F3F5', gap: 10 },
   title: { fontSize: 16, fontWeight: '900', color: '#14213D' },
 });
