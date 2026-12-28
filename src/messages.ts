@@ -70,7 +70,7 @@ export function coach(d: Numbers, seed: number, about: 'today' | 'week' = 'today
   else if (r >= 0.8) lines = [`${n}, only ${l} left. Don't blow it on ${app} now.`, `So close, ${n}! ${l} stands between you and a lockout.`, `Easy, ${n}. ${u} gone and just ${l} to spare.`];
   else if (part === 'late') lines = [`${n}, it's past midnight and you're on your phone. Sleep!`, `New day, same phone, ${n}? ${u} already. Go to bed.`, `${app} will still be there at sunrise, ${n}. Goodnight.`];
   else if (part === 'night') lines = [`Only ${u} all day, ${n}. Finish strong and sleep on it.`, `${n}, it's bedtime territory. ${u} today is a good place to stop.`, `Nice day, ${n}: ${u}. Don't let ${app} steal your sleep.`];
-  else if (part === 'morning') lines = [`Morning, ${n}! ${u} so far. Keep ${app} off your breakfast.`, `${n}, ${u} this morning. That looks good on you.`, `Good start, ${n}: just ${u}. The day is yours.`];
+  else if (part === 'morning' && r < 0.5) lines = [`Morning, ${n}! ${u} so far. Keep ${app} off your breakfast.`, `${n}, ${u} this morning. That looks good on you.`, `Good start, ${n}: just ${u}. The day is yours.`];
   else if (r >= 0.5) lines = [`${n}, you're past halfway with ${l} left.`, `${u} in, ${n}. Go easy on ${app} this ${part}.`, `Still ${l} in the tank, ${n}. Spend it wisely.`];
   else lines = [`${n}, just ${u} this ${part}. Look at you!`, `Only ${u} so far, ${n}. ${app} must be missing you.`, `Smooth ${part}, ${n}: ${u} used.`];
   const extra: string[] = [];

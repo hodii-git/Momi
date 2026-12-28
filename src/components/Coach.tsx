@@ -96,7 +96,7 @@ export function LiveGreeting({ hello, nudge }: { hello: string; nudge: number })
 
 // A fixed height, so the page below never jumps as the words change
 const live = StyleSheet.create({
-  box: { height: 66, justifyContent: 'center' },
-  text: { fontSize: 24, lineHeight: 31, fontWeight: '900', letterSpacing: -0.3, color: '#0C1A4B' },
+  box: { height: 48, justifyContent: 'center' },
+  text: { fontSize: 24, lineHeight: 31, fontWeight: '900', letterSpacing: -0.3, color: '#0C1A4B', textAlign: 'center' },
   small: { fontSize: 17, lineHeight: 22, letterSpacing: 0 },
 });

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
 import { Text, TextInput } from '../components/Text';
-import Svg, { Circle } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { Press, AnimatedBars, Rise } from '../components/Motion';
 import { useUsage, knownId, minutesOf, email } from '../usage';
 import { won, stats, keyAgo } from '../history';
@@ -30,7 +30,7 @@ import { CoachText, LiveGreeting } from '../components/Coach';
 import { RefreshScroll } from '../components/Refresh';
 import { Header, Bell } from '../components/Header';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Check, Chevron, HeroClouds, HeroMist, Sparks } from '../components/Decor';
+import { Check, Chevron, HeroClouds, HeroMist, Sparks, useSway } from '../components/Decor';
 import { Page } from '../components/Page';
 import { AppId, RelationshipType } from '../types';
 
@@ -40,7 +40,7 @@ function greeting(name?: string) {
   return `${hi}${name ? `, ${name}` : ''} ${h >= 5 && h < 17 ? '☀️' : '🌙'}`;
 }
 
-const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 function useWeek() {
   const { state } = useMomi();
@@ -246,84 +246,140 @@ export const Screen4Referee: React.FC = () => {
   );
 };
 
+/** One of the two floating badges beside Momi. */
+function Orb({ top, value, label, colors, onPress, style }: { top: string; value: string; label: string; colors: readonly [string, string]; onPress: () => void; style: any }) {
+  const bob = useSway(label === 'streak' ? 1700 : 2100);
+  return (
+    <Animated.View style={[home.orbWrap, style, { transform: [{ translateY: bob.interpolate({ inputRange: [0, 1], outputRange: [-4, 4] }) }] }]}>
+      <Press onPress={onPress}>
+        <LinearGradient colors={colors} style={home.orb}>
+          <Text style={home.orbTop}>{top}</Text>
+          <Text style={home.orbValue}>{value}</Text>
+        </LinearGradient>
+        <Text style={home.orbLabel}>{label}</Text>
+      </Press>
+    </Animated.View>
+  );
+}
+
+/** Home is Momi's world: she is the middle of it, and the day is a game played to keep her hearts. */
 export const Screen5Home: React.FC = () => {
   const { goTo, state, set } = useMomi();
   const week = () => { set({ focus: '' }); goTo(9); };
   const { rows, used, limit, left } = useToday();
   const [nudge, setNudge] = useState(0);
-  const r = 70;
-  const circ = 2 * Math.PI * r;
-  const done = Math.min(1, used / limit);
-  const offset = circ * (1 - done);
-  const ring = useRef(new Animated.Value(circ)).current;
-  useEffect(() => { Animated.timing(ring, { toValue: offset, duration: 1100, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [offset]);
-  const color = left > 0 ? COLORS.teal : COLORS.redFg;
-  const tip = -Math.PI / 2 + done * 2 * Math.PI;
+  const { streak, level, xp } = stats(state.log, null);
+  const over = left <= 0;
+  const share = Math.max(0, Math.min(1, left / Math.max(1, limit)));
+  // Five hearts, one gone for each fifth of the day's time
+  const hearts = Math.ceil(share * 5);
+
+  // The halo behind Momi holds the time still left, and drains as the day is used
+  const R = 138, span = 240;
+  const arc = 2 * Math.PI * R * (span / 360);
+  const halo = useRef(new Animated.Value(arc)).current;
+  useEffect(() => { Animated.timing(halo, { toValue: arc * (1 - share), duration: 1300, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [share]);
+  const at = (deg: number) => [175 + R * Math.cos((deg * Math.PI) / 180), 160 + R * Math.sin((deg * Math.PI) / 180)];
+  const [x0, y0] = at(150), [x1, y1] = at(30);
+  const path = `M${x0},${y0} A${R},${R} 0 1 1 ${x1},${y1}`;
 
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={home.page} header={<Header left={<MomiLogo fontSize={30} />} right={<Bell />} />}>
-      <AmbientBlobs />
+      <LinearGradient colors={['#F4FCFC', '#D6F7FA', '#E4FAFC', '#F4FCFC']} locations={[0, 0.38, 0.72, 1]} style={home.sky} pointerEvents="none" />
       <LiveGreeting hello={greeting(state.answers.name)} nudge={nudge} />
-      <Rise style={home.hero}>
-        <View style={home.ring}>
-          <Svg width={168} height={168} viewBox="0 0 168 168">
-            <Circle cx={84} cy={84} r={r} stroke="#D6F1F4" strokeWidth={15} fill="none" />
-            <AnimatedCircle cx={84} cy={84} r={r} stroke={color} strokeWidth={15} fill="none" strokeDasharray={`${circ}`} strokeDashoffset={ring} strokeLinecap="round" transform="rotate(-90 84 84)" />
-            <Circle cx={84 + r * Math.cos(tip)} cy={84 + r * Math.sin(tip)} r={5} fill="#FFFFFF" />
-          </Svg>
-          <View style={styles.ringCenter}>
-            <Text style={home.used}>{fmtMins(used)}</Text>
-            <Text style={home.of}>of {fmtMins(limit)}</Text>
+
+      <View style={home.stage}>
+        <HeroClouds />
+        <Svg width={350} height={270} viewBox="0 0 350 270" style={home.halo}>
+          <Path d={path} stroke="#FFFFFF" strokeWidth={20} strokeLinecap="round" fill="none" />
+          <AnimatedPath d={path} stroke={over ? COLORS.redFg : COLORS.teal} strokeOpacity={hearts ? 1 : 0} strokeWidth={12} strokeLinecap="round" fill="none" strokeDasharray={`${arc} ${arc}`} strokeDashoffset={halo} />
+        </Svg>
+        <Rise delay={80}>
+          <Press onPress={() => setNudge((n) => n + 1)}>
+            <Momi size={306} mood={state.pausedUntil > Date.now() ? 'wink' : over ? 'toomuch' : used > limit * 0.75 ? 'bored' : used < limit * 0.35 ? 'welcome' : 'idle'} />
+          </Press>
+        </Rise>
+        <HeroMist />
+        <Orb style={{ left: 0 }} top="⭐" value={`Lv ${level}`} label={`${xp % 100}/100 XP`} colors={['#8B7CFF', '#5B4BE0']} onPress={week} />
+        <Orb style={{ right: 0 }} top="🔥" value={`${streak}`} label="streak" colors={['#FFB23E', '#FF7A2F']} onPress={week} />
+      </View>
+
+      <Rise delay={150}>
+        <LinearGradient colors={over ? ['#5A1E46', '#B3304E'] : ['#10215A', '#0B6F86']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={home.lives}>
+          <View style={home.livesRow}>
+            <View>
+              <Text style={home.big}>{over ? 'Time’s up' : left < 60 ? `${left}m left` : `${fmtMins(left)} left`}</Text>
+              <Text style={home.small}>{fmtMins(used)} of {fmtMins(limit)} used</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 4 }}>
+              <View style={{ flexDirection: 'row', gap: 3 }}>
+                {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name={i < hearts ? 'heart' : 'heart-outline'} size={25} color={i < hearts ? '#FF6B8B' : 'rgba(255,255,255,0.4)'} />)}
+              </View>
+              <Text style={home.small}>{over ? 'Your apps are blocked' : hearts > 1 ? 'You’re on track!' : 'Last heart, go easy!'}</Text>
+            </View>
           </View>
-        </View>
-        {/* Momi reacts to the day, and a tap makes her say something else */}
-        <Press onPress={() => setNudge((n) => n + 1)} style={home.momi}>
-          <CharacterAvatar type="mamaMomi" size={188} mood={state.pausedUntil > Date.now() ? 'wink' : left <= 0 ? 'toomuch' : used > limit * 0.75 ? 'bored' : 'idle'} />
-        </Press>
+          <View style={home.quest}>
+            <Text style={{ fontSize: 22 }}>{over ? '🌙' : '🎁'}</Text>
+            <Text style={home.questText}>{over ? 'Today’s quest is lost. A new one starts at midnight.' : 'Quest: finish today under your limit'}</Text>
+            {!over && <View style={home.reward}><Text style={home.rewardText}>+20 XP</Text></View>}
+          </View>
+        </LinearGradient>
       </Rise>
-      <Rise delay={90} style={home.card}>
-        <Text style={styles.cardTitle}>App Usage Today</Text>
-        <ScrollView style={{ maxHeight: 44 * 4 }} nestedScrollEnabled showsVerticalScrollIndicator={false}>
+
+      <Rise delay={230}>
+        <Text style={home.heading}>Who’s stealing your time today</Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={home.thieves}>
           {rows.map((item) => {
-            const over = state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg];
+            const own = state.appLimits[item.pkg];
+            const taken = Math.min(1, item.minutes / Math.max(1, own ?? limit));
+            const hot = own !== undefined && item.minutes >= own;
+            const c = 2 * Math.PI * 31;
             return (
-              <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={home.row}>
-                <Icon app={item} size={30} />
-                <Text style={[styles.usageName, { flex: 1 }]}>{item.label}</Text>
-                <Text style={[home.time, over && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}{state.appLimits[item.pkg] ? ` / ${fmtMins(state.appLimits[item.pkg])}` : ''}</Text>
-                <Chevron />
+              <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={home.thief}>
+                <View style={home.medal}>
+                  <Svg width={62} height={62} viewBox="0 0 70 70" style={{ position: 'absolute' }}>
+                    <Circle cx={35} cy={35} r={31} stroke="#E3F4F6" strokeWidth={6} fill="none" />
+                    <Circle cx={35} cy={35} r={31} stroke={hot ? COLORS.redFg : COLORS.teal} strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray={`${c * taken} ${c}`} transform="rotate(-90 35 35)" />
+                  </Svg>
+                  <Icon app={item} size={36} />
+                </View>
+                <Text style={[home.thiefTime, hot && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}</Text>
+                <Text numberOfLines={1} style={home.thiefName}>{item.label}</Text>
               </Press>
             );
           })}
         </ScrollView>
       </Rise>
-      <Rise delay={180} style={[home.status, left <= 0 && { backgroundColor: COLORS.redBg }]}>
-        <View style={[home.badge, left <= 0 && { backgroundColor: COLORS.redFg }]}><Ionicons name={left > 0 ? 'leaf' : 'hand-left'} size={22} color="#FFFFFF" /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={[home.statusTitle, left <= 0 && { color: COLORS.redFg }]}>{left > 0 ? `${left < 60 ? `${left}m` : fmtMins(left)} remaining` : 'Limit reached'}</Text>
-          <Text style={[home.statusSub, left <= 0 && { color: COLORS.redFg }]}>{left > 0 ? 'You’re on track!' : 'Your apps are blocked.'}</Text>
-        </View>
-        <Ionicons name={left > 0 ? 'checkmark-circle' : 'close-circle'} size={30} color={left > 0 ? '#17B45A' : COLORS.redFg} />
-      </Rise>
-      <Rise delay={270}><TealButton big label="View progress →" onPress={week} /></Rise>
+
+      <Rise delay={300}><TealButton big label="View progress →" onPress={week} /></Rise>
     </RefreshScroll>
   );
 };
 
 const home = StyleSheet.create({
-  page: { paddingHorizontal: 20, paddingBottom: 20, gap: 12 },
-  hero: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  ring: { width: 168, height: 168, alignItems: 'center', justifyContent: 'center' },
-  momi: { marginRight: -10 },
-  used: { fontSize: 29, fontWeight: '900', letterSpacing: -0.5, color: '#0C1A4B' },
-  of: { fontSize: 14, fontWeight: '700', color: '#35436C' },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, gap: 4, boxShadow: '0px 8px 20px rgba(20,150,170,0.08)' },
-  row: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  time: { fontSize: 14, fontWeight: '800', color: '#0C1A4B' },
-  status: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 13, borderRadius: 20, backgroundColor: '#DDF8E6' },
-  badge: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#2BC46B', alignItems: 'center', justifyContent: 'center' },
-  statusTitle: { fontSize: 17, fontWeight: '900', color: '#0F3D24' },
-  statusSub: { fontSize: 13.5, fontWeight: '700', color: '#1F6B41' },
+  page: { paddingHorizontal: 20, paddingBottom: 24, gap: 9 },
+  sky: { position: 'absolute', top: 0, left: 0, right: 0, height: 520 },
+  stage: { height: 256, alignItems: 'center', justifyContent: 'flex-end', marginHorizontal: -20 },
+  halo: { position: 'absolute', top: -6 },
+  orbWrap: { position: 'absolute', top: 0, marginHorizontal: 12 },
+  orb: { width: 62, height: 62, borderRadius: 31, borderWidth: 3, borderColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', boxShadow: '0px 8px 16px rgba(30,60,130,0.22)' },
+  orbTop: { fontSize: 17, lineHeight: 21 },
+  orbValue: { fontSize: 13.5, fontWeight: '900', color: '#FFFFFF' },
+  orbLabel: { fontSize: 11, fontWeight: '800', color: '#35436C', textAlign: 'center', marginTop: 3 },
+  lives: { borderRadius: 26, paddingHorizontal: 16, paddingVertical: 12, gap: 8, borderWidth: 2, borderColor: '#FFD97A', boxShadow: '0px 12px 24px rgba(16,33,90,0.28)' },
+  livesRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  big: { fontSize: 30, fontWeight: '900', color: '#FFFFFF' },
+  small: { fontSize: 12.5, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
+  quest: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
+  questText: { flex: 1, fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
+  reward: { backgroundColor: '#FFD25A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  rewardText: { fontSize: 12.5, fontWeight: '900', color: '#4A2E00' },
+  heading: { fontSize: 16, fontWeight: '900', color: '#0C1A4B', marginBottom: 6 },
+  thieves: { gap: 10, flexGrow: 1, paddingBottom: 6 },
+  thief: { flexGrow: 1, minWidth: 108, alignItems: 'center', paddingVertical: 8, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderBottomWidth: 5, borderColor: '#D9EFF3' },
+  medal: { width: 62, height: 62, alignItems: 'center', justifyContent: 'center' },
+  thiefTime: { fontSize: 15, fontWeight: '900', color: '#0C1A4B', marginTop: 5 },
+  thiefName: { fontSize: 12, fontWeight: '700', color: '#35436C', maxWidth: 96 },
 });
 
 export const Screen6Crew: React.FC = () => {
