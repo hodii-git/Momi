@@ -30,7 +30,7 @@ export function Page({ top, footer, children, scroll = true, clouds, center, pla
           {children}
         </ScrollView>
       ) : (
-        <View style={[styles.content, { flex: 1 }]}>{children}</View>
+        <View style={[styles.content, { flex: 1 }, !!top && { paddingTop: 30 }]}>{children}</View>
       )}
       {!!footer && <View style={[styles.footer, footerStyle]}>{footer}</View>}
     </View>

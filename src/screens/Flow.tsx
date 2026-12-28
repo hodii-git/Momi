@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import Svg, { Defs, LinearGradient as SvgGradient, Stop, Text as SvgText, TSpan } from 'react-native-svg';
 import { Animated, Easing, Pressable, View, FlatList, Image, StyleSheet } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Usage from '../../modules/momi-usage';
@@ -10,7 +9,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Momi, Mood } from '../components/Momi';
 import { Check, HeroClouds, HeroMist } from '../components/Decor';
 import { Loader } from '../components/Loader';
-import { Thought } from '../components/Thought';
 import { Wave } from '../components/Wave';
 import { ScreenId } from '../types';
 import { CharacterType } from '../components/CharacterAvatar';
@@ -199,18 +197,14 @@ function Shock({ hello, number, unit, line }: { hello: string; number: string; u
   return (
     <Pressable onPress={() => { setFull(true); figure.setValue(1); }}>
       <Animated.View style={{ opacity: pop, transform: [{ scale: pop }] }}>
-      <Thought>
+      <View style={local.bubble}>
         <Typed text={hello} delay={300} full={full} />
         <Animated.View style={{ opacity: figure, transform: [{ scale: figure }] }}>
-          <Svg width="100%" height={46} viewBox="0 0 300 46">
-            <Defs><SvgGradient id="teal" x1="0" y1="0" x2="1" y2="1"><Stop offset="0" stopColor="#14CFD6" /><Stop offset="1" stopColor="#008C9D" /></SvgGradient></Defs>
-            <SvgText fontFamily="Inter" x="150" y="36" textAnchor="middle" fontWeight="900" fill="url(#teal)">
-              <TSpan fontSize="36">{number}</TSpan><TSpan fontSize="24">{` ${unit}`}</TSpan>
-            </SvgText>
-          </Svg>
+          <Text style={local.shockNumber}>{number} <Text style={local.shockUnit}>{unit}</Text></Text>
         </Animated.View>
         <Typed text={line} delay={counted + 500} full={full} />
-      </Thought>
+        <View style={local.tail} />
+      </View>
       </Animated.View>
     </Pressable>
   );
@@ -314,7 +308,7 @@ export const AppList: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => 
 };
 
 export const AppPickerPage: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => void; onDone: () => void }> = ({ value, onChange, onDone }) => (
-  <Page scroll={false} footer={<TealButton label="Done" onPress={onDone} />}
+  <Page clouds plain scroll={false} footer={<TealButton label="Done" onPress={onDone} />}
     top={<View style={{ paddingVertical: 12 }}><Text style={styles.titleMd}>Add more apps</Text></View>}>
     <AppList value={value} onChange={onChange} />
   </Page>
@@ -324,6 +318,10 @@ const MOODS: Mood[] = ['hi', 'happy', 'wow', 'talk', 'clap', 'great', 'wink', 'h
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 1.5, borderColor: '#E6F5FA', boxShadow: '0px 8px 20px rgba(20,150,170,0.07)' } as const;
 const local = StyleSheet.create({
+  bubble: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', padding: 20, gap: 10 },
+  shockNumber: { fontSize: 56, lineHeight: 66, fontWeight: '900', color: '#00A7B5', textAlign: 'center' },
+  shockUnit: { fontSize: 28, fontWeight: '900', color: '#00A7B5' },
+  tail: { position: 'absolute', bottom: -11, alignSelf: 'center', width: 20, height: 20, backgroundColor: '#FFFFFF', borderRightWidth: 2, borderBottomWidth: 2, borderColor: '#E8F3F5', transform: [{ rotate: '45deg' }] },
   bigCard: { ...card, alignItems: 'center', paddingHorizontal: 24, paddingVertical: 36, gap: 14, borderRadius: 32 },
   bigIcon: { width: 112, height: 112, borderRadius: 56, backgroundColor: '#E1F8FB', alignItems: 'center', justifyContent: 'center' },
   bigTitle: { fontSize: 24, fontWeight: '900', color: INK, textAlign: 'center' },

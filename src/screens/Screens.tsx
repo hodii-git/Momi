@@ -286,8 +286,6 @@ export const Screen5Home: React.FC = () => {
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={home.page} header={<Header left={<MomiLogo fontSize={30} />} right={<Bell />} />}>
       <LinearGradient colors={['#F4FCFC', '#D6F7FA', '#E4FAFC', '#F4FCFC']} locations={[0, 0.38, 0.72, 1]} style={home.sky} pointerEvents="none" />
-      <LiveGreeting hello={greeting(state.answers.name)} nudge={nudge} />
-
       <View style={home.stage}>
         <HeroClouds />
         <Svg width={350} height={270} viewBox="0 0 350 270" style={home.halo}>
@@ -304,7 +302,28 @@ export const Screen5Home: React.FC = () => {
         <Orb style={{ right: 0 }} top="🔥" value={`${streak}`} label="streak" colors={['#FFB23E', '#FF7A2F']} onPress={week} />
       </View>
 
-      <Rise delay={150}>
+      <Rise delay={130} style={home.card}>
+        <Text style={home.cardHead}>App Usage Today</Text>
+        <ScrollView style={{ maxHeight: APP_ROW * 5 }} nestedScrollEnabled showsVerticalScrollIndicator={rows.length > 5} persistentScrollbar={rows.length > 5}>
+          {rows.map((item) => {
+            const full = state.appLimits[item.pkg] !== undefined && item.minutes >= state.appLimits[item.pkg];
+            return (
+              <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={home.row}>
+                <Icon app={item} size={30} />
+                <Text numberOfLines={1} style={home.name}>{item.label}</Text>
+                <Text style={[home.time, full && { color: COLORS.redFg }]}>{item.minutes < 60 ? `${item.minutes}m` : fmtMins(item.minutes)}</Text>
+                <Ionicons name="chevron-forward" size={18} color="#2E86AB" />
+              </Press>
+            );
+          })}
+        </ScrollView>
+      </Rise>
+
+      <Rise delay={190} style={home.card}>
+        <LiveGreeting hello={greeting(state.answers.name)} nudge={nudge} />
+      </Rise>
+
+      <Rise delay={250}>
         <LinearGradient colors={over ? ['#5A1E46', '#B3304E'] : ['#14CFD6', '#008C9D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={home.lives}>
           <View style={home.livesRow}>
             <View>
@@ -326,35 +345,28 @@ export const Screen5Home: React.FC = () => {
         </LinearGradient>
       </Rise>
 
-      <Rise delay={230}>
-        <Text style={home.heading}>Who’s stealing your time today</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={home.thieves}>
-          {rows.map((item) => {
-            const own = state.appLimits[item.pkg];
-            const taken = Math.min(1, item.minutes / Math.max(1, own ?? limit));
-            const hot = own !== undefined && item.minutes >= own;
-            const c = 2 * Math.PI * 31;
-            return (
-              <Press key={item.pkg} onPress={() => { set({ focus: item.pkg }); goTo(9); }} style={home.thief}>
-                <View style={home.medal}>
-                  <Svg width={62} height={62} viewBox="0 0 70 70" style={{ position: 'absolute' }}>
-                    <Circle cx={35} cy={35} r={31} stroke="#E3F4F6" strokeWidth={6} fill="none" />
-                    <Circle cx={35} cy={35} r={31} stroke={hot ? COLORS.redFg : COLORS.teal} strokeWidth={6} fill="none" strokeLinecap="round" strokeDasharray={`${c * taken} ${c}`} transform="rotate(-90 35 35)" />
-                  </Svg>
-                  <Icon app={item} size={36} />
-                </View>
-                <Text style={[home.thiefTime, hot && { color: COLORS.redFg }]}>{fmtMins(item.minutes)}</Text>
-                <Text numberOfLines={1} style={home.thiefName}>{item.label}</Text>
-              </Press>
-            );
-          })}
-        </ScrollView>
+      <Rise delay={310} style={[home.status, over && { backgroundColor: COLORS.redBg }]}>
+        <View style={[home.badge, over && { backgroundColor: COLORS.redFg }]}><Ionicons name={over ? 'hand-left' : 'leaf'} size={22} color="#FFFFFF" /></View>
+        <View style={{ flex: 1 }}>
+          <Text style={[home.statusTitle, over && { color: COLORS.redFg }]}>{over ? 'Limit reached' : `${left < 60 ? `${left}m` : fmtMins(left)} remaining`}</Text>
+          <Text style={[home.statusSub, over && { color: COLORS.redFg }]}>{over ? 'Your apps are blocked.' : 'You’re on track!'}</Text>
+        </View>
+        <Ionicons name={over ? 'close-circle' : 'checkmark-circle'} size={30} color={over ? COLORS.redFg : '#17B45A'} />
       </Rise>
 
-      <Rise delay={300}><TealButton big label="View progress →" onPress={week} /></Rise>
+      <Rise delay={370}>
+        <Press onPress={week} style={home.card}>
+          <Text style={home.cardHead}>This week</Text>
+          <WeekDots />
+        </Press>
+      </Rise>
+
+      <Rise delay={430}><TealButton big label="View progress →" onPress={week} /></Rise>
     </RefreshScroll>
   );
 };
+
+const APP_ROW = 46;
 
 const home = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingBottom: 24, gap: 9 },
@@ -374,12 +386,15 @@ const home = StyleSheet.create({
   questText: { flex: 1, fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
   reward: { backgroundColor: '#FFD25A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   rewardText: { fontSize: 12.5, fontWeight: '900', color: '#4A2E00' },
-  heading: { fontSize: 16, fontWeight: '900', color: '#0C1A4B', marginBottom: 6 },
-  thieves: { gap: 10, flexGrow: 1, paddingBottom: 6 },
-  thief: { flexGrow: 1, minWidth: 108, alignItems: 'center', paddingVertical: 8, borderRadius: 24, backgroundColor: '#FFFFFF' },
-  medal: { width: 62, height: 62, alignItems: 'center', justifyContent: 'center' },
-  thiefTime: { fontSize: 15, fontWeight: '900', color: '#0C1A4B', marginTop: 5 },
-  thiefName: { fontSize: 12, fontWeight: '700', color: '#35436C', maxWidth: 96 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 22, paddingHorizontal: 16, paddingVertical: 12, gap: 6, boxShadow: '0px 8px 20px rgba(20,150,170,0.08)' },
+  cardHead: { fontSize: 15, fontWeight: '800', color: '#35436C' },
+  row: { height: APP_ROW, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  name: { flex: 1, fontSize: 14.5, fontWeight: '800', color: '#0C1A4B' },
+  time: { fontSize: 15, fontWeight: '900', color: '#0C1A4B', marginRight: 8 },
+  status: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 13, borderRadius: 20, backgroundColor: '#DDF8E6' },
+  badge: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#2BC46B', alignItems: 'center', justifyContent: 'center' },
+  statusTitle: { fontSize: 17, fontWeight: '900', color: '#0F3D24' },
+  statusSub: { fontSize: 13.5, fontWeight: '700', color: '#1F6B41' },
 });
 
 export const Screen6Crew: React.FC = () => {
