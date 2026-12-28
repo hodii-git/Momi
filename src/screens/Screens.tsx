@@ -275,11 +275,11 @@ export const Screen5Home: React.FC = () => {
   const hearts = Math.ceil(share * 5);
 
   // The halo behind Momi holds the time still left, and drains as the day is used
-  const R = 138, span = 240;
+  const R = 124, span = 240;
   const arc = 2 * Math.PI * R * (span / 360);
   const halo = useRef(new Animated.Value(arc)).current;
   useEffect(() => { Animated.timing(halo, { toValue: arc * (1 - share), duration: 1300, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [share]);
-  const at = (deg: number) => [175 + R * Math.cos((deg * Math.PI) / 180), 160 + R * Math.sin((deg * Math.PI) / 180)];
+  const at = (deg: number) => [175 + R * Math.cos((deg * Math.PI) / 180), 167 + R * Math.sin((deg * Math.PI) / 180)];
   const [x0, y0] = at(150), [x1, y1] = at(30);
   const path = `M${x0},${y0} A${R},${R} 0 1 1 ${x1},${y1}`;
 
@@ -296,7 +296,7 @@ export const Screen5Home: React.FC = () => {
         </Svg>
         <Rise delay={80}>
           <Press onPress={() => setNudge((n) => n + 1)}>
-            <Momi size={306} mood={state.pausedUntil > Date.now() ? 'wink' : over ? 'toomuch' : used > limit * 0.75 ? 'bored' : used < limit * 0.35 ? 'welcome' : 'idle'} />
+            <Momi size={over ? 244 : 276} mood={state.pausedUntil > Date.now() ? 'wink' : over ? 'toomuch' : used > limit * 0.75 ? 'bored' : used < limit * 0.35 ? 'welcome' : 'idle'} />
           </Press>
         </Rise>
         <HeroMist />
@@ -305,7 +305,7 @@ export const Screen5Home: React.FC = () => {
       </View>
 
       <Rise delay={150}>
-        <LinearGradient colors={over ? ['#5A1E46', '#B3304E'] : ['#10215A', '#0B6F86']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={home.lives}>
+        <LinearGradient colors={over ? ['#5A1E46', '#B3304E'] : ['#14CFD6', '#008C9D']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={home.lives}>
           <View style={home.livesRow}>
             <View>
               <Text style={home.big}>{over ? 'Time’s up' : left < 60 ? `${left}m left` : `${fmtMins(left)} left`}</Text>
@@ -313,7 +313,7 @@ export const Screen5Home: React.FC = () => {
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
               <View style={{ flexDirection: 'row', gap: 3 }}>
-                {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name={i < hearts ? 'heart' : 'heart-outline'} size={25} color={i < hearts ? '#FF6B8B' : 'rgba(255,255,255,0.4)'} />)}
+                {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name={i < hearts ? 'heart' : 'heart-outline'} size={25} color={i < hearts ? (over ? '#FF6B8B' : '#FFFFFF') : 'rgba(255,255,255,0.55)'} />)}
               </View>
               <Text style={home.small}>{over ? 'Your apps are blocked' : hearts > 1 ? 'You’re on track!' : 'Last heart, go easy!'}</Text>
             </View>
@@ -366,17 +366,17 @@ const home = StyleSheet.create({
   orbTop: { fontSize: 17, lineHeight: 21 },
   orbValue: { fontSize: 13.5, fontWeight: '900', color: '#FFFFFF' },
   orbLabel: { fontSize: 11, fontWeight: '800', color: '#35436C', textAlign: 'center', marginTop: 3 },
-  lives: { borderRadius: 26, paddingHorizontal: 16, paddingVertical: 12, gap: 8, borderWidth: 2, borderColor: '#FFD97A', boxShadow: '0px 12px 24px rgba(16,33,90,0.28)' },
+  lives: { borderRadius: 26, paddingHorizontal: 16, paddingVertical: 12, gap: 8 },
   livesRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   big: { fontSize: 30, fontWeight: '900', color: '#FFFFFF' },
-  small: { fontSize: 12.5, fontWeight: '700', color: 'rgba(255,255,255,0.85)' },
-  quest: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.13)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
+  small: { fontSize: 12.5, fontWeight: '700', color: '#FFFFFF' },
+  quest: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.18)', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 9 },
   questText: { flex: 1, fontSize: 13, fontWeight: '800', color: '#FFFFFF' },
   reward: { backgroundColor: '#FFD25A', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   rewardText: { fontSize: 12.5, fontWeight: '900', color: '#4A2E00' },
   heading: { fontSize: 16, fontWeight: '900', color: '#0C1A4B', marginBottom: 6 },
   thieves: { gap: 10, flexGrow: 1, paddingBottom: 6 },
-  thief: { flexGrow: 1, minWidth: 108, alignItems: 'center', paddingVertical: 8, borderRadius: 24, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderBottomWidth: 5, borderColor: '#D9EFF3' },
+  thief: { flexGrow: 1, minWidth: 108, alignItems: 'center', paddingVertical: 8, borderRadius: 24, backgroundColor: '#FFFFFF' },
   medal: { width: 62, height: 62, alignItems: 'center', justifyContent: 'center' },
   thiefTime: { fontSize: 15, fontWeight: '900', color: '#0C1A4B', marginTop: 5 },
   thiefName: { fontSize: 12, fontWeight: '700', color: '#35436C', maxWidth: 96 },
