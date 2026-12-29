@@ -240,6 +240,7 @@ Start the Apple Family Controls entitlement request in phase 0.
 | 2026-12-28 | UI fix | Edit profile: Friends tab first and open by default, Momi is the 12th friend. Progress: the app chips filter the whole screen. Background circles removed. Left: match screenshots, referee screen | Not type checked, not run |
 | 2026-12-28 | UI, REF | Progress and referee progress screens cloned from the owner's screenshot (`src/screens/Progress.tsx`); one-app view shows only that app; referee screen opens from Progress; new background (`Sky.tsx`). Referee screen shows this phone's data only. Owner chose MongoDB for the backend (not started) | Not type checked, not run |
 | 2026-12-28 | UI, REF | Week and referee screens matched to the owner's screenshots: aligned gridlined chart, green trophy, last-week comparison, "Great progress", verified-style day badges, own calendar for past days, app list scrolls after 3, send button removed (old: "Send to my referee" email). Automatic sending is NOT built. Files: Progress.tsx, Art.tsx, Habits.tsx | Type check and web preview with sample data; not run on a device |
+| 2026-12-29 | UI | Community and its leaderboard matched to the owner's screenshot (`src/screens/Community.tsx`); smaller app usage text on the referee screen. No member count, partner or rankings until the server exists. Profile not touched | Type check and web preview with sample data; not run on a device |
 
 ## Appendix: the owner's original brief, in their words
 

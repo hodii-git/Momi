@@ -2,17 +2,20 @@ import React from 'react';
 import Svg, { Circle, Path, Rect, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 /** The green cup on the time-saved card, with a cream sprout on it. */
-export const Trophy = ({ size = 70 }: { size?: number }) => (
+export const Trophy = ({ size = 70, gold }: { size?: number; gold?: boolean }) => {
+  const [main, dark, light, emblem] = gold ? ['#FFC21A', '#E89A00', '#FFD54D', '#FFF3BF'] : ['#48CC10', '#35AD0E', '#5BD91C', '#EAFBA8'];
+  return (
   <Svg width={size} height={size * 1.12} viewBox="0 0 100 112">
-    <Path d="M24 18H9C6 18 4 20 4 23C4 41 14 52 31 54L33 45C21 43 14 37 13 27H24Z M76 18H91C94 18 96 20 96 23C96 41 86 52 69 54L67 45C79 43 86 37 87 27H76Z" fill="#3CBE12" />
-    <Path d="M22 10H78V36C78 58 66 72 50 72C34 72 22 58 22 36Z" fill="#48CC10" />
-    <Rect x={19} y={4} width={62} height={11} rx={5.5} fill="#5BD91C" />
-    <Path d="M44 70H56L58 92H42Z" fill="#35AD0E" />
-    <Rect x={28} y={89} width={44} height={11} rx={5.5} fill="#48CC10" />
-    <Rect x={23} y={99} width={54} height={10} rx={5} fill="#35AD0E" />
-    <Path d="M50 54V36 M50 42C40 43 36 36 35 29C43 28 49 33 50 42Z M50 40C50 31 56 26 65 27C64 35 59 40 50 40Z" fill="#EAFBA8" stroke="#EAFBA8" strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
+    <Path d="M24 18H9C6 18 4 20 4 23C4 41 14 52 31 54L33 45C21 43 14 37 13 27H24Z M76 18H91C94 18 96 20 96 23C96 41 86 52 69 54L67 45C79 43 86 37 87 27H76Z" fill={main} />
+    <Path d="M22 10H78V36C78 58 66 72 50 72C34 72 22 58 22 36Z" fill={main} />
+    <Rect x={19} y={4} width={62} height={11} rx={5.5} fill={light} />
+    <Path d="M44 70H56L58 92H42Z" fill={dark} />
+    <Rect x={28} y={89} width={44} height={11} rx={5.5} fill={main} />
+    <Rect x={23} y={99} width={54} height={10} rx={5} fill={dark} />
+    <Path d="M50 54V36 M50 42C40 43 36 36 35 29C43 28 49 33 50 42Z M50 40C50 31 56 26 65 27C64 35 59 40 50 40Z" fill={emblem} stroke={emblem} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" />
   </Svg>
-);
+  );
+};
 
 export const Mail = ({ size = 44 }: { size?: number }) => (
   <Svg width={size} height={size} viewBox="0 0 44 44">

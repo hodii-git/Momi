@@ -244,7 +244,7 @@ export function PersonProgress({ who, end, onPick }: { who: Subject; end: number
         <ScrollView style={{ maxHeight: 3 * ROW }} nestedScrollEnabled persistentScrollbar>
           {apps.map((a) => (
             <View key={a.pkg} style={s.usage}>
-              <Icon app={a} size={42} />
+              <Icon app={a} size={36} />
               <Text style={s.usageText}>{`${short(a.days[0])}  •  ${used ? Math.round((a.days[0] / used) * 100) : 0}%`}</Text>
             </View>
           ))}
@@ -314,7 +314,7 @@ const s = StyleSheet.create({
   bannerTitle: { fontSize: 22, fontWeight: '900', color: '#14532D' },
   bannerSub: { fontSize: 17, fontWeight: '600', color: INK, marginTop: 4 },
   usage: { flexDirection: 'row', alignItems: 'center', gap: 22, height: ROW, paddingLeft: 8 },
-  usageText: { fontSize: 22, fontWeight: '800', color: INK },
+  usageText: { fontSize: 17, fontWeight: '800', color: INK },
   more: { fontSize: 12.5, fontWeight: '700', color: SOFT, textAlign: 'center' },
   days: { flexDirection: 'row', justifyContent: 'space-between' },
   note: { flexDirection: 'row', alignItems: 'center', gap: 22, minHeight: 94, paddingVertical: 16, paddingHorizontal: 22, borderRadius: 24, backgroundColor: '#DBF3FD' },

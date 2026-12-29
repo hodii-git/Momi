@@ -41,7 +41,7 @@ function greeting(name?: string) {
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-function useWeek() {
+export function useWeek() {
   const { state } = useMomi();
   const days = useUsage();
   const totals = days.map((d) => state.apps.reduce((n, a) => n + minutesOf(d, a.pkg), 0));
@@ -400,60 +400,6 @@ export const Screen6Crew: React.FC = () => {
 };
 
 export const useStreak = () => useWeek().streak;
-
-export const Screen7Leaderboard: React.FC = () => {
-  const { goTo, state } = useMomi();
-  const { totals } = useWeek();
-  const usual = Number(state.answers.hours || 4) * 60;
-  return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={10} title="Less scroll, more life" />}>
-      <Text style={styles.subtitle}>Compete with your partner and reach the top!</Text>
-      <View style={styles.vsRow}>
-        <CharacterAvatar type="mamaMomi" size={96} showPhone={false} />
-        <Text style={styles.vsText}>VS</Text>
-        <CharacterAvatar type="panda" size={96} crown />
-      </View>
-      <View style={styles.glassCard}>
-        <Text style={styles.cardTitle}>Daily average</Text>
-        {[
-          { name: 'Your goal', time: state.dailyLimitMinutes, go: 9 as const },
-          { name: 'You', time: totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0, go: 9 as const },
-          { name: 'Your old habit', time: usual, go: 9 as const },
-        ].sort((a, b) => a.time - b.time).map((r, i) => (
-          <Press key={r.name} onPress={() => goTo(r.go)} style={styles.usageRow}>
-            <Text style={styles.usageName}>{i + 1}. {r.name}</Text>
-            <Text style={styles.usageTime}>{fmtMins(r.time)}</Text>
-          </Press>
-        ))}
-      </View>
-      <TealButton label="Invite a partner →" onPress={() => goTo(4)} style={{ marginTop: 16 }} />
-    </RefreshScroll>
-  );
-};
-
-export const Screen10Community: React.FC = () => {
-  const { goTo } = useMomi();
-  const { under } = useWeek();
-  return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header back={5} title="Accountability circle" />}>
-      <Text style={styles.subtitle}>Join a community, take on challenges and grow together.</Text>
-      <Press onPress={() => goTo(7)} style={styles.glassCard}>
-        <View style={styles.squadRow}>
-          <MomiGrid moods={['happy', 'hi', 'wow']} cols={3} width={306} cell={96} />
-        </View>
-        <Text style={styles.cardTitle}>Momi Squad</Text>
-        <Text style={styles.cardDesc}>Online circles are coming soon ›</Text>
-      </Press>
-      <Press onPress={() => goTo(7)} style={styles.lavenderCard}>
-        <Text style={styles.cardTitle}>⭐ 7-Day Focus</Text>
-        <Text style={styles.cardDesc}>{under} of the last 7 days under your limit ›</Text>
-      </Press>
-      <View style={styles.trioRow}>
-        <MomiGrid moods={['great', 'clap', 'happy']} cols={3} width={350} cell={110} />
-      </View>
-    </RefreshScroll>
-  );
-};
 
 const INK = '#0C1A4B';
 const SOFT = '#35436C';

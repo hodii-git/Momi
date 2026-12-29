@@ -23,9 +23,8 @@ import {
   Screen4Referee,
   Screen5Home,
   Screen6Crew,
-  Screen7Leaderboard,
-  Screen10Community,
 } from './src/screens/Screens';
+import { Screen7Leaderboard, Screen10Community } from './src/screens/Community';
 import { Screen8RefereeAlert, Screen9Progress } from './src/screens/Progress';
 
 /** Only once signed up, so nothing is pushed during onboarding. */
