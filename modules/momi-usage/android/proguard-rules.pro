@@ -1,0 +1,22 @@
+# TEMPORARY, with the direct MongoDB driver (see CLAUDE.md). The driver refers to server-only and optional libraries that Android does not have.
+-keep class com.mongodb.** { *; }
+-keep class org.bson.** { *; }
+-dontwarn com.mongodb.**
+-dontwarn org.bson.**
+-dontwarn javax.naming.**
+-dontwarn javax.security.sasl.**
+-dontwarn javax.security.auth.**
+-dontwarn org.ietf.jgss.**
+-dontwarn javax.management.**
+-dontwarn java.lang.management.**
+-dontwarn java.beans.**
+-dontwarn org.slf4j.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.xerial.snappy.**
+-dontwarn io.netty.**
+-dontwarn jnr.**
+-dontwarn software.amazon.**
+-dontwarn com.amazonaws.**
+-dontwarn org.graalvm.**
+-dontwarn com.oracle.svm.**
+-dontwarn reactor.**
