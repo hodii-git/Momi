@@ -108,7 +108,7 @@ Nothing in the app changes yet.
 | P1-07 | [x] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
 | P1-08 | [x] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
 | P1-09 | [x] | Workflow that type checks and tests the API on each push | .github/workflows/server.yml | Green run | P1-08 |
-| P1-10 | [ ] | Put the API on Netlify (base directory `server`) and set `MOMI_API_URL` in GitHub | server/README.md | /health is up over HTTPS | P1-04, O-2 |
+| P1-10 | [-] | Put the API on Netlify (base directory `server`) and set `MOMI_API_URL` in GitHub (skipped for now: owner chose direct MongoDB, `src/direct/`) | server/README.md | /health is up over HTTPS | P1-04, O-2 |
 
 ### Phase 1B: Accounts
 
@@ -124,7 +124,7 @@ No emails, codes or passwords (owner, 29 December). The phone gets an account by
 | P1-16 | [~] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-11 |
 | P1-17 | [-] | Dropped: sign-in screen | src/screens/Account.tsx, App.tsx | Works on a real phone | P1-12, P1-16 |
 | P1-18 | [~] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-16 |
-| P1-19 | [ ] | Existing installs get an account silently, keeping all local history and the trial dates | MomiContext.tsx, store.ts | Upgrade over the old APK loses nothing | P1-18 |
+| P1-19 | [~] | Existing installs get an account silently, keeping all local history and the trial dates (built, not tried on a phone) | MomiContext.tsx, store.ts | Upgrade over the old APK loses nothing | P1-18 |
 | P1-20 | [-] | Dropped: "Log in" keeps opening what is on the phone (see D-9) | src/screens/Screens.tsx | A new phone gets the profile back | P1-18 |
 | P1-21 | [~] | Log out clears the token; "Erase everything" also calls `DELETE /me` after confirming | src/screens/Settings.tsx | Server account is gone | P1-15, P1-18 |
 
@@ -138,7 +138,7 @@ The phone stays the source of the measurements. The server keeps a copy.
 | P1-23 | [x] | Refuse impossible values (over 1440 minutes a day, future dates) and record server time | server/src/routes/stats.ts | Tests pass (CI green) | P1-22 |
 | P1-24 | [~] | Upload `state.log` changes when the app opens and when usage refreshes | src/sync.ts, MomiContext.tsx | Today appears in the database (written; needs a live server and a phone to see it) | P1-18, P1-22 |
 | P1-25 | [~] | Retry queue for offline days | src/sync.ts | Days offline arrive later (a day that fails is sent again on the next pass; untested offline) | P1-24 |
-| P1-26 | [ ] | Background upload so the referee hears even when MOMI is closed | modules/momi-usage (LimitService.kt) | Data arrives with the app closed for a day | P1-25 |
+| P1-26 | [~] | Background upload so the referee hears even when MOMI is closed (done with a 15 minute background task, `src/background.ts`) | modules/momi-usage (LimitService.kt) | Data arrives with the app closed for a day | P1-25 |
 | P1-27 | [!] | Restore history on a new phone: blocked, there is no way to prove who someone is (D-9) | stats.ts, src/sync.ts | Streaks return after reinstall | D-9 |
 | P1-28 | [ ] | Replace every "stays on this phone / nothing is uploaded" text with the truth: what is saved, who sees it, how to delete | Settings.tsx (privacy, log out, erase); search for "this phone" | No false claim left | P1-24 |
 | P1-29 | [ ] | Write the privacy policy page and link it in the app and at sign-up | server/public/privacy.html, Settings.tsx | Link opens; owner approves wording | P1-28 |
@@ -213,7 +213,7 @@ Short: email, name, accept invite, allow notifications. No usage permissions, no
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-24 | [ ] | Set up Firebase and Expo push for Android | app.json, server/README.md | A test push arrives | O-4 |
+| P2-24 | [-] | Set up Firebase and Expo push for Android (no Firebase: local notifications from `src/background.ts`) | app.json, server/README.md | A test push arrives | O-4 |
 | P2-25 | [ ] | Save the device push token on the server; remove it at log out | src/push.ts, server/src/routes/devices.ts | Token stored | P2-24, P1-14 |
 | P2-26 | [ ] | Server function that sends a push and drops dead tokens | server/src/push.ts | Test with a fake sender | P2-25 |
 | P2-27 | [~] | Tell the referee when a person is out of order: "over" the limit and "bad" (twice the limit, 6 hours in a day, or 3 hours in one app), each once a day, "bad" may follow "over". Checked inside `PUT /stats/days` right after the days are saved, so no timer is needed; what was sent is kept in MongoDB (`notified`: person, referee, date, kind, unique) | server/src/alerts.ts, routes/stats.ts, server/src/push.ts | Rules and wording done and tested (`server/test/alerts.test.ts`, 8 pass). Left: the `notified` collection and index, calling it from the upload, sending | P2-26, P2-10, D-13 |
@@ -330,7 +330,7 @@ A section inside Community. You see it only if you share.
 | O-1 | [ ] | MongoDB Atlas cluster and connection string |
 | O-2 | [ ] | Netlify account (free plan), connected to this GitHub repository |
 | O-3 | [-] | Dropped: no email sending |
-| O-4 | [ ] | Firebase project for Android push |
+| O-4 | [-] | Firebase project for Android push (not needed) |
 | O-5 | [ ] | Google Play Console and RevenueCat accounts |
 | O-6 | [ ] | Say whether showing the store rating is still wanted if no official source exists |
 | O-7 | [ ] | Apple developer account |
@@ -387,3 +387,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P2-19 (part) | `WatchedProgress` in `Progress.tsx` reloads the person's week by itself: every 60 s while the screen shows today, and when the app returns to the front; background reloads are silent. Untested on devices (needs a live server and two phones). Left: live test; push notifications wait for O-4 (Firebase), see D-13
 | 2026-12-30 | P2-32 | Cause: nothing listened for taps, and loading the saved state sends anyone away for over five minutes to home. Now one shared target (`src/links.ts`: `momi://go/<screen>?page=`, `momi://watch/<userId>?name=`, or notification data `{ go, page }`, `{ watch }`, `{ url }`) is read by `App.tsx` from `useLastNotificationResponse` (closed, background and open) and from links, only after the state has loaded, and never before sign-up. In-app notices carry their screen (`push.ts`); the phone's own limit alerts open through `momi://go/9` (home 5 for bedtime and the status bar) in `Alerts.kt`; a watched person opens on the referee home (`state.watch`). Tests: `test/links.test.ts` (4 pass), `tsc` clean. Untested: the Kotlin change and a real cold start, so P2-32 stays `[~]`. Left: try it on a phone after the APK builds. Note: `insights`, `subject` and `syncDays` tests do not run under plain `node --test` here (extensionless imports); not changed
 | 2026-12-30 | D-13, P2-27 (part), P2-28 | Owner decided when referees are told (see D-13). `server/src/alerts.ts`: `judge` (over / bad), `alertToSend` (once a day per kind), `alertText`, `summaryDue` (the referee's own hour, once per slot, never at night), `summaryText`; the numbers are in one `RULES` object. Pure functions for Netlify functions. Tested: `server/test/alerts.test.ts` 8 pass, `tsc` clean. Left: sending (P2-26 needs the Firebase project, O-4), the `notified` collection, the hourly scheduled function
+| 2026-12-30 | Direct mode, P1-19, P1-26, P2-24 | Server routes run in the app against MongoDB (`src/direct/`), local background notifications, silent account for old installs. Owner: add the `MONGODB_URI` secret | Build only; not run against a database |

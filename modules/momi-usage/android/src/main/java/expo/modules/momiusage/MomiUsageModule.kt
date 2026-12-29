@@ -21,6 +21,9 @@ class MomiUsageModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("MomiUsage")
 
+    Function("random") { bytes: Int -> Mongo.random(bytes) }
+    AsyncFunction("mongo") { uri: String, db: String, command: String -> Mongo.run(uri, db, command) }
+
     AsyncFunction("apps") {
       val pm = context.packageManager
       pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)

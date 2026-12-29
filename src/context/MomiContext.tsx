@@ -5,8 +5,9 @@ import Usage from '../../modules/momi-usage';
 import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { useSync } from '../sync';
-import { KNOWN, knownId, allGranted, usePermissions, useUsage, minutesOf } from '../usage';
-import { keyAgo } from '../history';
+import { API, ensureAccount, signedIn } from '../api';
+import { mergeUsage } from '../merge';
+import { KNOWN, knownId, allGranted, usePermissions, useUsage } from '../usage';
 import { deleteAccount } from '../api';
 import type { CharacterType } from '../components/CharacterAvatar';
 import { AppState, ScreenId, ModeId, AppId, RelationshipType } from '../types';
@@ -117,22 +118,14 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const usage = useUsage();
   useEffect(() => {
     if (!ready || !state.onboarded || !usage.length) return;
-    setState((p) => {
-      const log = { ...p.log };
-      const joined = new Date(p.trialStart).setHours(0, 0, 0, 0);
-      usage.forEach((minutes, ago) => {
-        const date = new Date(); date.setHours(12); date.setDate(date.getDate() - ago);
-        if (date.getTime() < joined) return;
-        const key = keyAgo(ago);
-        const old = log[key];
-        const apps = Object.fromEntries(p.apps.map((a) => [a.pkg, Math.max(minutesOf(minutes, a.pkg), old?.apps[a.pkg] || 0)]));
-        // Past days keep the limits they were played under
-        log[key] = ago && old ? { ...old, apps: { ...apps, ...old.apps } } : { apps, limit: p.dailyLimitMinutes, limits: p.appLimits, off: p.offDays.includes(date.getDay()) };
-      });
-      return { ...p, log };
-    });
+    setState((p) => ({ ...p, log: mergeUsage(p, usage) }));
   }, [ready, usage, state.onboarded, state.apps, state.dailyLimitMinutes, state.appLimits, state.offDays]);
 
+  // Installs from before accounts get one quietly; their history and trial dates stay as they are
+  useEffect(() => {
+    if (!ready || !state.onboarded || !API) return;
+    signedIn().then((yes) => yes || ensureAccount(String(state.answers.name || ''), state.role)).catch(() => {});
+  }, [ready, state.onboarded]);
   useSync(state.log, state.apps, ready && state.onboarded);
 
   const locked = expired(state.trialStart, state.lastSeen);

@@ -3,9 +3,10 @@
 import { Platform, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
+import { MONGO, directFetch } from './direct';
 
 /** Set when the app is built. Empty until the server is live, and then nothing is sent anywhere. */
-export const API = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
+export const API = MONGO ? 'direct' : (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
 
 const KEY = 'momi.token';
 const web = Platform.OS === 'web';
@@ -23,10 +24,11 @@ async function call<T>(method: string, path: string, body?: object): Promise<T> 
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15000);
   try {
-    const res = await fetch(API + path, {
+    const init = {
       method, signal: stop.signal, body: body && JSON.stringify(body),
       headers: { ...(body && { 'content-type': 'application/json' }), ...(token && { authorization: `Bearer ${token}` }) },
-    }).catch(() => { throw new Error('No connection. Please try again.'); });
+    };
+    const res = await (MONGO ? directFetch(path, init) : fetch(API + path, init)).catch(() => { throw new Error('No connection. Please try again.'); });
     const data = res.status === 204 ? undefined : await res.json().catch(() => undefined);
     if (!res.ok) throw new Error(data?.error?.message || 'Something went wrong. Please try again.');
     return data as T;
@@ -72,7 +74,8 @@ export async function shareInvite(type: InviteType, name: string) {
   let link = '';
   if (API) {
     await ensureAccount(name, 'user');
-    link = (await call<{ url: string }>('POST', '/invites', { type })).url;
+    const invite = await call<{ token: string; url: string }>('POST', '/invites', { type });
+    link = MONGO ? `momi://invite/${invite.token}` : invite.url;
   }
   const ask = type === 'partner' ? 'Join me on MOMI so we can keep each other off our phones.' : 'Be my MOMI referee and keep me honest about my screen time.';
   const result = await Share.share({ message: link ? `${ask}\n${link}` : ask });

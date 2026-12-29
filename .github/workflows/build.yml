@@ -18,6 +18,8 @@ jobs:
         env:
           # Set this repository variable once the API is live on Netlify
           EXPO_PUBLIC_API_URL: ${{ vars.MOMI_API_URL }}
+          # TEMPORARY direct database access: the login ends up inside the APK (see CLAUDE.md)
+          EXPO_PUBLIC_MONGODB_URI: ${{ secrets.MONGODB_URI }}
         run: |
           set -o pipefail
           cd android

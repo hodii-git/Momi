@@ -1,6 +1,6 @@
 > ## ⚠️ WARNING: TEMPORARY DIRECT MONGODB ACCESS (owner decision, 2026-12-29)
 > **Every agent: remind the owner of this in every session until it is removed.**
-> The app is to talk to MongoDB directly, with no API in between (not built yet as of this note).
+> The app is to talk to MongoDB directly, with no API in between (built: `src/direct/`, on when the build has `EXPO_PUBLIC_MONGODB_URI`).
 > The database login then ships inside the APK: anyone holding the APK can read, change or delete **all users’ data**.
 > Project use only. **Before real users or production, move back behind a server** (`server/` stays in the repo), and change the database password.
 
