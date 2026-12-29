@@ -19,6 +19,8 @@ import { useMomi, fmtMins } from '../context/MomiContext';
 import { useUsage, minutesOf, Picked } from '../usage';
 import { dayKey, keyAgo, won } from '../history';
 import { DAY } from '../store';
+import { Calendar as RangeCalendar } from '../components/Calendar';
+import { buckets, dateOf, daysIn, keyOf, label, step as step_, type Mode, type Range } from '../ranges';
 
 const INK = '#0C1A4B', SOFT = '#35436C', TEAL = '#05C3D1';
 const weekday = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' });
@@ -43,13 +45,16 @@ export function useMySubject(end = 0): Subject {
   };
 }
 
-function Bars({ values, top, step }: { values: number[]; top: number; step: number }) {
+function Bars({ values, labels, top, step }: { values: number[]; labels: string[]; top: number; step: number }) {
   const grow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     grow.setValue(0);
     Animated.timing(grow, { toValue: 1, duration: 700, useNativeDriver: false }).start();
   }, [values.join()]);
   const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
+  const n = values.length;
+  const width = n <= 7 ? 29 : n <= 14 ? 17 : n <= 31 ? 7 : 16;
+  const every = n <= 7 ? 1 : n <= 14 ? 2 : n <= 31 ? 5 : 1; // crowded labels are thinned out
   return (
     <View>
       <View style={s.plot}>
@@ -61,61 +66,98 @@ function Bars({ values, top, step }: { values: number[]; top: number; step: numb
         ))}
         <View style={s.bars}>
           {values.map((v, i) => (
-            <Animated.View key={i} style={[s.bar, { backgroundColor: i === 6 ? '#FFB30F' : '#02D3DB', height: grow.interpolate({ inputRange: [0, 1], outputRange: [0, (v / top) * PLOT] }) }]} />
+            <View key={i} style={s.slot}>
+              <Animated.View style={[s.bar, { width, backgroundColor: i === n - 1 ? '#FFB30F' : '#02D3DB', height: grow.interpolate({ inputRange: [0, 1], outputRange: [0, (v / top) * PLOT] }) }]} />
+            </View>
           ))}
         </View>
       </View>
-      <View style={[s.bars, s.barLabels]}>{[6, 5, 4, 3, 2, 1, 0].map((ago) => <Text key={ago} style={s.barLabel}>{weekday(ago)}</Text>)}</View>
+      <View style={[s.bars, s.barLabels]}>
+        {labels.map((l, i) => <View key={i} style={s.slot}><Text style={s.barLabel} numberOfLines={1}>{i % every === 0 || i === n - 1 ? l : ''}</Text></View>)}
+      </View>
     </View>
   );
 }
 
-/** The progress tab. With one app picked, every number on it is that app's alone. */
+const PERIOD: Record<Mode, string> = { day: 'yesterday', week: 'last week', month: 'last month', year: 'last year', custom: 'the period before' };
+
+/** Minutes per app for any day: the phone's live numbers for the last 7 days, the saved log for older ones. */
+function useMinutes() {
+  const { state } = useMomi();
+  const live = useUsage();
+  const today = keyOf(new Date());
+  const ago = (key: string) => Math.round((dateOf(today).getTime() - dateOf(key).getTime()) / DAY);
+  return {
+    today,
+    minutes: (key: string, pkg: string) => { const a = ago(key); return a < 0 ? 0 : a < 7 ? minutesOf(live[a], pkg) : minutesOf(state.log[key]?.apps, pkg); },
+    recorded: (key: string) => { const a = ago(key); return a >= 0 && (a < 7 || !!state.log[key]); },
+    first: Object.keys(state.log).sort()[0] ?? keyOf(new Date(Date.now() - 6 * DAY)),
+  };
+}
+
+/** The progress tab. A calendar picks the days; with one app picked, every number on it is that app's alone. */
 export const Screen9Progress: React.FC = () => {
   const { state, set, goTo } = useMomi();
-  const me = useMySubject();
-  const one = me.apps.find((a) => a.pkg === state.focus);
-  const shown = one ? [one] : me.apps;
-  const totals = [0, 1, 2, 3, 4, 5, 6].map((i) => sum(shown.map((a) => a.days[i])));
-  const limit = one ? state.appLimits[one.pkg] ?? me.limit : me.limit;
+  const { today, minutes, recorded, first } = useMinutes();
+  const [range, setRange] = useState<Range>(() => ({ from: keyAgo(6), to: keyAgo(0), mode: 'custom' }));
+  const [picking, setPicking] = useState(false);
+  const one = state.apps.find((a) => a.pkg === state.focus);
+  const shown = one ? [one] : state.apps;
+  const dayTotal = (k: string) => sum(shown.map((a) => minutes(k, a.pkg)));
+  const keys = daysIn(range).filter((k) => k <= today);
+  const bars = buckets(range);
+  const values = bars.map((b) => sum(b.days.filter((k) => k <= today).map(dayTotal)));
+  const totals = keys.map(dayTotal);
+  const limit = one ? state.appLimits[one.pkg] ?? state.dailyLimitMinutes : state.dailyLimitMinutes;
   const all = sum(totals);
+  const lastDay = totals[totals.length - 1] ?? 0;
 
-  // The axis goes up in whole hours, or half hours for a light week
-  const peak = Math.max(limit, ...totals, 1);
+  // The axis goes up in whole hours, or half hours for a light stretch
+  const peak = Math.max(bars.every((b) => b.days.length === 1) ? limit : 0, ...values, 1);
   const step = peak <= 90 ? 30 : Math.ceil(peak / 180) * 60;
   const top = Math.ceil(peak / step) * step;
 
   const usual = Number(state.answers.hours || 4) * 60;
-  const saved = sum(totals.filter((t) => t > 0).map((t) => Math.max(0, usual - t)));
-  // Last week comes from the saved log, so it only shows once there is one
-  const before = [7, 8, 9, 10, 11, 12, 13].map((i) => state.log[keyAgo(i)]).filter(Boolean)
-    .map((d) => (one ? minutesOf(d!.apps, one.pkg) : sum(me.apps.map((a) => minutesOf(d!.apps, a.pkg)))));
-  const thisAverage = all / Math.max(1, totals.filter((t) => t > 0).length);
-  // Both weeks are compared over the same number of recorded days
-  const count = Math.min(before.length, totals.filter((t) => t > 0).length);
+  const recordedTotals = totals.filter((t) => t > 0);
+  const saved = sum(recordedTotals.map((t) => Math.max(0, usual - t)));
+  // The stretch before comes from the saved log, so it only shows once there is one
+  const before = daysIn(step_(range, -1)).map((k) => state.log[k]).filter(Boolean)
+    .map((d) => sum(shown.map((a) => minutesOf(d!.apps, a.pkg))));
+  const thisAverage = all / Math.max(1, recordedTotals.length);
+  // Both stretches are compared over the same number of recorded days
+  const count = Math.min(before.length, recordedTotals.length);
   const lastSaved = sum(before.slice(0, count).map((t) => Math.max(0, usual - t)));
-  const difference = !count ? null : one ? sum(totals.filter((t) => t > 0).slice(0, count)) - sum(before.slice(0, count)) : sum(totals.filter((t) => t > 0).slice(0, count).map((t) => Math.max(0, usual - t))) - lastSaved;
-  const compared = difference === null ? 'No last week to compare yet'
-    : difference === 0 ? 'Same as last week'
-    : one ? `${short(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than last week`
-    : `${difference > 0 ? '+' : '−'}${short(Math.abs(difference))} vs last week`;
-  // Good means within the limit today and no worse than last week
-  const good = all > 0 && totals[0] <= limit && (difference === null || (one ? difference <= 0 : difference >= 0));
-  const under = totals.filter((t) => t > 0 && t <= limit).length;
+  const difference = !count ? null : one ? sum(recordedTotals.slice(0, count)) - sum(before.slice(0, count)) : sum(recordedTotals.slice(0, count).map((t) => Math.max(0, usual - t))) - lastSaved;
+  const was = PERIOD[range.mode];
+  const compared = difference === null ? `No ${was === 'yesterday' ? 'day before' : was} to compare yet`
+    : difference === 0 ? `Same as ${was}`
+    : one ? `${short(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than ${was}`
+    : `${difference > 0 ? '+' : '−'}${short(Math.abs(difference))} vs ${was}`;
+  // Good means within the limit on the last day and no worse than before
+  const good = all > 0 && lastDay <= limit && (difference === null || (one ? difference <= 0 : difference >= 0));
+  const under = recordedTotals.filter((t) => t <= limit).length;
   const colors = ['#01C3CC', '#FDB002', '#85D804', '#8B7CFF', '#FF6B8B'];
+  const noun = range.mode === 'day' ? 'day' : range.mode === 'month' ? 'month' : range.mode === 'year' ? 'year' : keys.length === 7 || range.mode === 'week' ? 'week' : 'days';
+  const next = step_(range, 1), prev = step_(range, -1);
 
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} />}>
-      <Text style={s.weekTitle} adjustsFontSizeToFit numberOfLines={1}>{one ? `${one.label} in focus` : 'Your week in focus'}</Text>
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} right={
+      <Press accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
+      <Text style={s.weekTitle} adjustsFontSizeToFit numberOfLines={1}>{one ? `${one.label} in focus` : `Your ${noun} in focus`}</Text>
+      <View style={s.monthRow}>
+        <Press accessibilityLabel="Earlier" disabled={prev.to < first} onPress={() => setRange(prev)} style={[s.arrow, prev.to < first && { opacity: 0.3 }]}><Ionicons name="chevron-back" size={22} color={INK} /></Press>
+        <Text style={s.sub} numberOfLines={1} adjustsFontSizeToFit>{label(range)}</Text>
+        <Press accessibilityLabel="Later" disabled={next.from > today} onPress={() => setRange(next)} style={[s.arrow, next.from > today && { opacity: 0.3 }]}><Ionicons name="chevron-forward" size={22} color={INK} /></Press>
+      </View>
       <AppChips app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
 
-      <Bars values={[6, 5, 4, 3, 2, 1, 0].map((ago) => totals[ago])} top={top} step={step} />
+      <Bars values={values} labels={bars.map((b) => b.label)} top={top} step={step} />
 
       <View style={s.saved}>
         <Trophy size={70} />
         <View style={{ flexShrink: 1 }}>
           <Text style={s.savedBig}>{fmtMins(one ? all : saved)}</Text>
-          <Text style={s.savedLabel}>{one ? `on ${one.label} this week` : 'Time saved'}</Text>
+          <Text style={s.savedLabel}>{one ? `on ${one.label}` : 'Time saved'}</Text>
           <Text style={s.savedSmall}>{`(${compared})`}</Text>
         </View>
       </View>
@@ -123,12 +165,12 @@ export const Screen9Progress: React.FC = () => {
       <View style={s.plain}>
         <Text style={s.head}>{one ? `${one.label} in numbers` : 'App Breakdown'}</Text>
         {one ? (
-          [['Today', `${fmtMins(totals[0])} of ${fmtMins(limit)}`], ['Daily average', fmtMins(Math.round(thisAverage))], ['Heaviest day', fmtMins(Math.max(...totals))], ['Days within limit', `${under} of 7`]].map(([k, v]) => (
+          [[range.to === today ? 'Today' : 'Last day', `${fmtMins(lastDay)} of ${fmtMins(limit)}`], ['Daily average', fmtMins(Math.round(thisAverage))], ['Heaviest day', fmtMins(Math.max(0, ...totals))], ['Days within limit', `${under} of ${recordedTotals.length}`]].map(([k, v]) => (
             <View key={k} style={s.row}><Text style={s.name}>{k}</Text><Text style={s.value}>{v}</Text></View>
           ))
         ) : (
-          me.apps.map((a, i) => {
-            const part = all ? Math.round((sum(a.days) / all) * 100) : 0;
+          state.apps.map((a, i) => {
+            const part = all ? Math.round((sum(keys.map((k) => minutes(k, a.pkg))) / all) * 100) : 0;
             return (
               <View key={a.pkg} style={s.row}>
                 <Icon app={a} size={40} />
@@ -152,6 +194,7 @@ export const Screen9Progress: React.FC = () => {
       <HabitTracker app={one?.pkg ?? null} />
 
       {(state.invited || state.selectedMode === 'referee') && <TealButton label="See what your referee sees →" onPress={() => goTo(8)} />}
+      {picking && <RangeCalendar value={range} first={first} marked={recorded} onPick={(r) => { setPicking(false); setRange(r); }} onClose={() => setPicking(false)} />}
     </RefreshScroll>
   );
 };
@@ -289,10 +332,11 @@ const s = StyleSheet.create({
   gridRow: { position: 'absolute', left: 0, right: 0, height: 20, flexDirection: 'row', alignItems: 'center' },
   gridLine: { flex: 1, height: 1.5, backgroundColor: '#E6EEF5' },
   tick: { width: 32, fontSize: 13, fontWeight: '600', color: SOFT },
-  bars: { position: 'absolute', left: 38, right: 4, bottom: 0, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  bars: { position: 'absolute', left: 38, right: 4, bottom: 0, flexDirection: 'row', alignItems: 'flex-end' },
+  slot: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   bar: { width: 29, borderTopLeftRadius: 15, borderTopRightRadius: 15 },
   barLabels: { position: 'relative', left: 0, right: 0, marginLeft: 38, marginRight: 4, marginTop: 10 },
-  barLabel: { width: 34, textAlign: 'center', fontSize: 14, fontWeight: '600', color: SOFT },
+  barLabel: { width: 40, textAlign: 'center', fontSize: 14, fontWeight: '600', color: SOFT },
   head: { fontSize: 20, fontWeight: '800', color: INK },
   row: { flexDirection: 'row', alignItems: 'center', gap: 18, minHeight: 40 },
   name: { flex: 1, fontSize: 16, fontWeight: '700', color: SOFT },
