@@ -16,11 +16,14 @@ import { Momi } from '../components/Momi';
 import { picture } from '../components/avatars';
 import { Alert, Mail, Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
-import { useUsage, minutesOf, Picked } from '../usage';
+import { useUsage, useSessions, minutesOf, Picked } from '../usage';
+import { DataPoints } from '../components/DataPoints';
+import { byDay } from '../insights';
+import { trackedPackages } from '../syncDays';
 import { dayKey, keyAgo, won } from '../history';
 import { DAY } from '../store';
 import { Calendar as RangeCalendar } from '../components/Calendar';
-import { buckets, dateOf, daysIn, keyOf, label, step as step_, type Mode, type Range } from '../ranges';
+import { buckets, rangeFor, dateOf, daysIn, keyOf, label, step as step_, type Mode, type Range } from '../ranges';
 
 const INK = '#0C1A4B', SOFT = '#35436C', TEAL = '#05C3D1';
 const weekday = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' });
@@ -45,7 +48,7 @@ export function useMySubject(end = 0): Subject {
   };
 }
 
-function Bars({ values, labels, top, step }: { values: number[]; labels: string[]; top: number; step: number }) {
+function Bars({ values, labels, top, step, onPick }: { values: number[]; labels: string[]; top: number; step: number; onPick?: (i: number) => void }) {
   const grow = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     grow.setValue(0);
@@ -66,9 +69,9 @@ function Bars({ values, labels, top, step }: { values: number[]; labels: string[
         ))}
         <View style={s.bars}>
           {values.map((v, i) => (
-            <View key={i} style={s.slot}>
+            <Press key={i} accessibilityLabel={`${labels[i]}, ${fmtMins(v)}`} disabled={!onPick} onPress={() => onPick?.(i)} style={s.slot}>
               <Animated.View style={[s.bar, { width, backgroundColor: i === n - 1 ? '#FFB30F' : '#02D3DB', height: grow.interpolate({ inputRange: [0, 1], outputRange: [0, (v / top) * PLOT] }) }]} />
-            </View>
+            </Press>
           ))}
         </View>
       </View>
@@ -99,6 +102,7 @@ function useMinutes() {
 export const Screen9Progress: React.FC = () => {
   const { state, set, goTo } = useMomi();
   const { today, minutes, recorded, first } = useMinutes();
+  const live = useSessions();
   const [range, setRange] = useState<Range>(() => ({ from: keyAgo(6), to: keyAgo(0), mode: 'custom' }));
   const [picking, setPicking] = useState(false);
   const one = state.apps.find((a) => a.pkg === state.focus);
@@ -138,6 +142,12 @@ export const Screen9Progress: React.FC = () => {
   const under = recordedTotals.filter((t) => t <= limit).length;
   const colors = ['#01C3CC', '#FDB002', '#85D804', '#8B7CFF', '#FF6B8B'];
   const noun = range.mode === 'day' ? 'day' : range.mode === 'month' ? 'month' : range.mode === 'year' ? 'year' : keys.length === 7 || range.mode === 'week' ? 'week' : 'days';
+  // Sessions are on the phone for the last 7 days; older ones arrive from the server later (P1-33)
+  const tracked = trackedPackages(state.apps);
+  const inRange = new Set(keys);
+  const mine = Object.entries(byDay(live.filter((x) => tracked.has(x.app)))).filter(([k]) => inRange.has(k)).flatMap(([, list]) => list);
+  const oldest = keyAgo(6);
+  const missing = keys.some((k) => k < oldest) ? 'Sessions older than a week are not on this phone. They will load from the server once it is live.' : undefined;
   const next = step_(range, 1), prev = step_(range, -1);
 
   return (
@@ -151,7 +161,7 @@ export const Screen9Progress: React.FC = () => {
       </View>
       <AppChips app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
 
-      <Bars values={values} labels={bars.map((b) => b.label)} top={top} step={step} />
+      <Bars values={values} labels={bars.map((b) => b.label)} top={top} step={step} onPick={(i) => bars[i].days.length === 1 && setRange(rangeFor('day', dateOf(bars[i].days[0])))} />
 
       <View style={s.saved}>
         <Trophy size={70} />
@@ -186,6 +196,8 @@ export const Screen9Progress: React.FC = () => {
         {good && <Text style={s.great}>Great progress! 🎉</Text>}
         <CoachText key={one?.pkg ?? 'all'} about="week" pkg={one?.pkg} style={s.praiseText} />
       </View>
+
+      <DataPoints sessions={mine} app={one?.pkg ?? null} title={one ? `Every detail: ${one.label}` : 'Every detail'} note={missing} />
 
       <View style={s.card}>
         <Text style={s.head}>This week</Text>

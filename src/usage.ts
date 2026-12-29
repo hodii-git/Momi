@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { AppState, Linking } from 'react-native';
 import * as Notifications from 'expo-notifications';
+import type { Session } from './insights';
 import Usage from '../modules/momi-usage';
 
 export type Picked = { pkg: string; label: string; icon?: string };
@@ -30,6 +31,20 @@ export function useUsage(): Record<string, number>[] {
     return () => { readers.delete(read); clearInterval(timer); sub.remove(); };
   }, []);
   return days;
+}
+
+/** Every session of the last 7 days, all apps, oldest first. Refreshes like useUsage. */
+export function useSessions(): Session[] {
+  const [list, setList] = useState<Session[]>([]);
+  useEffect(() => {
+    const read = () => Usage.sessions(7).then((days: Session[][]) => setList(days.flat().sort((a, b) => a.at - b.at))).catch(() => {});
+    read();
+    readers.add(read);
+    const timer = setInterval(read, 30000);
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && read());
+    return () => { readers.delete(read); clearInterval(timer); sub.remove(); };
+  }, []);
+  return list;
 }
 
 export const PERMS = [
