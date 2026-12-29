@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { userOf } from '../auth.ts';
 import { parse, readBody } from '../http.ts';
 import { collection } from '../models.ts';
+import { removeFromBoards } from '../jobs/boards.ts';
 
 const Choice = z.object({ wall: z.boolean(), boards: z.boolean(), textVersion: z.string().min(1).max(20) }).strict();
 
@@ -20,6 +21,7 @@ export function consentRoutes(app: App, db: GetDb) {
     const d = await db(), userId = await userOf(d, c);
     const choice = parse(Choice, await readBody(c));
     await collection(d, 'consents').insertOne({ userId, ...choice, at: new Date() });
+    if (!choice.boards) await removeFromBoards(d, userId);
     return c.json(await consentOf(d, userId));
   });
 }

@@ -23,6 +23,12 @@ async function start() {
   return buildApp(async () => db);
 }
 
+/** No server runs the daily job in direct mode, so the phone builds any missing boards. */
+export async function directBoards() {
+  const { buildBoards } = require('../../server/src/jobs/boards');
+  await buildBoards(directDb(MONGO, 'momi'));
+}
+
 export async function directFetch(path: string, init: object): Promise<Response> {
   app ??= start().catch((e) => { app = undefined; throw e; });
   return (await app).request(`http://momi.local${path}`, init, { ip: phone });

@@ -12,6 +12,7 @@ import { dayKey } from './history';
 import { mergeUsage } from './merge';
 import { load } from './store';
 import { syncNow } from './sync';
+import { MONGO, directBoards } from './direct';
 import { openPerson, silentSince } from './watch';
 import { RULES, alertText, alertToSend, judge, summaryDue, summaryText } from '../server/src/alerts';
 
@@ -23,6 +24,9 @@ const SILENT = 'momi.silent';
 const notify = (title: string, body: string, data: Record<string, string>) => Notifications.scheduleNotificationAsync({ content: { title, body, data }, trigger: null });
 
 async function check() {
+  // Once a day is plenty; a failure is tried again on the next run and must not stop the alerts
+  if (MONGO && (await signedIn()) && (await AsyncStorage.getItem('momi.boards')) !== dayKey(new Date()))
+    await directBoards().then(() => AsyncStorage.setItem('momi.boards', dayKey(new Date()))).catch(() => {});
   const state = await load();
   if (state.onboarded && state.apps?.length) {
     const usage = await Usage.days(7).catch(() => []);

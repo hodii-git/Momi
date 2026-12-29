@@ -5,6 +5,7 @@ import { hash, newToken, userOf } from '../auth.ts';
 import { ApiError, parse, readBody } from '../http.ts';
 import { limit } from '../limit.ts';
 import { collection } from '../models.ts';
+import { removeFromBoards } from '../jobs/boards.ts';
 import { DisplayName, Place } from '../names.ts';
 import { consentOf } from './consent.ts';
 
@@ -61,6 +62,8 @@ export function accountRoutes(app: App, db: GetDb) {
     const d = await db(), userId = await userOf(d, c);
     await collection(d, 'links').deleteMany({ $or: [{ fromUserId: userId }, { toUserId: userId }] });
     await collection(d, 'days').deleteMany({ userId });
+    await removeFromBoards(d, userId);
+    await collection(d, 'consents').deleteMany({ userId });
     await collection(d, 'consents').deleteMany({ userId });
     await collection(d, 'sessions').deleteMany({ userId });
     await collection(d, 'users').deleteOne({ _id: userId });
