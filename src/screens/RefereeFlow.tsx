@@ -1,10 +1,13 @@
+import { Header } from '../components/Header';
+import { PrivacyPage } from '../components/PrivacyPage';
+import { Confirm } from '../components/Confirm';
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** Choosing what to sign up as, and the short sign-up for someone who only watches. */
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, BackHandler, ScrollView } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
-import { BackButton, TealButton, SplashDrops } from '../components/Common';
+import { BackButton, TealButton, SplashDrops, OutlineButton } from '../components/Common';
 import { Page } from '../components/Page';
 import { Momi } from '../components/Momi';
 import { Press, Rise } from '../components/Motion';
@@ -104,8 +107,29 @@ export const ScreenRefereeHome: React.FC = () => {
   useEffect(load, [load]);
   const [open, setOpen] = useState<Person | null>(null);
   const track = () => { set({ role: 'user', refereeDone: false, question: 0 }); goTo(11); };
-  if (state.watch) return <WatchedProgress person={state.watch} onBack={() => set({ watch: null })} />;
-  if (open) return <WatchedProgress person={open} onBack={() => setOpen(null)} />;
+  const shown = state.watch ?? open;
+  const close = () => { set({ watch: null }); setOpen(null); };
+  // The phone's Back button returns to the list, not out of the app
+  useEffect(() => {
+    if (!shown) return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => { close(); return true; });
+    return () => sub.remove();
+  });
+  if (shown) {
+    const picker = (list?.length ?? 0) > 1 && (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+        {list!.map((p) => {
+          const on = p.userId === shown.userId;
+          return (
+            <Press key={p.id} accessibilityRole="button" accessibilityState={{ selected: on }} onPress={() => { set({ watch: null }); setOpen(p); }} style={[local.chip, on && local.chipOn]}>
+              <Text style={[local.chipText, on && { color: '#FFFFFF' }]}>{p.name || 'Your person'}</Text>
+            </Press>
+          );
+        })}
+      </ScrollView>
+    );
+    return <WatchedProgress key={shown.userId} person={shown} onBack={close} picker={picker} />;
+  }
   return (
     <Page clouds plain center top={<View style={{ height: 36 }} />} footerStyle={local.footer} footer={<TealButton big label="Track my own screen time" onPress={track} />}>
       <Rise style={local.card}>
@@ -124,9 +148,29 @@ export const ScreenRefereeHome: React.FC = () => {
 };
 
 const local = StyleSheet.create({
+  chip: { paddingHorizontal: 16, height: 38, borderRadius: 19, backgroundColor: '#EAF6F8', alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: '#05C3D1' },
+  chipText: { fontSize: 14, fontWeight: '800', color: '#0C1A4B' },
   card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 20, paddingVertical: 18 },
   footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 56 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, minHeight: 56 },
   title: { fontSize: 29, lineHeight: 36, fontWeight: '800', color: '#0C1A4B', textAlign: 'center' },
   sub: { fontSize: 16, lineHeight: 23, fontWeight: '500', color: '#35436C', textAlign: 'center', marginTop: 6 },
 });
+
+/** A referee's Profile tab: nothing about limits or blocking, which they do not have. */
+export function RefereeProfile() {
+  const { state, set, goTo, reset } = useMomi();
+  const [erasing, setErasing] = useState(false);
+  const [policy, setPolicy] = useState(false);
+  if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
+  return (
+    <Page top={<Header title="Profile" back={21} />}>
+      <View style={local.card}><Text style={local.title}>{state.answers.name || 'Referee'}</Text><Text style={local.sub}>You are a referee.</Text></View>
+      <TealButton label="Track my own screen time" onPress={() => { set({ role: 'user', refereeDone: false, question: 0 }); goTo(11); }} />
+      <OutlineButton label="Read the privacy policy" onPress={() => setPolicy(true)} />
+      <OutlineButton label="Erase everything" onPress={() => setErasing(true)} />
+      {erasing && <Confirm onClose={() => setErasing(false)} ask={{ title: 'Erase everything?', body: 'Your profile and your online account, with its links, will be removed. You need to be online.', action: 'Continue', then: { title: 'This cannot be undone', body: 'Deleted data cannot be brought back.', action: 'Erase everything', word: 'ERASE', run: reset } }} />}
+    </Page>
+  );
+}

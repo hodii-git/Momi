@@ -5,14 +5,14 @@ import { Text } from '../components/Text';
 import { Page } from '../components/Page';
 import { Header } from '../components/Header';
 import { Press, Rise } from '../components/Motion';
-import { useMomi } from '../context/MomiContext';
+import { useMomi, isReferee } from '../context/MomiContext';
 import { useNotices } from '../notices';
 
 export const Notifications: React.FC = () => {
-  const { goTo, set } = useMomi();
+  const { state, goTo, set } = useMomi();
   const notices = useNotices();
   return (
-    <Page top={<Header title="Notifications" back={5} />}>
+    <Page top={<Header title="Notifications" back={isReferee(state) ? 21 : 5} />}>
       {notices.length === 0 && <Text style={styles.body}>You are all caught up.</Text>}
       {notices.map((n, i) => (
         <Rise key={n.id} delay={i * 70}>

@@ -235,7 +235,7 @@ function Trend({ values, keys, limit }: { values: number[]; keys: string[]; limi
 }
 
 /** What a referee or partner sees about the person they are watching. Reports go out by themselves, so there is nothing to send. */
-export function PersonProgress({ who, range, onRange, left }: { who: Subject; range: Range; onRange: (r: Range) => void; left?: React.ReactNode }) {
+export function PersonProgress({ who, range, onRange, left, picker }: { who: Subject; range: Range; onRange: (r: Range) => void; left?: React.ReactNode; picker?: React.ReactNode }) {
   const [picking, setPicking] = useState(false);
   const today = keyOf(new Date());
   const keys = daysIn(range).filter((k) => k <= today);
@@ -261,6 +261,7 @@ export function PersonProgress({ who, range, onRange, left }: { who: Subject; ra
   return (
     <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 5} left={left} title={`${name}’s progress`} right={
       <Press accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
+      {picker}
       <View style={s.person}>
         <View style={s.avatar}><Momi mood={who.picture} size={86} /></View>
         <View style={{ flex: 1 }}><Text style={s.sub}>{label(range)}</Text></View>
@@ -312,7 +313,7 @@ export function PersonProgress({ who, range, onRange, left }: { who: Subject; ra
 }
 
 /** A person you watch: their days come from the server, and only if they linked to you. Totals only, never their sessions. */
-export function WatchedProgress({ person, onBack }: { person: { userId: string; name: string }; onBack: () => void }) {
+export function WatchedProgress({ person, onBack, picker }: { person: { userId: string; name: string }; onBack: () => void; picker?: React.ReactNode }) {
   const { showToast } = useMomi();
   const [range, setRange] = useState<Range>(lastWeek);
   const [data, setData] = useState<PersonResponse>({ name: person.name, avatar: '', days: [] });
@@ -336,7 +337,7 @@ export function WatchedProgress({ person, onBack }: { person: { userId: string; 
     recorded: (k) => byDate.has(k),
   };
   const back = <Press accessibilityLabel="Back" onPress={onBack} style={s.arrow}><Ionicons name="chevron-back" size={28} color={INK} /></Press>;
-  return <PersonProgress who={who} range={range} onRange={setRange} left={back} />;
+  return <PersonProgress who={who} range={range} onRange={setRange} left={back} picker={picker} />;
 }
 
 /** On this phone the only person with data is its owner, so this shows the referee's view of them. */

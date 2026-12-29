@@ -20,7 +20,7 @@ import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from '
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
-import { MomiProvider, useMomi } from './src/context/MomiContext';
+import { MomiProvider, useMomi, isReferee } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
 import {
   Screen1Welcome,
@@ -55,7 +55,8 @@ const Router: React.FC = () => {
   arrive.current = (t) => {
     if (!t || !(state.onboarded || state.refereeDone)) return; // never skip sign-up
     set({ watch: t.watch ?? null, ...(t.page ? { page: t.page } : {}) });
-    goTo(t.go);
+    // A referee has no limit or progress pages of their own
+    goTo(isReferee(state) && ![16, 17, 21].includes(t.go) ? 21 : t.go);
   };
   open.current = (url) => {
     const token = inviteIn(url);

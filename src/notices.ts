@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { useEffect, useState } from 'react';
-import { useMomi, fmtMins } from './context/MomiContext';
+import { useMomi, fmtMins, isReferee } from './context/MomiContext';
 import { useUsage, usePermissions, minutesOf, allGranted } from './usage';
 import { stats } from './history';
 import { DAY, trialEnd } from './store';
@@ -35,5 +35,6 @@ export function useNotices(): Notice[] {
   if (streak > 0) list.push({ id: 'streak', icon: '🔥', title: `${streak} day streak`, body: 'Stay under your limit today to keep it.', go: 9 });
   if (!state.invited) list.push({ id: 'referee', icon: '🤝', title: 'No referee yet', body: 'Add someone to keep you honest.', go: 16, page: 'referee' });
   if (!state.reminder.on) list.push({ id: 'reminder', icon: '🔔', title: 'Daily reminder is off', body: 'Turn it on for an evening check-in.', go: 16, page: 'reminder' });
-  return list;
+  // Everything above is about their own limits, which a referee does not have
+  return isReferee(state) ? [] : list;
 }

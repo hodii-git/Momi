@@ -75,8 +75,11 @@ const initialState: AppState = {
 
 const MomiContext = createContext<MomiContextValue | null>(null);
 
+/** Someone who only watches others: they never set limits of their own. */
+export const isReferee = (p: AppState) => p.refereeDone && !p.onboarded;
+
 // Pages only sign-up uses. They count as sign-up even on a phone that has finished it before (after Log out, or a referee link).
-const inSignUp = (p: AppState) => p.screen !== 1 && (!p.onboarded || [11, 12, 15, 18, 19].includes(p.screen));
+const inSignUp = (p: AppState) => p.screen !== 1 && !p.refereeDone && (!p.onboarded || [11, 12, 15, 18, 19].includes(p.screen));
 
 export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppState>(initialState);

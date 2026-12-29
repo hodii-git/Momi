@@ -4,7 +4,8 @@ import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { Fade } from './Fade';
-import { useMomi } from '../context/MomiContext';
+import { Ionicons } from '@expo/vector-icons';
+import { useMomi, isReferee } from '../context/MomiContext';
 import { COLORS } from './Common';
 import { Press } from './Motion';
 import { ScreenId } from '../types';
@@ -49,20 +50,28 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
   },
 ];
 
+// A referee has Home, Notifications and Profile. No Community until they track their own time (D-4)
+const REFEREE_TABS: typeof TABS = [
+  { ...TABS[0], screen: 21 },
+  { label: 'Notifications', screen: 17, icon: (c) => <Ionicons name="notifications" size={22} color={c ? COLORS.teal : '#7A8B9C'} /> },
+  { ...TABS[3], screen: 16 },
+];
+
 export const BottomTabBar: React.FC = () => {
   const { state, goTo, set } = useMomi();
-  if (state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17)) return null;
+  const referee = isReferee(state);
+  if (referee ? ![16, 17, 21].includes(state.screen) : state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17)) return null;
 
-  const activeTab: ScreenId = state.screen === 7 ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 ? 6 : state.screen;
+  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 ? 6 : state.screen;
 
   return (
     <>
     <Fade edge="bottom" height={34} />
     <View style={styles.bar}>
-      {TABS.map((t) => {
+      {(referee ? REFEREE_TABS : TABS).map((t) => {
         const active = activeTab === t.screen;
         return (
-          <Press key={t.label} onPress={() => { set({ focus: '' }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>
+          <Press key={t.label} onPress={() => { set({ focus: '', watch: null }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>
             {t.icon(active)}
             <Text style={[styles.label, active && { color: COLORS.teal }]}>{t.label}</Text>
           </Press>

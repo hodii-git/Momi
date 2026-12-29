@@ -1,10 +1,11 @@
+import { RefereeProfile } from './RefereeFlow';
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
 import { View, ScrollView, Share, Switch, StyleSheet, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
-import { useMomi, fmtMins } from '../context/MomiContext';
+import { useMomi, fmtMins, isReferee } from '../context/MomiContext';
 import { TealButton, OutlineButton, COLORS } from '../components/Common';
 import { PICTURES, FRIEND_PICTURES, picture } from '../components/avatars';
 import { Momi, MomiGrid } from '../components/Momi';
@@ -329,6 +330,7 @@ export const Settings: React.FC = () => {
   const paused = state.pausedUntil > Date.now();
   const [policy, setPolicy] = React.useState(false);
   if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
+  if (isReferee(state)) return <RefereeProfile />;
 
   switch (state.page) {
     case 'edit': return <EditProfile />;
