@@ -20,8 +20,8 @@ const Head = ({ title, sub }: { title: string; sub: string }) => (
 
 export const ScreenRole: React.FC = () => {
   const { set, goTo, cheer } = useMomi();
-  const user = () => { set({ role: 'user' }); cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => { set({ question: 0 }); goTo(11); }); };
-  const referee = () => { set({ role: 'referee' }); goTo(19); };
+  const user = () => { set({ role: 'user', question: 0 }); goTo(11); };
+  const referee = () => { set({ role: 'referee' }); cheer('A referee! Someone is lucky to have you.', 'refereeBear', () => goTo(19)); };
   return (
     <Page clouds plain top={top(1)}>
       <Head title="What brings you here?" sub="Pick one to sign up." />
@@ -36,10 +36,10 @@ export const ScreenRole: React.FC = () => {
 };
 
 export const ScreenRefereeName: React.FC = () => {
-  const { state, set, goTo } = useMomi();
+  const { state, set, goTo, cheer } = useMomi();
   const name = String(state.answers.name || '');
   const ok = name.trim().length > 1;
-  const next = () => ok && goTo(20);
+  const next = () => ok && cheer(`Nice to meet you, ${name.trim()}. Let's look out for them together.`, 'mamaMomi', () => goTo(20));
   return (
     <Page clouds plain top={top(18)} footer={<TealButton big label="Continue →" disabled={!ok} onPress={next} />}>
       <Head title="What should we call you?" sub="So they know who is watching out for them." />

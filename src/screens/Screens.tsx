@@ -61,7 +61,7 @@ function useToday() {
 
 export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
-  const signUp = () => goTo(18);
+  const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => goTo(18));
   const logIn = () => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } };
   return (
     <Page clouds plain scroll={false} footerStyle={look.welcomeFooter} footer={<>
@@ -212,18 +212,20 @@ export const Screen4Referee: React.FC = () => {
   const icons = { Friend: 'people', Parent: 'person', Partner: 'heart', Other: 'ellipsis-horizontal' } as const;
 
   return (
-    <Page clouds plain footerStyle={look.footer} footer={<>
-      {ok
-        ? <TealButton big label={state.invited ? 'Continue →' : 'Continue without one →'} onPress={next} />
-        : <TealButton big label="Share invite link →" disabled={busy} onPress={share} />}
-      {state.invited && <OutlineButton label="Share with someone else" onPress={share} />}
-    </>}
+    <Page clouds plain footerStyle={look.footer} footer={<TealButton big disabled={busy} onPress={ok ? next : share}
+      label={state.invited ? 'Continue →' : ok ? 'Continue without one →' : 'Share invite link →'} />}
       top={<View style={[styles.topRow, look.topRow]}><BackButton fallback={3} /><SplashDrops /></View>}>
       <Rise>
         <Text style={[look.title, { fontSize: 30 }]}>{'A little backup\nhelps'}</Text>
         <Text style={look.sub}>{partner ? 'Invite the person you want\nto do this with.' : 'Invite a friend, parent or anyone\nyou trust to be your referee.'}</Text>
       </Rise>
-      <Rise delay={90} style={{ alignItems: 'center' }}><Momi mood={state.invited ? 'happy' : 'clap'} size={150} /></Rise>
+      <Rise delay={90}>
+        <Press onPress={share} style={look.email}>
+          <Ionicons name={state.invited ? 'checkmark-circle' : 'link-outline'} size={24} color={state.invited ? '#05AFBD' : SOFT} />
+          <Text style={{ flex: 1, fontSize: 16, fontWeight: '600', color: SOFT }}>{state.invited ? 'Invite link shared' : 'Your personal invite link'}</Text>
+          <Ionicons name="share-social-outline" size={22} color={SOFT} />
+        </Press>
+      </Rise>
       <Rise delay={180}>
         <Text style={look.relLabel}>Relationship</Text>
         <View style={look.rels}>

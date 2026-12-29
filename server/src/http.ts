@@ -1,12 +1,12 @@
 /** One way to check input and one shape for errors: { error: { code, message } }. */
-import type { FastifyError, FastifyInstance } from 'fastify';
+import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string, message: string) { super(message); }
+  constructor(readonly status: 400 | 401 | 404 | 409 | 429, readonly code: string, message: string) { super(message); }
 }
 
-/** Use in every route: const body = parse(Schema, request.body). */
+/** Use in every route: const body = parse(Schema, await readBody(c)). */
 export function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S> {
   const result = schema.safeParse(input);
   if (result.success) return result.data;
@@ -14,14 +14,22 @@ export function parse<S extends z.ZodType>(schema: S, input: unknown): z.infer<S
   throw new ApiError(400, 'invalid_input', message);
 }
 
-export function handleErrors(app: FastifyInstance) {
-  app.setErrorHandler((error: FastifyError | ApiError, request, reply) => {
-    if (error instanceof ApiError) return reply.status(error.status).send({ error: { code: error.code, message: error.message } });
-    const status = error.statusCode ?? 500;
-    // Fastify's own complaints (bad JSON, body too large) are safe to repeat; anything else is not
-    if (status < 500) return reply.status(status).send({ error: { code: 'bad_request', message: error.message } });
-    request.log.error(error);
-    return reply.status(500).send({ error: { code: 'server_error', message: 'Something went wrong. Please try again.' } });
+export async function readBody(c: Context): Promise<unknown> {
+  const text = await c.req.text();
+  if (text.length > 100_000) throw new ApiError(400, 'bad_request', 'That is too much to send.');
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    throw new ApiError(400, 'bad_request', 'The request is not valid JSON.');
+  }
+}
+
+export function handleErrors(app: Hono<any>) {
+  app.onError((error, c) => {
+    if (error instanceof ApiError) return c.json({ error: { code: error.code, message: error.message } }, error.status);
+    // Anything unexpected stays in the logs; the caller learns nothing about it
+    console.error(error);
+    return c.json({ error: { code: 'server_error', message: 'Something went wrong. Please try again.' } }, 500);
   });
-  app.setNotFoundHandler((_request, reply) => reply.status(404).send({ error: { code: 'not_found', message: 'No such address.' } }));
+  app.notFound((c) => c.json({ error: { code: 'not_found', message: 'No such address.' } }, 404));
 }

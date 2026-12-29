@@ -1,14 +1,13 @@
-/** A small in-memory limit per address. One server is enough for now; several would need a shared store. */
-import type { FastifyRequest } from 'fastify';
+/** A limit per caller. Functions share no memory, so the count lives in MongoDB. */
+import type { Context } from 'hono';
+import type { GetDb } from './app.ts';
 import { ApiError } from './http.ts';
+import { collection } from './models.ts';
 
-export function limiter(max: number, windowMs: number) {
-  const hits = new Map<string, { count: number; until: number }>();
-  return async (request: FastifyRequest) => {
-    const now = Date.now();
-    if (hits.size > 10_000) for (const [key, hit] of hits) if (hit.until < now) hits.delete(key);
-    const hit = hits.get(request.ip);
-    if (!hit || hit.until < now) return void hits.set(request.ip, { count: 1, until: now + windowMs });
-    if (++hit.count > max) throw new ApiError(429, 'too_many', 'Too many tries. Please wait a while.');
-  };
+export async function limit(db: GetDb, c: Context, what: string, max: number, windowMs = 3_600_000) {
+  const slot = Math.floor(Date.now() / windowMs);
+  const key = `${what}:${c.env?.ip ?? 'unknown'}:${slot}`;
+  const hit = await collection(await db(), 'rates').findOneAndUpdate(
+    { key }, { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((slot + 1) * windowMs) } }, { upsert: true, returnDocument: 'after' });
+  if (hit!.count > max) throw new ApiError(429, 'too_many', 'Too many tries. Please wait a while.');
 }

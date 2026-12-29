@@ -1,15 +1,18 @@
-# MOMI server
+# MOMI API (serverless)
 
-The API between the app and MongoDB. The app never connects to the database itself.
+Netlify functions between the app and MongoDB Atlas. There is no server to run or look after, and the app never connects to the database itself.
 
+## Going live
+1. In MongoDB Atlas, make a cluster and a database user. Under Network Access allow `0.0.0.0/0` (functions have no fixed address), so use a long random password.
+2. In Netlify, add a new site from this GitHub repository with **Base directory** `server`.
+3. In the site's environment variables set `MONGODB_URI`.
+4. Open `https://<site>.netlify.app/health`; it should say the database is up.
+5. In GitHub, set the repository variable `MOMI_API_URL` to that address and build the APK again.
+
+## Working on it
 ```
-cd server
 npm ci
-cp .env.example .env     # put your MongoDB connection string in it
-npm run dev              # then open http://localhost:3000/health
+cp .env.example .env     # your MongoDB connection string
+npm run dev              # http://localhost:3000/health
 npm test                 # database tests run only when MONGODB_URI is set
 ```
-
-The database tests create a database with a random name and drop it at the end.
-
-The app finds the server through `EXPO_PUBLIC_API_URL`, set when the APK is built. Without it, the app sends nothing and invites are shared without a link.

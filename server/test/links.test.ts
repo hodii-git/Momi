@@ -10,24 +10,29 @@ test('accounts and invite links', { skip: !uri && 'set MONGODB_URI to run' }, as
   const { client, db } = await connect(uri!, `momi_test_${randomUUID().slice(0, 8)}`);
   t.after(async () => { await db.dropDatabase(); await client.close(); });
   await ensureIndexes(db);
-  const app = buildApp({ db });
+  const app = buildApp(async () => db);
+  const send = async (method: string, url: string, payload?: object, headers?: Record<string, string>) => {
+    const res = await app.request(url, { method, headers, body: payload && JSON.stringify(payload) }, { ip: '1.2.3.4' });
+    const body = await res.text();
+    return { statusCode: res.status, body, json: () => JSON.parse(body) };
+  };
 
   const person = async (name: string) => {
-    const made = await app.inject({ method: 'POST', url: '/accounts', payload: { name } });
+    const made = await send('POST', '/accounts', { name });
     assert.equal(made.statusCode, 201);
     const headers = { authorization: `Bearer ${made.json().token}` };
-    return (method: 'GET' | 'POST' | 'PATCH' | 'DELETE', url: string, payload?: object) => app.inject({ method, url, headers, payload });
+    return (method: string, url: string, payload?: object) => send(method, url, payload, headers);
   };
   const alex = await person('Alex'), james = await person('James'), sam = await person('Sam');
 
-  assert.equal((await app.inject('/me')).statusCode, 401);
+  assert.equal((await send('GET', '/me')).statusCode, 401);
   assert.equal((await alex('GET', '/me')).json().name, 'Alex');
   assert.equal((await alex('PATCH', '/me', { email: 'x@y.z' })).statusCode, 400);
 
   const { token, url } = (await alex('POST', '/invites', { type: 'referee' })).json();
   assert.ok(url.endsWith(`/i/${token}`));
-  assert.match((await app.inject(`/i/${token}`)).body, /momi:\/\/invite\//);
-  assert.deepEqual((await app.inject(`/invites/${token}`)).json(), { type: 'referee', from: 'Alex' });
+  assert.match((await send('GET', `/i/${token}`)).body, /momi:\/\/invite\//);
+  assert.deepEqual((await send('GET', `/invites/${token}`)).json(), { type: 'referee', from: 'Alex' });
   assert.equal((await alex('POST', `/invites/${token}/accept`)).statusCode, 400);
   assert.equal((await james('POST', `/invites/${token}/accept`)).statusCode, 200);
   assert.equal((await sam('POST', `/invites/${token}/accept`)).statusCode, 409);
@@ -41,4 +46,9 @@ test('accounts and invite links', { skip: !uri && 'set MONGODB_URI to run' }, as
   assert.equal((await james('DELETE', '/me')).statusCode, 204);
   assert.equal((await james('GET', '/me')).statusCode, 401);
   assert.deepEqual((await alex('GET', '/links')).json(), []);
+
+  // The limit is counted in the database, so it holds across functions
+  let last = 0;
+  for (let i = 0; i < 61; i++) last = (await send('GET', `/invites/${token}`)).statusCode;
+  assert.equal(last, 429);
 });

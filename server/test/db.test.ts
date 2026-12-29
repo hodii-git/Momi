@@ -13,7 +13,7 @@ test('database: health, indexes and unique keys', { skip: !uri && 'set MONGODB_U
   const { client, db } = await connect(uri!, `momi_test_${randomUUID().slice(0, 8)}`);
   t.after(async () => { await db.dropDatabase(); await client.close(); });
 
-  assert.deepEqual((await buildApp({ db }).inject('/health')).json(), { ok: true, database: 'up' });
+  assert.deepEqual(await (await buildApp(async () => db).request('/health')).json(), { ok: true, database: 'up' });
 
   await ensureIndexes(db);
   await ensureIndexes(db);

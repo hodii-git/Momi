@@ -1,0 +1,10 @@
+/** Runs the same API on your own machine. In production Netlify runs it (netlify/functions/api.ts). */
+import { serve } from '@hono/node-server';
+import { buildApp } from './app.ts';
+import { database } from './db.ts';
+import { readEnv } from './env.ts';
+
+const env = readEnv();
+const app = buildApp(() => database(env.mongoUri, env.mongoDb));
+const port = Number(process.env.PORT || 3000);
+serve({ fetch: app.fetch, port }, () => console.log(`MOMI API on http://localhost:${port}`));

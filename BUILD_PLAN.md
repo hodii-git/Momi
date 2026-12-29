@@ -53,12 +53,13 @@ A referee can later track their own time and keeps a referee view, one tap apart
 
 ## 4. Strategy
 
-1. **Server first.** Nothing social works until data leaves the phone.
+1. **Backend first.** Nothing social works until data leaves the phone.
 2. **Order:** accounts and sync (1) → referees and push (2) → subscription (3) → community (4) → feedback and chat (5) → release and iPhone (6). The Apple entitlement request (P6-05) should be sent early.
-3. **The app never talks to MongoDB directly** and never holds database credentials. It calls our API over HTTPS. Secrets live in the server's environment, never in Git.
-4. **Offline first.** Limits keep working with no network; the phone uploads later.
-5. **The server decides** who may see what, scores, awards and subscription state. Never trust the app for these.
-6. **Each phase ends usable.** Do not start a phase's screens before its routes work.
+3. **Serverless** (owner, 29 December): no server to run. The API is functions on Netlify. They share no memory and do not stay running, so anything kept between requests goes in MongoDB, and timed jobs (the `jobs/` tasks) are Netlify scheduled functions.
+4. **The app never talks to MongoDB directly** and never holds database credentials. It calls the API over HTTPS. Secrets live in Netlify's environment variables, never in Git.
+5. **Offline first.** Limits keep working with no network; the phone uploads later.
+6. **The API decides** who may see what, scores, awards and subscription state. Never trust the app for these.
+7. **Each phase ends usable.** Do not start a phase's screens before its routes work.
 
 ## 5. Rules for shared data
 
@@ -83,6 +84,7 @@ A referee can later track their own time and keeps a referee view, one tap apart
 | awards | user, board or challenge, rank, period, stats at the time | never edited |
 | reports, blocks, messages, feedback | moderation and chat | |
 | subscriptions | user, plan, state, expiry | written by webhook only |
+| rates | request counts per caller | expire by themselves |
 
 ## 7. Ranking
 
@@ -96,7 +98,7 @@ Nothing in the app changes yet.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-01 | [x] | Create the `server/` project: Node 22, TypeScript, Fastify, `GET /health` | server/ | `npm run dev` answers /health | none |
+| P1-01 | [x] | Serverless API project: TypeScript, Hono, `GET /health`, run by one Netlify function (changed from a Fastify server) | server/, server/netlify/functions/api.ts | Function entry answers /health | none |
 | P1-02 | [x] | Keep the app build blind to the server: exclude `server/` from the root tsconfig and Metro | tsconfig.json, metro config | Root type check and APK build still pass | P1-01 |
 | P1-03 | [x] | Read settings from environment variables; add `.env.example`; ignore `.env` | server/src/env.ts, .gitignore | Server refuses to start and names the missing variable | P1-01 |
 | P1-04 | [~] | MongoDB connection with the official driver; /health reports database state | server/src/db.ts | Connects to the owner's Atlas cluster (tested against MongoDB 8 in CI only) | P1-03, O-1 |
@@ -104,8 +106,8 @@ Nothing in the app changes yet.
 | P1-06 | [x] | Create indexes (unique email, unique user+date) at start-up | server/src/db.ts | Indexes exist; running twice is harmless | P1-04, P1-05 |
 | P1-07 | [x] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
 | P1-08 | [x] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
-| P1-09 | [x] | Workflow that type checks and tests the server on each push | .github/workflows/server.yml | Green run | P1-08 |
-| P1-10 | [ ] | Deploy the server and write the steps down | server/README.md | /health is reachable over HTTPS | P1-04, O-2 |
+| P1-09 | [x] | Workflow that type checks and tests the API on each push | .github/workflows/server.yml | Green run | P1-08 |
+| P1-10 | [ ] | Put the API on Netlify (base directory `server`) and set `MOMI_API_URL` in GitHub | server/README.md | /health is up over HTTPS | P1-04, O-2 |
 
 ### Phase 1B: Accounts
 
@@ -115,7 +117,7 @@ No emails, codes or passwords (owner, 29 December). The phone gets an account by
 |---|---|---|---|---|---|
 | P1-11 | [x] | `POST /accounts`: make an account for this phone, return a token; store only its hash | server/src/routes/accounts.ts | Tests pass | P1-06, P1-07 |
 | P1-12 | [-] | Dropped: verifying email codes | server/src/routes/auth.ts | Tests: right, wrong, expired, reused | P1-11 |
-| P1-13 | [~] | Limit how fast one address can create accounts and try invite links | server/src/limit.ts | Too many tries are refused | P1-11 |
+| P1-13 | [~] | Limit how fast one address can create accounts and try invite links | server/src/limit.ts (counted in MongoDB) | Too many tries are refused | P1-11 |
 | P1-14 | [x] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-11 |
 | P1-15 | [x] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
 | P1-16 | [~] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-11 |
@@ -307,14 +309,14 @@ A section inside Community. You see it only if you share.
 | ID | Status | Needed from the owner |
 |---|---|---|
 | O-1 | [ ] | MongoDB Atlas cluster and connection string |
-| O-2 | [ ] | Server hosting account (for example Render, Railway or Fly) |
+| O-2 | [ ] | Netlify account (free plan), connected to this GitHub repository |
 | O-3 | [-] | Dropped: no email sending |
 | O-4 | [ ] | Firebase project for Android push |
 | O-5 | [ ] | Google Play Console and RevenueCat accounts |
 | O-6 | [ ] | Say whether showing the store rating is still wanted if no official source exists |
 | O-7 | [ ] | Apple developer account |
 
-Give keys to the server as environment variables. Never paste them into the repository or this file.
+Put keys in Netlify's environment variables. Never paste them into the repository or this file.
 
 ## 9. Open decisions for the owner
 
@@ -347,3 +349,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-29 | P1-01 to P1-09 | Server skeleton in `server/`; CI green (type check, tests on MongoDB 8, health check) and APK built. P1-04 waits for Atlas | CI |
 | 2026-12-29 | PLAN | Owner: no emails or codes. Invites are shared links, one person each. Old: email sign-in codes and a required referee email | Document only |
 | 2026-12-29 | P1-11 to P1-21 (part), P2-01 to P2-16 (part) | Role choice, referee sign-up and simple referee home (`RefereeFlow.tsx`), shared invite links instead of email, `momi://invite/` links, accounts without email (`src/api.ts`), server routes. The app uses the server only when `MOMI_API_URL` is set; until then invites share text with no link. P2-04 dropped: there is no log-in screen | Type checks, web screenshots, Android bundle. Not run on a device or against a live server |
+| 2026-12-29 | PLAN, P1-01, P1-13, P2 | Owner: serverless. API rewritten from a Fastify server to Netlify functions (Hono); limits counted in MongoDB. Netlify because Vercel's free plan is non-commercial. Onboarding kept as it was: Momi's speech cards added to the referee steps, invite link sits where the email box was | Local tests, function entry, web screenshots, Android bundle |

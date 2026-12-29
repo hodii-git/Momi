@@ -3,32 +3,30 @@ import { test } from 'node:test';
 import { z } from 'zod';
 import { buildApp } from '../src/app.ts';
 import { readEnv } from '../src/env.ts';
-import { parse } from '../src/http.ts';
+import { parse, readBody } from '../src/http.ts';
+
+const noDb = () => Promise.reject(new Error('secret detail'));
 
 test('a missing setting is named', () => {
   assert.throws(() => readEnv({}), /MONGODB_URI/);
-  assert.deepEqual(readEnv({ MONGODB_URI: 'mongodb://x' }), { port: 3000, mongoUri: 'mongodb://x', mongoDb: 'momi' });
-  assert.throws(() => readEnv({ MONGODB_URI: 'mongodb://x', PORT: 'abc' }), /PORT/);
+  assert.deepEqual(readEnv({ MONGODB_URI: 'mongodb://x' }), { mongoUri: 'mongodb://x', mongoDb: 'momi' });
 });
 
 test('health says when there is no database', async () => {
-  const res = await buildApp().inject('/health');
-  assert.equal(res.statusCode, 503);
-  assert.deepEqual(res.json(), { ok: false, database: 'down' });
+  const res = await buildApp(noDb).request('/health');
+  assert.equal(res.status, 503);
+  assert.deepEqual(await res.json(), { ok: false, database: 'down' });
 });
 
 test('every error has the same shape', async () => {
-  const app = buildApp();
-  app.post('/echo', async (request) => parse(z.object({ name: z.string().min(2) }), request.body));
-  app.get('/boom', async () => { throw new Error('secret detail'); });
-  const bad = await app.inject({ method: 'POST', url: '/echo', payload: { name: 'a' } });
-  assert.equal(bad.statusCode, 400);
-  assert.equal(bad.json().error.code, 'invalid_input');
-  assert.match(bad.json().error.message, /^name:/);
-  const broken = await app.inject({ method: 'POST', url: '/echo', payload: '{', headers: { 'content-type': 'application/json' } });
-  assert.equal(broken.statusCode, 400);
-  const boom = await app.inject('/boom');
-  assert.equal(boom.statusCode, 500);
-  assert.ok(!boom.body.includes('secret'));
-  assert.equal((await app.inject('/nowhere')).json().error.code, 'not_found');
+  const app = buildApp(noDb);
+  app.post('/echo', async (c) => c.json(parse(z.object({ name: z.string().min(2) }), await readBody(c))));
+  const bad = await app.request('/echo', { method: 'POST', body: JSON.stringify({ name: 'a' }) });
+  assert.equal(bad.status, 400);
+  assert.match((await bad.json()).error.message, /^name:/);
+  assert.equal((await app.request('/echo', { method: 'POST', body: '{' })).status, 400);
+  const boom = await app.request('/me');
+  assert.equal(boom.status, 500);
+  assert.ok(!(await boom.text()).includes('secret'));
+  assert.equal((await (await app.request('/nowhere')).json()).error.code, 'not_found');
 });

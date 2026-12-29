@@ -1,22 +1,22 @@
-import Fastify from 'fastify';
+/** The API itself. It knows nothing about where it runs, so tests call it directly. */
+import { Hono } from 'hono';
 import type { Db } from 'mongodb';
 import { ping } from './db.ts';
 import { handleErrors } from './http.ts';
 import { accountRoutes } from './routes/accounts.ts';
 import { linkRoutes } from './routes/links.ts';
 
-/** Builds the server without opening a port, so tests can call it directly. */
-export function buildApp({ db, logger = false }: { db?: Db; logger?: boolean } = {}) {
-  // One proxy sits in front of the server when hosted; this gives the caller's real address and https
-  const app = Fastify({ logger, trustProxy: (_address: string, hop: number) => hop < 1 });
+export type App = Hono<{ Bindings: { ip?: string } }>;
+export type GetDb = () => Promise<Db>;
+
+export function buildApp(db: GetDb) {
+  const app: App = new Hono();
   handleErrors(app);
-  app.get('/health', async (_request, reply) => {
-    const up = db ? await ping(db) : false;
-    return reply.status(up ? 200 : 503).send({ ok: up, database: up ? 'up' : 'down' });
+  app.get('/health', async (c) => {
+    const up = await db().then(ping, () => false);
+    return c.json({ ok: up, database: up ? 'up' : 'down' }, up ? 200 : 503);
   });
-  if (db) {
-    accountRoutes(app, db);
-    linkRoutes(app, db);
-  }
+  accountRoutes(app, db);
+  linkRoutes(app, db);
   return app;
 }
