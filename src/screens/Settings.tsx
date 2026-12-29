@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
 import { View, ScrollView, Share, Switch, StyleSheet } from 'react-native';
 import * as Notifications from 'expo-notifications';

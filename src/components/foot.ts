@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { useEffect, useSyncExternalStore } from 'react';
 
 /** The colour the wave ends on, so the strip behind the phone's own buttons can carry it on. */

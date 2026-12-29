@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { useRef, useState } from 'react';
 import { Image, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';

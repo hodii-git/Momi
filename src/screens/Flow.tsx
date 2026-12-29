@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, View, FlatList, Image, StyleSheet } from 'react-native';
 import { Text, TextInput } from '../components/Text';

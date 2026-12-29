@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
 import { View, StyleSheet, BackHandler } from 'react-native';
 import { Text } from './src/components/Text';

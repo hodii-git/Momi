@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** Everything MOMI says, built from what the person told us and what their phone shows. */
 type Answers = Record<string, any>;
 const pick = (list: string[], seed: number) => list[Math.abs(seed) % list.length];

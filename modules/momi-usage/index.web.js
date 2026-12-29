@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 // Browser preview only: there is no Android to read from
 export default {
   apps: async () => [], permissions: () => ({ usage: true, overlay: true, battery: true }), request: () => {}, watch: () => {},

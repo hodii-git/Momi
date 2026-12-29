@@ -1,248 +1,26 @@
-# MOMI Build Plan
+# What the owner asked for, in their words
 
-The single source of truth for what MOMI will become. Written for AI agents and developers. Draft 1, 27 December 2026, based on `main` at `299e31b`. **Nothing here is agreed until the owner says so** (see section 14).
+History only. **The plan is `BUILD_PLAN.md` at the repository root; do not build from this file.** Where a later brief differs from an earlier one, the later one wins: Bet against your discipline, Smart Help (scroll and AI analysis) and Guardian/kid from brief 1 were removed by brief 2.
 
-## 0. Rules for anyone editing this code
+## Brief 2: 29 December 2026
 
-1. Read this whole file before changing anything.
-2. Every task has an ID and a status box. Update it in the same commit as the code.
-   - `[ ]` not started · `[~]` in progress · `[x]` done and tested · `[!]` blocked (say why) · `[-]` dropped (say why)
-3. Add a line to the change log (section 15): date, task IDs, what changed, files, how it was tested, what is left.
-4. Never tick a task you have not run on a real device or build. Say "untested" instead.
-5. Items marked **OPEN** need the owner's decision. Do not decide them yourself.
-6. When a requirement changes, edit it and note the old version in the change log. Never silently delete.
-7. Every feature must work on Android **and** iPhone. Where iPhone cannot do it, record the gap here and the closest alternative.
-8. Pushing to `main` builds an APK (`.github/workflows/build.yml`). Push only when the owner asks.
+> Alright, I'll need you to also embed it. Apart from just attaching it to the Git, I also need it to be part of the code, like a file that is called the build plan, somewhere in the files, okay? However, we are going to make several changes to it. it will be a default subscription for the monthly and the annual one. All right. The only difference, every user will be paying except people signing up just as a referee. They'll be paying. So we are simplifying it. Everything that we already have where the user can just stay up by their own without setting up a referee, etc. We keep that. Just the way that the app is already used right now. The only difference is now during sign up, the user needs to select what they want to sign up for. Are they signing up as a normal user or as a referee, right? Then after they sign up, if it's a referee, remember now for the referee we need a different sign-up flow, onboarding flow, because the current one that we have, most of the things I already explained, but most of the current one that we currently already have is for normal users. Then at the end, the way is where the user is actually selecting whether they want to grow, they want help from the team, like the community, or they want help from a referee. Or they want to just continue like that. I think currently it asks for either a friend, a parent, whatever it is. Okay. If they select any of those two, they should not be able to continue on the onboarding steps without entering an email for their however the referee. You already explained all this functionality, right? The only difference is that now we are removing most of the other things, or bet against your goal, so that nonsense, we are removing it entirely from the build plan. The wall of shame still stays here. But now it's part of, it's listed somewhere on the community tab, so the wall of shame is still there. However, when the user, I think, let me find the long explanation from before. However, some other things like the active scrolling, when you scroll and then you get the other one, the active AI analysis, so that we are removing. We are just maintaining the single one thing, this wall of shame and the referee, because the idea is if you join, whatever is just sent to your referees, whatever is shown on the wall of shame, just for every user. And the idea of it is just that if you want to see other people's, if you want to join the wall of shame to see other people's shame, then you must opt in first of all. And if you opt in, you are exempt to sharing your own data to the wall of shame. So that is just the idea of it. So it's just the referee, the wall of shame, and yeah, it's just those two currently. And then the other features that I'll explain below. Oh yeah, this the guardian, the kid analysis, a guardian checking what the kid is doing. We are removing all that too. So now the idea of it is
+>
+> Regional and worldwide and country leader boards.
+>
+> You keep the stars and badges you earned from a top 3 if you were their.
+>
+> It shows what challenge or lederboard won you that, when and the stats.
+>
+> Daily weekly and annual challenges people can join in copy in if they want.
+>
+> Compete with friends who had the minimum time etc.
+>
+> Then an option to share your stats if you want to join or see the wall of shame to opt in you must share y9urs too but you can opt out
+>
+> So now don't say that information stays on the app, because everything, yes, is locally saved on the app, but we are integrating MongoDB. It will be first of the build phases, MongoDB and all the logic required, everything. We are currently going to do it. So yeah, now design the build documentation and the strategy. And the build plan of where things need to be started from currently, from what the application currently is as of right now, where things need to start from. And divide them into very, very small tasks, very many small tasks that can be handled by a single LLM. Yeah. A small task that can be handled by a single LLM without them running out of credits.
 
-## 1. What exists today
-
-| Area | State |
-|---|---|
-| Stack | Expo 58, React Native 0.88, TypeScript. Native Android module `modules/momi-usage` (Kotlin) |
-| Modes at sign-up | **On my own**, **Together** (compete and support each other), **With a referee** |
-| Blocking | Android usage access + full-screen overlay (`LimitService.kt`) |
-| Permissions | Usage access, display over other apps, battery, notifications |
-| Referee | An email address; invites and reports open the phone's mail app. No referee account |
-| Data | On the phone only (`AsyncStorage`, key `momi.v2`). No server |
-| Leaderboard / Community | Screens exist with local data only |
-| Payments | Not switched on. Shown: **$4.99 a month** or **$29.99 a year**, 7 days free |
-| iPhone | No native usage module. Limits do not work on iPhone today |
-
-Key files: `App.tsx` (router), `src/context/MomiContext.tsx` (state), `src/screens/` (Flow, Screens, Permissions, Settings, Notifications), `src/notices.ts`, `src/push.ts`, `src/usage.ts`.
-
-## 2. Modes
-
-| Code | Working name | What it is | Price |
-|---|---|---|---|
-| `SOLO` | On my own | Limits and own progress (exists) | OPEN |
-| `TOGETHER` | Together | Two or more people compete and support each other (exists). This is the "compete with a friend or brother" idea | OPEN |
-| `SHAME` | Wall of Shame | Referee required; you are ranked publicly | Paid, same as SMART |
-| `SMART` | Smart Help | MOMI detects doom scrolling and helps you leave | Paid, same as SHAME |
-| `BET` | Bet against your discipline | You stake money on keeping your own limit | No base subscription; you pay when you break the limit |
-| `FAMILY` | Guardian and kid | Parent manages a child. **Comes much later** | OPEN |
-| `REFEREE` | Referee (a role, not a mode) | Watches and helps someone else | **Always free, never a paywall** |
-
-### Combining modes
-- `SOLO`, `TOGETHER`, `SHAME`, `SMART` can be on together. A person can pick several at sign-up or add them later.
-- `SHAME` and `SMART` share one subscription.
-- `BET` is exclusive: no referee, no other mode. Switching to it ends the other modes and their subscription. **Note:** the app cannot cancel a store subscription itself; it must send the user to the store's manage screen and confirm before switching.
-- A referee can also become a user, and keeps a referee view.
-
-## 3. Accounts and sign-up
-
-- [ ] **ACC-1** Sign in by email (code or magic link). Needs the backend (section 9).
-- [ ] **ACC-2** First question: "I'm here to be a referee" or "I'm here for me". Also offered on the login screen.
-- [ ] **ACC-3** Ask every person their name, referees included, so messages are personal ("Hey Alex, James scrolled for 4 hours").
-- [ ] **ACC-4** Separate, personalised onboarding for each mode.
-- [ ] **ACC-5** One account, many roles. Switching between my view and referee view is one tab or toggle. No logging out.
-- [ ] **ACC-6** Delete account and data from inside the app (required by both stores).
-
-## 4. Referee experience
-
-- [ ] **REF-1** Very short onboarding: name, email, accept invite. No usage permissions, no paywall.
-- [ ] **REF-2** Same premium UI and avatars.
-- [ ] **REF-3** Tabs: Home (the other person's stats), Notifications, Profile. Data shown is the other person's.
-- [ ] **REF-4** Tapping a notification opens the referee view for that person, whatever view was last open.
-- [ ] **REF-5** "Set up my own" entry in Profile; after that, keep an independent referee tab.
-- [ ] **REF-6** Referees can view the Wall of Shame.
-- [ ] **REF-7** The user can add, change, remove referees and have several.
-- [ ] **REF-8** The user can leave the referee model, manage themselves, or switch to Together, at any time from Settings.
-- [ ] **REF-9** The user still chooses whether blocking and pop-ups are on.
-
-## 5. Smart Help (`SMART`)
-
-Goal: tell healthy use from doom scrolling. This is **not** a time limit. Four hours on one long YouTube video is not doom scrolling.
-
-- [ ] **SM-1** Signals: how often each app is opened, phone pickups, session length, scroll frequency and rhythm, time between swipes, taps, which apps are opened longest and most often, time of day, typing or watching versus endless swiping.
-- [ ] **SM-2** A personal baseline learned per user; detect "out of control" relative to it.
-- [ ] **SM-3** Android: AccessibilityService with a guided, step-by-step permission screen.
-- [ ] **SM-4** Process on the device. Never collect message text, passwords or screen content; send only summary numbers.
-- [ ] **SM-5** Check-in that names the person and time ("Hey Alex, you've been scrolling for 45 minutes"). Replies must feel human, not yes/no. Examples: "Yes, I really want to keep scrolling" · "I'm tired and just want videos, but I feel guilty" · "I need help. Give me 5 more minutes".
-- [ ] **SM-6** Choose the help per person: nudge, friction, hard block, according to what has worked for them.
-- [ ] **SM-7** No full-screen overlay (owner strongly dislikes it). See section 6.
-- [ ] **SM-8** No referees are set up inside this mode. Community features stay available.
-- [ ] **SM-9** Start with clear rules (for example: feed app + more than N swipes a minute + 30 minutes). Add learning only after real data exists.
-
-**Store rules.** Google Play allows this use of accessibility only with an in-app prominent disclosure, affirmative consent and a Play Console declaration. MOMI must not set `isAccessibilityTool`. Actions must be fixed rules ("if X, do Y"); an AI deciding and acting on its own is prohibited. [Policy](https://support.google.com/googleplay/android-developer/answer/10964491?hl=en)
-
-**iPhone gap [!].** iOS has no equivalent of AccessibilityService. An app cannot watch swipes or behaviour inside other apps. The closest option is Apple's Screen Time API (Family Controls, DeviceActivity, ManagedSettings): time thresholds, app shields and limited interaction with them. It needs a special entitlement from Apple. **OPEN:** accept a simpler iPhone version.
-
-## 6. Leaving an app without full-screen overlays
-
-**OPEN:** pick one. Applies to Smart Help and, later, referee blocking (the current overlay stays until then).
-
-| Option | Idea | Note |
-|---|---|---|
-| A (suggested) | Small see-through bottom card; angry MOMI dances above the button, bottom right; app stays visible | Still uses the overlay permission |
-| B | Heads-up notification with the reply choices | Lightest; easy to ignore |
-| C | Floating MOMI bubble that grows angrier | Friendly; needs permission |
-| D | Short delay or breathing pause before the app opens again | Good friction |
-| E | "Get me out" button that goes to the home screen | Android accessibility only, on the user's tap |
-
-- [ ] **FR-1** Prototype A and D on Android. [ ] **FR-2** Define the iPhone equivalent (system shield).
-
-## 7. Wall of Shame (`SHAME`) and community
-
-- [ ] **WS-1** Entering this mode requires a referee and joins the wall automatically.
-- [ ] **WS-2** A Wall of Shame tab inside Community, visible to almost all users, referees included.
-- [ ] **WS-3** Rankings: most time overall · getting worse fastest · worst per app (TikTok and others).
-- [ ] **WS-4** Cards show avatar, XP, time wasted. Tapping opens that person's full stats.
-- [ ] **WS-5** Headlines match how bad it was, loud and funny ("Can you believe Alex scrolled for 55 minutes?").
-- [ ] **WS-6** Referees see their person's entry and can browse the rest.
-- [ ] **WS-7** Stopped reporting: after about 3 days with no data from someone who was reporting, tell the referee they have most likely deleted the app. Also for Family.
-- [ ] **WS-8** A wall post for that person, tone by history: kind if they had improved ("Alex left, but really improved"); harsh if not ("Alex's last record was 11 hours on TikTok, then deleted the app. What a loser.").
-
-**Required safeguards (stores will reject without them):**
-- [ ] **WS-S1** Clear opt-in that lists exactly what others will see, including the "left the app" post. Opt out at any time.
-- [ ] **WS-S2** Display names and avatars by default, not real names or emails.
-- [ ] **WS-S3** Report, block and moderation for user content.
-- [ ] **WS-S4** Strong language as an opt-in setting, adults only, with an age rating to match. **No slurs, ever.**
-- [ ] **WS-S5** Account deletion removes the person's entries. A phone can be off or offline, so say "stopped reporting", not "deleted", unless certain.
-
-## 8. Leaderboards, XP, friends, challenges
-
-Define the scoring before building. Not every board is visible to everyone.
-
-- [ ] **LB-1** Scopes: friend groups, regional, country, worldwide, challenges.
-- [ ] **LB-2** Rank on more than low screen time. Suggested: improvement against own baseline, reduction over time, streaks, limits kept, challenges won, XP.
-- [ ] **LB-3** Challenges with start, end, rules and XP reward.
-- [ ] **LB-4** Community chat.
-- [ ] **LB-5** Anti-cheating: server-side checks, penalise missing data, watch for clock changes.
-- [ ] **LB-6** Premium, professional design.
-
-Suggested starting score (**OPEN**): 40% improvement against own 14-day baseline, 30% limit kept, 20% streak, 10% challenges.
-
-## 9. Backend and data
-
-- [ ] **BE-1** API server in front of MongoDB. **The app must never hold database credentials.**
-- [ ] **BE-2** Secrets in environment variables, never in the repository.
-- [ ] **BE-3** Collections: users, roles, links (referee, group, family), dailyStats, appStats, leaderboards, challenges, messages, reports, stakes, subscriptions, feedback.
-- [ ] **BE-4** Daily sync per user and per app: minutes, opens, session lengths, limit, over or under.
-- [ ] **BE-5** Real push notifications to referees (replaces the mail app).
-- [ ] **BE-6** Silent-user job for WS-7.
-- [ ] **BE-7** Encryption, consent records, export and deletion.
-
-iPhone note: Apple's Screen Time framework does not hand raw per-app usage to the app for upload. Boards and referee reports on iPhone may only get "threshold reached" events. **Verify early**, because it affects sections 4, 7, 8 and 11.
-
-## 10. Bet against your discipline (`BET`)
-
-Words to show: "Do you really want to stop doom scrolling? Then bet against your behaviour. Prove you want it this badly."
-
-Intended flow:
-- [ ] **BET-1** Own onboarding; set the daily limit.
-- [ ] **BET-2** Pick a daily stake from fixed amounts: $1, $5, $10, $20, $50, $100. Cap **OPEN** ($100 or $200).
-- [ ] **BET-3** Confirm: "You will be charged this much each day you break your limit. Are you sure?"
-- [ ] **BET-4** Confirm again with totals if every day is lost: per week and per month.
-- [ ] **BET-5** Weekly billing: add up the lost days and round **down** to the nearest tier.
-- [ ] **BET-6** Home and the whole app switch to a stake layout: today's stake, money kept, money lost. Same styling.
-- [ ] **BET-7** No base subscription.
-
-| Daily stake | All 7 days lost | About 30 days lost |
-|---|---|---|
-| $1 | $7 | $30 |
-| $5 | $35 | $150 |
-| $10 | $70 | $300 |
-| $20 | $140 | $600 |
-| $50 | $350 | $1,500 |
-| $100 | $700 | $3,000 |
-| $200 | $1,400 | $6,000 |
-
-**[!] Do not build billing yet. The planned method will not work.**
-- A store subscription has a fixed price that the user agrees to. The app cannot move a user to a different tier by itself each week; a change needs the user to confirm a purchase.
-- Apple has no daily subscription (minimum 7 days).
-- Charging a penalty through in-app purchase, or outside it, may break store payment or real-money rules, and may raise gambling or consumer-law questions that differ by country. This has **not** been confirmed either way.
-
-Options to check with a lawyer and both stores:
-1. Prepaid stake credits bought as a one-off purchase and used up on lost days.
-2. Card or M-Pesa held by a payment provider outside the store (web sign-up), if rules allow.
-3. No money: stake XP, streaks or a public pledge.
-
-Also needed whichever is chosen: adults only, spending caps, cooling-off before raising a stake, pause or exit, disputes and refunds, proof of the breach, and what happens when tracking fails (never charge on missing data).
-
-## 11. Guardian and kid (`FAMILY`, later)
-
-- [ ] **FAM-1** Choosing Family offers two entries: **I'm the guardian** or **I'm the kid**.
-- [ ] **FAM-2** Link by email invite (preferred over a long code). Either side can go first.
-- [ ] **FAM-3** Guardian first: sign up, then either enter the email of a kid already set up, or set up the invite email the kid will use.
-- [ ] **FAM-4** Kid first (parent doing it): sign up, then either enter the guardian's email to invite, or use an existing invite.
-- [ ] **FAM-5** Guardian onboarding explains how it works and what they will see.
-- [ ] **FAM-6** Guardian dashboard: time per app, most used, opens, session lengths, trends. Very detailed analytics.
-- [ ] **FAM-7** Silence alert as in WS-7.
-- [ ] **FAM-S1** The child can see they are monitored. Verifiable parental consent; follow COPPA, GDPR-K, Kenya's Data Protection Act and both stores' rules for children. Kids never appear on public boards.
-
-## 12. Payments and ratings
-
-- [ ] **PAY-1** RevenueCat for `SHAME` + `SMART`. Current prices: $4.99 monthly, $29.99 yearly, 7 days free. Referees never see a paywall.
-- [ ] **PAY-2** Restore purchases and manage subscription.
-- [ ] **RT-1** Ask for ratings with the official in-app review prompt on each store.
-- [ ] **RT-2** Show store ratings in the app. Apple offers a public lookup; verify what Google Play allows before promising it.
-- [ ] **RT-3** Sharing: share cards for streaks, ranks and results.
-- [ ] **FB-1** Feedback as a chat, where the user sees what they sent and any replies.
-
-## 13. Profile / menu and build order
-
-- [ ] **NAV-1** Profile holds: modes on/off, referees, groups, family, switch view, subscription, feedback, privacy, delete account.
-
-| Phase | Delivers | IDs |
-|---|---|---|
-| 0 | Decisions; legal and store checks for BET, SHAME, iPhone | section 14 |
-| 1 | Backend, accounts, sync | BE, ACC |
-| 2 | Referee experience and push | REF |
-| 3 | Feedback, ratings, payments | FB, RT, PAY |
-| 4 | Leaderboards, then Wall of Shame | LB, WS |
-| 5 | Smart Help and new friction (Android, then iPhone version) | SM, FR |
-| 6 | Bet, only if cleared | BET |
-| 7 | Family | FAM |
-
-Start the Apple Family Controls entitlement request in phase 0.
-
-## 14. Open decisions for the owner
-
-| # | Question | Suggestion |
-|---|---|---|
-| D1 | Are On my own and Together free or paid? | Free, to bring people in |
-| D2 | Is a referee still optional in the other modes? | Yes; required only for Wall of Shame |
-| D3 | Friction style (section 6) | A, plus D |
-| D4 | Accept a simpler iPhone Smart Help? | Yes, there is no alternative |
-| D5 | Bet money method | Settle with legal and stores first |
-| D6 | Stake cap | Start at $50 |
-| D7 | Scoring formula | Section 8 |
-| D8 | Strong language on the wall | Opt-in, adults only |
-| D9 | Final mode names | Smart Help, Wall of Shame, Bet on Me, Family |
-
-## 15. Change log
-
-| Date | IDs | Change | Tested |
-|---|---|---|---|
-| 2026-12-27 | all | First draft of this plan. No code changed | n/a |
-| 2026-12-28 | UI fix | Years card: unit centred on number, tighter spacing. Home: title back to "Who’s stealing your time today", clouds and mist removed. Outline bell. Files: Flow.tsx, Screens.tsx, Header.tsx | Type check only; not run on a device |
-| 2026-12-28 | AVATARS | 12 animated friends (deer, hippo, lion, bear, peacock, octopus, panda, monkey, polar bear, owl, fox, locked) from the owner's sheets, on Momi's rig and moods. Library: `src/components/avatars.ts`, use `<Momi mood="fox.happy">`. One drawing + rig per file in `friends/` (two copies: `public/`, Android assets), engine in `momi.html`. Edit profile has a Momi / Friends switch; `locked` is in the library but not pickable. Other screens unchanged | Type check, web preview, browser frame checks; not run on a device. Left: sharper source art, device performance check |
-| 2026-12-28 | UI fix | Edit profile: Friends tab first and open by default, Momi is the 12th friend. Progress: the app chips filter the whole screen. Background circles removed. Left: match screenshots, referee screen | Not type checked, not run |
-| 2026-12-28 | UI, REF | Progress and referee progress screens cloned from the owner's screenshot (`src/screens/Progress.tsx`); one-app view shows only that app; referee screen opens from Progress; new background (`Sky.tsx`). Referee screen shows this phone's data only. Owner chose MongoDB for the backend (not started) | Not type checked, not run |
-| 2026-12-28 | UI, REF | Week and referee screens matched to the owner's screenshots: aligned gridlined chart, green trophy, last-week comparison, "Great progress", verified-style day badges, own calendar for past days, app list scrolls after 3, send button removed (old: "Send to my referee" email). Automatic sending is NOT built. Files: Progress.tsx, Art.tsx, Habits.tsx | Type check and web preview with sample data; not run on a device |
-| 2026-12-29 | UI | Community and its leaderboard matched to the owner's screenshot (`src/screens/Community.tsx`); smaller app usage text on the referee screen. No member count, partner or rankings until the server exists. Profile not touched | Type check and web preview with sample data; not run on a device |
-
-## Appendix: the owner's original brief, in their words
+## Brief 1: 27 December 2026
 
 Dictated, so some words are garbled. One slur has been removed. If this appendix and the plan disagree, ask the owner.
 

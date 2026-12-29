@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 export type Day = { apps: Record<string, number>; limit: number; limits: Record<string, number>; off: boolean };
 export type Log = Record<string, Day>;
 

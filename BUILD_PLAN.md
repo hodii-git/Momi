@@ -1,0 +1,345 @@
+# MOMI Build Plan
+
+The single source of truth for what MOMI is becoming, for developers and AI agents. Version 2, 29 December 2026, written against `main` at `ffbf590`. It replaces `docs/MOMI_BUILD_PLAN.md`.
+
+## 0. How to work from this file
+
+1. Read sections 0 to 5, then **only your task's row** and the files it names.
+2. **One task per session.** Take the lowest-numbered `[ ]` task whose "Needs" are all `[x]`. If it turns out too big, split it into new rows and do the first.
+3. Status: `[ ]` not started · `[~]` in progress (say where you stopped) · `[x]` done and tested · `[!]` blocked (say why) · `[-]` dropped (say why).
+4. In the same commit as the code: update the status and add one line to the change log (section 10) with the task ID, files, how it was tested and what is left.
+5. Do not tick anything you have not run. Say "untested".
+6. Items in section 9 belong to the owner. Do not decide them.
+7. Push to `main` when the task is done and checked, unless the owner says not to. Each push builds an APK. (Changed 29 December 2026; before, push only when asked.)
+8. Never print or read in full `momi.html` or `friends/*.js`: they hold images as very long lines and will use up your context. Search them instead. `momi.html` and `friends/` exist twice (`public/` and `modules/momi-usage/android/src/main/assets/`); keep the copies identical.
+9. Checks before finishing: `npx tsc --noEmit`; screens with `npx expo export --platform web` (the web build uses sample usage data); native changes need the APK build.
+
+## 1. The product
+
+- **Two kinds of account.** A **user** tracks their own screen time and pays. A **referee** only watches someone and never pays.
+- **A user picks:** *On my own*, *Together* (compete and support each other) or *With a referee*. Together and With a referee **cannot be passed without an email**.
+- **Community tab:** friends, leaderboards (friends, region, country, worldwide), daily, weekly and annual challenges, stars and badges, chat, and the **Wall of Shame**.
+- **Wall of Shame is give-and-get.** You see other people only if you opt in to share your own stats. You can opt out at any time. What it shows is what a referee would get.
+- **Price:** monthly or annual subscription. Today's screen shows $4.99 a month, $29.99 a year, 7 days free.
+
+**Removed on 29 December 2026. Do not build:** Bet against your discipline, Smart Help (watching how you scroll, AI analysis, its check-in prompts and the overlay replacements) and Guardian/kid. The current stop screen stays as it is.
+
+## 2. What exists today
+
+| Area | State at `ffbf590` |
+|---|---|
+| Stack | Expo 58, React Native 0.88, TypeScript; Android module `modules/momi-usage` (Kotlin); no tests |
+| Sign-up order | Welcome → 10 questions → projection → mode → limits → your year → referee email (skipped for On my own) → permissions → paywall |
+| Accounts | None. "Log in" only reopens what is on the phone |
+| Data | On the phone, `AsyncStorage` key `momi.v2`. Daily history in `state.log` (`src/history.ts`) |
+| Server | None. MongoDB chosen, not started |
+| Referee | Just an email; invites open the mail app. Email required only for With a referee |
+| Referee screen | `PersonProgress` in `Progress.tsx` takes a `Subject`; shows this phone's own data |
+| Community | Designed screens with placeholders; ranks you against your goal and old habit |
+| Payments | Not connected. 7-day trial counted on the phone, then a lock screen that cannot sell |
+| Notifications | Local only |
+| Avatars | Momi and 11 animated friends (`src/components/avatars.ts`) |
+| iPhone | No native module; limits do not work |
+
+**Files.** `App.tsx` router (screens are numbers, see `ScreenId` in `src/types.ts`) · `src/context/MomiContext.tsx` state, navigation, Back · `src/screens/` Flow (questions, projection, plan, paywall), Screens (welcome, mode, limits, referee, home), Permissions, Progress, Community, Settings, Notifications · `src/notices.ts`, `src/push.ts`, `src/usage.ts`, `src/store.ts`.
+
+## 3. Sign-up flows
+
+**User:** Welcome → **role** → existing questions → projection → mode → limits → your year → **sign in** → partner or referee email (required; skipped for On my own) → permissions → paywall with trial.
+
+**Referee:** Welcome → **role** → sign in → name → accept invite → allow notifications → referee home. No usage permissions, no paywall.
+
+A referee can later track their own time and keeps a referee view, one tap apart, no logging out. A user can add, change or remove referees and change mode in Settings.
+
+## 4. Strategy
+
+1. **Server first.** Nothing social works until data leaves the phone.
+2. **Order:** accounts and sync (1) → referees and push (2) → subscription (3) → community (4) → feedback and chat (5) → release and iPhone (6). The Apple entitlement request (P6-05) should be sent early.
+3. **The app never talks to MongoDB directly** and never holds database credentials. It calls our API over HTTPS. Secrets live in the server's environment, never in Git.
+4. **Offline first.** Limits keep working with no network; the phone uploads later.
+5. **The server decides** who may see what, scores, awards and subscription state. Never trust the app for these.
+6. **Each phase ends usable.** Do not start a phase's screens before its routes work.
+
+## 5. Rules for shared data
+
+- Sign-up says plainly that stats are saved on our server. Never tell users their data stays on the phone once sync ships.
+- Public screens show display name and avatar, not email or real name.
+- Opt-ins are off by default and reversible. Account deletion removes the person from every collection and board.
+- Report and block before any public content. No slurs anywhere. Strong language only as in D-6.
+- A phone that is off looks like a deleted app: say "stopped reporting".
+
+## 6. Data model (MongoDB)
+
+| Collection | Holds | Key rule |
+|---|---|---|
+| users | email, name, display name, avatar, role, time zone, country, region, trial start | unique email |
+| loginCodes, sessions | code hash and expiry; token hash | expire by themselves |
+| links | from, to (or invited email), type referee/partner/friend, status | one per pair and type |
+| days | user, local date, minutes per app, limit, per-app limits, off day, received at | unique user + date |
+| devices | user, push token | |
+| consents | user, wall, boards, text version, time | append only |
+| boards | scope, place, period, metric, ranked rows | rebuilt until closed |
+| challenges, entries | kind daily/weekly/annual, dates, rule; who joined | one entry per person |
+| awards | user, board or challenge, rank, period, stats at the time | never edited |
+| reports, blocks, messages, feedback | moderation and chat | |
+| subscriptions | user, plan, state, expiry | written by webhook only |
+
+## 7. Ranking
+
+Not only the lowest time. Boards offer: least time (default for friends), most improved against the person's own 14-day average, and longest streak. A day with no data does not count as zero, and someone with missing days is left out of that period's ranking. Periods use each person's own time zone.
+
+## 8. Tasks
+
+### Phase 1A: Server skeleton and MongoDB
+
+Nothing in the app changes yet.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P1-01 | [ ] | Create the `server/` project: Node 22, TypeScript, Fastify, `GET /health` | server/ | `npm run dev` answers /health | none |
+| P1-02 | [ ] | Keep the app build blind to the server: exclude `server/` from the root tsconfig and Metro | tsconfig.json, metro config | Root type check and APK build still pass | P1-01 |
+| P1-03 | [ ] | Read settings from environment variables; add `.env.example`; ignore `.env` | server/src/env.ts, .gitignore | Server refuses to start and names the missing variable | P1-01 |
+| P1-04 | [ ] | MongoDB connection with the official driver; /health reports database state | server/src/db.ts | Connects to the owner's Atlas cluster | P1-03, O-1 |
+| P1-05 | [ ] | Types for every collection in section 6 | server/src/models.ts | Type check passes | P1-01 |
+| P1-06 | [ ] | Create indexes (unique email, unique user+date) at start-up | server/src/db.ts | Indexes exist; running twice is harmless | P1-04, P1-05 |
+| P1-07 | [ ] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
+| P1-08 | [ ] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
+| P1-09 | [ ] | Workflow that type checks and tests the server on each push | .github/workflows/server.yml | Green run | P1-08 |
+| P1-10 | [ ] | Deploy the server and write the steps down | server/README.md | /health is reachable over HTTPS | P1-04, O-2 |
+
+### Phase 1B: Accounts
+
+Sign-in is by a 6-digit email code. No passwords.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P1-11 | [ ] | `POST /auth/code`: make a code, store only its hash, 10-minute expiry, send by email | server/src/routes/auth.ts, mail.ts | Code arrives in a real inbox | P1-06, P1-07, O-3 |
+| P1-12 | [ ] | `POST /auth/verify`: check the code, create the user if new, return a session token | server/src/routes/auth.ts | Tests: right, wrong, expired, reused | P1-11 |
+| P1-13 | [ ] | Rate limits and attempt limits on both auth routes | server/src/routes/auth.ts | Sixth wrong try is refused | P1-12 |
+| P1-14 | [ ] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-12 |
+| P1-15 | [ ] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
+| P1-16 | [ ] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-10 |
+| P1-17 | [ ] | Sign-in screen: enter email, enter code, resend | src/screens/Account.tsx, App.tsx | Works on a real phone | P1-12, P1-16 |
+| P1-18 | [ ] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-17 |
+| P1-19 | [ ] | Existing installs: ask to sign in once, keep all local history and the trial dates | MomiContext.tsx, store.ts | Upgrade over the old APK loses nothing | P1-18 |
+| P1-20 | [ ] | Make "Log in" on the welcome screen use real sign-in and restore the profile | src/screens/Screens.tsx | A new phone gets the profile back | P1-18 |
+| P1-21 | [ ] | Log out clears the token; "Erase everything" also calls `DELETE /me` after confirming | src/screens/Settings.tsx | Server account is gone | P1-15, P1-18 |
+
+### Phase 1C: Sync
+
+The phone stays the source of the measurements. The server keeps a copy.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P1-22 | [ ] | `PUT /stats/days`: save up to 31 days (per app minutes, limit, limits, off day), safe to repeat | server/src/routes/stats.ts | Sending twice makes no duplicates | P1-14 |
+| P1-23 | [ ] | Refuse impossible values (over 1440 minutes a day, future dates) and record server time | server/src/routes/stats.ts | Tests pass | P1-22 |
+| P1-24 | [ ] | Upload `state.log` changes when the app opens and when usage refreshes | src/sync.ts, MomiContext.tsx | Today appears in the database | P1-18, P1-22 |
+| P1-25 | [ ] | Retry queue for offline days | src/sync.ts | Days offline arrive later | P1-24 |
+| P1-26 | [ ] | Background upload so the referee hears even when MOMI is closed | modules/momi-usage (LimitService.kt) | Data arrives with the app closed for a day | P1-25 |
+| P1-27 | [ ] | `GET /stats/days` and restore history on a new phone | stats.ts, src/sync.ts | Streaks return after reinstall | P1-22, P1-20 |
+| P1-28 | [ ] | Replace every "stays on this phone / nothing is uploaded" text with the truth: what is saved, who sees it, how to delete | Settings.tsx (privacy, log out, erase); search for "this phone" | No false claim left | P1-24 |
+| P1-29 | [ ] | Write the privacy policy page and link it in the app and at sign-up | server/public/privacy.html, Settings.tsx | Link opens; owner approves wording | P1-28 |
+
+### Phase 2A: Choosing a role at sign-up
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P2-01 | [ ] | Add `role` (`user` or `referee`) to app state (existing installs are `user`) | src/types.ts, MomiContext.tsx | Type check passes | P1-18 |
+| P2-02 | [ ] | New screen after "Sign up": "I'm here for my own screen time" or "I'm a referee" | src/screens/Role.tsx, App.tsx | Choice is saved and sent to the server | P2-01 |
+| P2-03 | [ ] | Teach Back about the new screens (the order is written twice: `turnBack` and `goBack`) | MomiContext.tsx | Hardware Back walks both flows correctly | P2-02 |
+| P2-04 | [ ] | Also offer "I'm a referee" on the log-in screen | Account.tsx | Reaches the referee flow | P2-02 |
+
+### Phase 2B: Normal user onboarding
+
+Keep today's flow. Only add what is listed.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P2-05 | [ ] | Add sign-in to the flow, before the partner or referee email step (before permissions for On my own) | Screens.tsx, MomiContext.tsx | A new user ends signed in | P1-17, P2-02 |
+| P2-06 | [ ] | Make an email required for **Together** as well as **With a referee**; no way past without a valid one | Screens.tsx (Screen4Referee, ScreenPlan) | Continue stays off until valid; On my own still skips | none |
+| P2-07 | [ ] | Word the email screen for each choice (partner or referee) | Screens.tsx | Both read correctly | P2-06 |
+| P2-08 | [ ] | Same rule in Settings: switching to Together or referee asks for the email | Settings.tsx | Cannot save without it | P2-06 |
+
+### Phase 2C: Links and invites
+
+A link joins two accounts: `referee` or `partner`.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P2-09 | [ ] | `POST /links`: invite by email, status `pending`, send the invite email | server/src/routes/links.ts | Invite arrives | P1-14 |
+| P2-10 | [ ] | Accept, decline, remove; only the two people involved may act | links.ts | Tests cover a stranger being refused | P2-09 |
+| P2-11 | [ ] | `GET /links`, and match pending invites when the invited email signs up | links.ts, auth.ts | Invite waits for them | P2-09 |
+| P2-12 | [ ] | App: send the invite through the server instead of opening the mail app | Screens.tsx, Settings.tsx | No mail app opens | P2-09, P1-16 |
+| P2-13 | [ ] | Show pending or accepted, resend, remove | Settings.tsx | States match the server | P2-10, P2-12 |
+| P2-14 | [ ] | Allow several referees | types.ts, Settings.tsx | Add and remove two | P2-13 |
+
+### Phase 2D: Referee onboarding and screens
+
+Short: email, name, accept invite, allow notifications. No usage permissions, no paywall.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P2-15 | [ ] | Referee flow: sign in, then name | src/screens/RefereeFlow.tsx | No mode, limit, permission or paywall screen appears | P2-02, P1-17 |
+| P2-16 | [ ] | Invite step: show pending invites; accept or decline; friendly empty state | RefereeFlow.tsx | Accepting opens referee home | P2-11, P2-15 |
+| P2-17 | [ ] | `GET /people/:id/week`, allowed only with an accepted link | server/src/routes/people.ts | Tests cover refusal | P2-10, P1-22 |
+| P2-18 | [ ] | App: build a `Subject` from that route (type is in Progress.tsx) | src/api/subject.ts | Returns seven days per app | P2-17 |
+| P2-19 | [ ] | Referee home: pass the Subject to `PersonProgress` | Progress.tsx, App.tsx | Shows the other person's real data | P2-18 |
+| P2-20 | [ ] | Switch between several people | Progress.tsx | Picker works | P2-19 |
+| P2-21 | [ ] | Referee tab bar: Home, Notifications, Profile (plus Community as decided in D-4) | BottomTabBar.tsx | No user-only screens reachable | P2-19 |
+| P2-22 | [ ] | Referee profile: name, avatar, people, delete account | Settings.tsx | No limit or blocking settings | P2-21 |
+| P2-23 | [ ] | "Track my own screen time" in referee profile runs user onboarding and keeps the referee tab | MomiContext.tsx, BottomTabBar.tsx | One tap switches view, no log out | P2-21 |
+
+### Phase 2E: Push notifications and reports
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P2-24 | [ ] | Set up Firebase and Expo push for Android | app.json, server/README.md | A test push arrives | O-4 |
+| P2-25 | [ ] | Save the device push token on the server; remove it at log out | src/push.ts, server/src/routes/devices.ts | Token stored | P2-24, P1-14 |
+| P2-26 | [ ] | Server function that sends a push and drops dead tokens | server/src/push.ts | Test with a fake sender | P2-25 |
+| P2-27 | [ ] | Tell the referee when a person goes over the limit (once a day) | stats.ts, server/src/push.ts | Push names the person and the time | P2-26, P2-10 |
+| P2-28 | [ ] | Daily and weekly summary to referees | server/src/jobs/summary.ts | Sent once per period in their time zone | P2-26 |
+| P2-29 | [ ] | Tapping a push opens the referee view of that person, whatever view was last open | src/push.ts, App.tsx | Works with the app closed | P2-27, P2-19 |
+| P2-30 | [ ] | Silent for 3 days: tell the referee the person has stopped reporting | server/src/jobs/silent.ts | Says "stopped reporting", not "deleted" | P2-26 |
+| P2-31 | [ ] | Update "How MOMI works" and notices that still mention the email app | Settings.tsx, notices.ts | No mention left | P2-27 |
+
+### Phase 3: Subscription
+
+Everyone who tracks their own screen time pays. Referee-only accounts never see a paywall.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P3-01 | [ ] | RevenueCat and Play products: monthly and annual | server/README.md | Products load in a test build | O-5 |
+| P3-02 | [ ] | Add the RevenueCat library; identify it with our `userId` | package.json, src/billing.ts | Build passes | P3-01, P1-18 |
+| P3-03 | [ ] | Paywall shows real store prices and buys | Flow.tsx (ScreenPaywall) | Test purchase unlocks | P3-02 |
+| P3-04 | [ ] | Lock after the 7-day trial unless subscribed | MomiContext.tsx (`locked`) | Expired locks, subscribed does not | P3-03 |
+| P3-05 | [ ] | Restore purchases and manage subscription | Settings.tsx | Restore works after reinstall | P3-03 |
+| P3-06 | [ ] | RevenueCat webhook keeps subscription state on the server | server/src/routes/billing.ts | Signature checked; state updates | P3-01 |
+| P3-07 | [ ] | Skip every paywall and trial notice for referee-only accounts | MomiContext.tsx, notices.ts, store.ts | Referee never sees one | P2-15, P3-04 |
+| P3-08 | [ ] | The trial cannot be restarted by reinstalling or signing in again | server/src/routes/me.ts | Server keeps the first trial date | P1-19 |
+
+### Phase 4A: Sharing consent
+
+Build this before anything public.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P4-01 | [ ] | Consent record: wall on/off, leaderboards on/off, time, text version | server/src/routes/consent.ts | Every change is kept | P1-14 |
+| P4-02 | [ ] | Public profile: display name and avatar only; name filter | me.ts | No email or real name leaves the server | P1-14 |
+| P4-03 | [ ] | Opt-in screen listing exactly what others will see | src/screens/Consent.tsx | Nothing is pre-ticked | P4-01 |
+| P4-04 | [ ] | Opt out: remove their wall entries at once and close the wall to them | consent.ts, Settings.tsx | Disappears immediately | P4-03 |
+| P4-05 | [ ] | Community data (country, region) asked once, optional, editable | Consent.tsx, me.ts | Saved | P4-02 |
+
+### Phase 4B: Friends and leaderboards
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P4-06 | [ ] | Friend invite, accept, remove (link type `friend`) | links.ts | Tests pass | P2-10 |
+| P4-07 | [ ] | Score functions: least time, most improved against own 14-day average, streak | server/src/score.ts | Unit tests including missing days | P1-22 |
+| P4-08 | [ ] | Daily job that builds boards for day, week, year; a day closes 48 hours late | server/src/jobs/boards.ts | Same input gives same board | P4-07, P4-01 |
+| P4-09 | [ ] | `GET /boards` for friends, region, country, worldwide, paged, with "my rank" | server/src/routes/boards.ts | Only opted-in people appear | P4-08 |
+| P4-10 | [ ] | Leaderboard screen with scope and period tabs | Community.tsx (Screen7Leaderboard) | Real data; placeholders gone | P4-09 |
+| P4-11 | [ ] | Friends screen: add, list, ranked by least time | src/screens/Friends.tsx | Works on two phones | P4-06, P4-09 |
+| P4-12 | [ ] | Loading, empty and offline states | Community.tsx | No blank screen | P4-10 |
+
+### Phase 4C: Challenges
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P4-13 | [ ] | Challenge model: daily, weekly, annual; start, end, rule | models.ts, server/src/routes/challenges.ts | List returns current ones | P4-07 |
+| P4-14 | [ ] | Job that opens the next daily, weekly and annual challenges | server/src/jobs/challenges.ts | Runs twice without duplicates | P4-13 |
+| P4-15 | [ ] | Join and leave (joining is always optional) | challenges.ts | Tests pass | P4-13, P4-01 |
+| P4-16 | [ ] | Progress and ranking inside a challenge | challenges.ts | Matches test data | P4-15 |
+| P4-17 | [ ] | Challenge list and join button on Community | Community.tsx | Replaces the fixed "7-Day Focus" card | P4-16 |
+| P4-18 | [ ] | Challenge detail: rules, time left, my progress, top 3 | src/screens/Challenge.tsx | Real data | P4-17 |
+
+### Phase 4D: Stars and badges
+
+A top-3 finish is kept for good.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P4-19 | [ ] | When a board or challenge closes, save one award per top-3 person: what, rank, period, their stats then | server/src/jobs/awards.ts | Never changes later; no duplicates | P4-08, P4-16 |
+| P4-20 | [ ] | `GET /awards` for me and for a public profile | server/src/routes/awards.ts | Returns the saved stats | P4-19 |
+| P4-21 | [ ] | Stars and badges on the profile | Settings.tsx, Art.tsx | Count matches the server | P4-20 |
+| P4-22 | [ ] | Award detail: which challenge or board, when, rank and stats | src/screens/Award.tsx | All four shown | P4-21 |
+| P4-23 | [ ] | Push when someone wins | awards.ts | Arrives once | P4-19, P2-26 |
+
+### Phase 4E: Wall of Shame
+
+A section inside Community. You see it only if you share.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P4-24 | [ ] | `GET /wall`: most time, getting worse fastest, worst per app; refuse anyone not opted in | server/src/routes/wall.ts | Test: opted out gets 403 | P4-01, P4-07 |
+| P4-25 | [ ] | Wall section in Community with a locked state that leads to opt-in | Community.tsx, src/screens/Wall.tsx | No data loads before opt-in | P4-24, P4-03 |
+| P4-26 | [ ] | Entry card: avatar, name, XP, time wasted; tap for that person's shared stats | Wall.tsx | Shows only what a referee would get | P4-25 |
+| P4-27 | [ ] | Headlines that match how bad it was; no slurs | server/src/headlines.ts | Owner approves the list | P4-24 |
+| P4-28 | [ ] | Report and block a person | server/src/routes/moderation.ts, Wall.tsx | Blocked people vanish both ways | P4-26 |
+| P4-29 | [ ] | Review queue for reports and a way to remove someone | server/src/routes/admin.ts | Owner can act on a report | P4-28 |
+| P4-30 | [ ] | "Left the app" post for an opted-in person silent for 3 days: kind if they had improved | server/src/jobs/silent.ts | Covered by the consent text; says "stopped reporting" | P2-30, P4-24 |
+
+### Phase 5: Feedback, ratings, sharing, community chat
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P5-01 | [ ] | Feedback as a chat: send, see own messages and replies | server/src/routes/feedback.ts, src/screens/Feedback.tsx | Round trip works | P1-14 |
+| P5-02 | [ ] | Owner can list feedback and reply | server/src/routes/admin.ts | Reply shows in the app | P5-01 |
+| P5-03 | [ ] | Official in-app rating prompt after a good moment | src/rating.ts | Asked at most as the store allows | none |
+| P5-04 | [ ] | Show store rating in the app, only if the store permits a reliable source | server, Settings.tsx | Real number or nothing | O-6 |
+| P5-05 | [ ] | Share cards for streaks, ranks and awards | src/share.ts | Image shares from the phone | P4-21 |
+| P5-06 | [ ] | Community chat: messages API with rate limit | server/src/routes/chat.ts | Tests pass | P4-28 |
+| P5-07 | [ ] | Community chat screen with report and block | src/screens/Chat.tsx | Two phones talk | P5-06 |
+
+### Phase 6: Release and iPhone
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P6-01 | [ ] | Encrypted transport, access checks and rate limits reviewed on every route | server/ | Written checklist, no open item | Phases 1-5 |
+| P6-02 | [ ] | Database backups and error logging without personal data | server/ | A restore has been tried | P1-10 |
+| P6-03 | [ ] | Play Console: data safety form, account deletion link, permission declarations | docs/ | Accepted | P1-29 |
+| P6-04 | [ ] | Test the whole app on a low and a mid Android phone (animated avatars included) | n/a | Findings logged | Phases 1-5 |
+| P6-05 | [ ] | Ask Apple for the Family Controls entitlement (start early) | n/a | Request sent | O-7 |
+| P6-06 | [ ] | iPhone spike: what can be blocked and measured with Screen Time APIs, and uploaded | docs/IPHONE.md | Yes/no per feature | P6-05 |
+| P6-07 | [ ] | iPhone native module, split into tasks after the spike | modules/momi-usage/ios | New tasks written | P6-06 |
+
+### Owner's jobs (agents cannot do these)
+
+| ID | Status | Needed from the owner |
+|---|---|---|
+| O-1 | [ ] | MongoDB Atlas cluster and connection string |
+| O-2 | [ ] | Server hosting account (for example Render, Railway or Fly) |
+| O-3 | [ ] | Email sending account and domain (for sign-in codes and invites) |
+| O-4 | [ ] | Firebase project for Android push |
+| O-5 | [ ] | Google Play Console and RevenueCat accounts |
+| O-6 | [ ] | Say whether showing the store rating is still wanted if no official source exists |
+| O-7 | [ ] | Apple developer account |
+
+Give keys to the server as environment variables. Never paste them into the repository or this file.
+
+## 9. Open decisions for the owner
+
+Build the suggestion only after the owner agrees.
+
+| # | Question | Suggestion | Blocks |
+|---|---|---|---|
+| D-1 | Keep $4.99 / $29.99 and the 7-day trial? | Keep | P3-01 |
+| D-2 | When do users sign in? | Just before the partner or referee email | P2-05 |
+| D-3 | Do leaderboards have their own opt-in, apart from the wall? | Yes | P4-01 |
+| D-4 | Can a referee-only account see Community and the wall? It has no stats to share | Leaderboards no, wall no, until they track their own time. The first brief said referees could view the wall | P2-21, P4-24 |
+| D-5 | What is a star and what is a badge? | A star per top-3 finish; one badge per board or challenge type | P4-19 |
+| D-6 | Strong language in wall headlines? | Opt-in, adults only | P4-27 |
+| D-7 | Minimum age? | 13; 18 for strong language | P4-03 |
+| D-8 | Must a Together partner also subscribe? | Yes, they track their own time | P3-07 |
+
+## 10. Change log
+
+| Date | IDs | Change | Tested |
+|---|---|---|---|
+| 2026-12-27 | all | First draft of this plan. No code changed | n/a |
+| 2026-12-28 | UI fix | Years card: unit centred on number, tighter spacing. Home: title back to "Who’s stealing your time today", clouds and mist removed. Outline bell. Files: Flow.tsx, Screens.tsx, Header.tsx | Type check only; not run on a device |
+| 2026-12-28 | AVATARS | 12 animated friends (deer, hippo, lion, bear, peacock, octopus, panda, monkey, polar bear, owl, fox, locked) from the owner's sheets, on Momi's rig and moods. Library: `src/components/avatars.ts`, use `<Momi mood="fox.happy">`. One drawing + rig per file in `friends/` (two copies: `public/`, Android assets), engine in `momi.html`. Edit profile has a Momi / Friends switch; `locked` is in the library but not pickable. Other screens unchanged | Type check, web preview, browser frame checks; not run on a device. Left: sharper source art, device performance check |
+| 2026-12-28 | UI fix | Edit profile: Friends tab first and open by default, Momi is the 12th friend. Progress: the app chips filter the whole screen. Background circles removed. Left: match screenshots, referee screen | Not type checked, not run |
+| 2026-12-28 | UI, REF | Progress and referee progress screens cloned from the owner's screenshot (`src/screens/Progress.tsx`); one-app view shows only that app; referee screen opens from Progress; new background (`Sky.tsx`). Referee screen shows this phone's data only. Owner chose MongoDB for the backend (not started) | Not type checked, not run |
+| 2026-12-28 | UI, REF | Week and referee screens matched to the owner's screenshots: aligned gridlined chart, green trophy, last-week comparison, "Great progress", verified-style day badges, own calendar for past days, app list scrolls after 3, send button removed (old: "Send to my referee" email). Automatic sending is NOT built. Files: Progress.tsx, Art.tsx, Habits.tsx | Type check and web preview with sample data; not run on a device |
+| 2026-12-29 | UI | Community and its leaderboard matched to the owner's screenshot (`src/screens/Community.tsx`); smaller app usage text on the referee screen. No member count, partner or rankings until the server exists. Profile not touched | Type check and web preview with sample data; not run on a device |
+| 2026-12-29 | PLAN | Version 2: moved to `BUILD_PLAN.md`; removed Bet, Smart Help (with its friction options) and Guardian/kid; every user pays except referee-only; email required for Together and referee; Wall of Shame is opt-in give-and-get (old: referee required, joined automatically); added awards and daily/weekly/annual challenges; MongoDB first; split into small tasks. Owner's words moved to `docs/OWNER_BRIEFS.md`. Pointer comments added to source files | Documents and comments only; type check |

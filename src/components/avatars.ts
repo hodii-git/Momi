@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /**
  * The avatar library. Every entry is alive: it runs on the same rig as Momi (momi.html).
  *

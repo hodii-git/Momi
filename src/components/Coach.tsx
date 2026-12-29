@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { StyleSheet } from 'react-native';
 import { won } from '../history';

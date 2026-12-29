@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { useRef, useState } from 'react';
 import { ScrollView, ScrollViewProps, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';

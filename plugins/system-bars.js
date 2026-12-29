@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 const { withAndroidStyles, AndroidConfig } = require('expo/config-plugins');
 
 // Stops Android laying a grey strip behind the navigation buttons, so the app's own colour shows there

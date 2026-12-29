@@ -1,3 +1,4 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { createContext, useContext, useState, useCallback, useRef, useEffect } from 'react';
 import { AppState as NativeState } from 'react-native';
 import Usage from '../../modules/momi-usage';
