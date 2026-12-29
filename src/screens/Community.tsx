@@ -1,5 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
@@ -13,6 +13,7 @@ import { Avatar, picture } from '../components/avatars';
 import { Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
+import { leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
 
 const INK = '#0C1A4B';
 const SOFT = '#35436C';
@@ -82,16 +83,46 @@ export const Screen10Community: React.FC = () => {
   );
 };
 
-/** The screen behind everything on Community. With no server yet, a person is ranked against their own goal and old habit. */
+const SCOPES: [BoardScope, string][] = [['friends', 'Friends'], ['region', 'Region'], ['country', 'Country'], ['world', 'World']];
+const PERIODS: [BoardPeriod, string][] = [['day', 'Day'], ['week', 'Week'], ['year', 'Year']];
+
+function Tabs<T extends string>({ items, value, onPick }: { items: [T, string][]; value: T; onPick: (v: T) => void }) {
+  return (
+    <View style={styles.tabs}>
+      {items.map(([key, label]) => (
+        <Press key={key} accessibilityRole="tab" accessibilityState={{ selected: key === value }} onPress={() => onPick(key)} style={[styles.tab, key === value && styles.tabOn]}>
+          <Text style={[styles.tabText, key === value && { color: '#FFFFFF' }]}>{label}</Text>
+        </Press>
+      ))}
+    </View>
+  );
+}
+
+/** Real rankings by average time a day, over the last closed day, week or year. */
 export const Screen7Leaderboard: React.FC = () => {
-  const { goTo, state } = useMomi();
-  const { totals, under } = useWeek();
+  const { goTo, state, set } = useMomi();
+  const { under } = useWeek();
   const me = picture(state.featuredCrewId);
-  const rows: { name: string; time: number; mood: Avatar }[] = [
-    { name: 'Your goal', time: state.dailyLimitMinutes, mood: 'owl' as Avatar },
-    { name: 'You', time: totals.length ? Math.round(totals.reduce((a, b) => a + b, 0) / totals.length) : 0, mood: me },
-    { name: 'Your old habit', time: Number(state.answers.hours || 4) * 60, mood: 'monkey' as Avatar },
-  ].sort((a, b) => a.time - b.time);
+  const [scope, setScope] = useState<BoardScope>('friends');
+  const [period, setPeriod] = useState<BoardPeriod>('week');
+  const [board, setBoard] = useState<BoardPage | null>(null);
+  const [note, setNote] = useState('Loading…');
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    let current = true;
+    setNote('Loading…');
+    leaderboard(scope, period, page).then((b) => {
+      if (!current) return;
+      setBoard((old) => (b && page && old ? { ...b, rows: [...old.rows, ...b.rows] } : b));
+      setNote(!b ? 'Switch leaderboards on to join.' : b.needsPlace ? 'Add your country and region to see this board.'
+        : b.total ? '' : 'No one is ranked here yet. A period is ranked two days after it ends.');
+    }).catch((e: Error) => { if (current) { setBoard(null); setNote(e.message); } });
+    return () => { current = false; };
+  }, [scope, period, page]);
+  const pick = (s: BoardScope, p: BoardPeriod) => { setBoard(null); setPage(0); setScope(s); setPeriod(p); };
+  const sharing = () => { set({ page: 'sharing' }); goTo(16); };
+  const rows = board?.rows ?? [];
+  const rival = rows.find((r) => !r.me);
   const contender = (mood: Avatar, color: string, label: string) => (
     <View style={{ alignItems: 'center', gap: 6 }}>
       <Text style={styles.crown}>👑</Text>
@@ -103,25 +134,34 @@ export const Screen7Leaderboard: React.FC = () => {
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={10} />}>
       <View>
         <Text style={styles.title}>{'Less scroll,\nmore life'}</Text>
-        <Text style={styles.sub}>{'Compete with your partner\nand reach the top!'}</Text>
+        <Text style={styles.sub}>{'Compete with your friends\nand reach the top!'}</Text>
       </View>
-      <View style={styles.versus}>
-        {contender(me, '#AEF5F7', 'You')}
-        <Text style={styles.vs}>VS</Text>
-        {contender('panda', '#FFE680', 'Your partner')}
-      </View>
+      {rival && (
+        <View style={styles.versus}>
+          {contender(me, '#AEF5F7', 'You')}
+          <Text style={styles.vs}>VS</Text>
+          {contender((rival.avatar || 'panda') as Avatar, '#FFE680', rival.name)}
+        </View>
+      )}
+      <Tabs items={SCOPES} value={scope} onPick={(s) => pick(s, period)} />
+      <Tabs items={PERIODS} value={period} onPick={(p) => pick(scope, p)} />
 
       <View style={styles.card}>
-        <Text style={[styles.head, { textAlign: 'center' }]}>Weekly Leaderboard</Text>
+        <Text style={[styles.head, { textAlign: 'center' }]}>Leaderboard</Text>
+        <Text style={[styles.small, { textAlign: 'center' }]}>Average time a day. Lower is better.</Text>
+        {!!note && <Text style={[styles.small, styles.note]}>{note}</Text>}
         {rows.map((r, i) => (
-          <Press key={r.name} onPress={() => goTo(9)} style={[styles.row, r.name === 'You' && styles.mine]}>
-            <Text style={[styles.rank, { color: ['#F0A000', '#00AFC4', '#E0662F'][i] }]}>{i + 1}</Text>
-            <Face mood={r.mood} size={32} color="#EAF9FC" />
-            <Text style={styles.rowName}>{r.name}</Text>
-            <Text style={styles.name}>{fmtMins(r.time)}</Text>
+          <Press key={i} onPress={() => r.me && goTo(9)} style={[styles.row, r.me && styles.mine]}>
+            <Text style={[styles.rank, { color: ['#F0A000', '#00AFC4', '#E0662F'][r.rank - 1] ?? SOFT }]}>{r.rank}</Text>
+            <Face mood={r.me ? me : ((r.avatar || 'panda') as Avatar)} size={32} color="#EAF9FC" />
+            <Text style={styles.rowName}>{r.me ? 'You' : r.name}</Text>
+            <Text style={styles.name}>{fmtMins(Math.round(r.value))}</Text>
           </Press>
         ))}
+        {!!board && rows.length < board.total && <Press onPress={() => setPage(page + 1)}><Text style={styles.more}>Show more</Text></Press>}
+        {!!board?.mine && !rows.some((r) => r.me) && <Text style={[styles.small, styles.note]}>{`You are number ${board.mine.rank} of ${board.total}`}</Text>}
       </View>
+      {!board?.sharing && <Press onPress={sharing} style={styles.share}><Ionicons name="eye-outline" size={20} color="#00AFC4" /><Text style={[styles.small, { flex: 1 }]}>Choose what you share</Text><Ionicons name="chevron-forward" size={20} color="#00AFC4" /></Press>}
 
       <View style={[styles.card, { gap: 12 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
@@ -164,6 +204,12 @@ const styles = StyleSheet.create({
   vs: { fontSize: 30, fontWeight: '900', color: INK },
   crown: { fontSize: 22, marginBottom: -12, zIndex: 1 },
   card,
+  tabs: { flexDirection: 'row', gap: 6, backgroundColor: '#EAF6F8', borderRadius: 20, padding: 4 },
+  tab: { flex: 1, paddingVertical: 8, borderRadius: 16, alignItems: 'center' },
+  tabOn: { backgroundColor: '#01C3CC' },
+  tabText: { fontSize: 13.5, fontWeight: '800', color: INK },
+  note: { textAlign: 'center', paddingVertical: 12 },
+  more: { textAlign: 'center', paddingVertical: 10, fontWeight: '800', color: '#009D9D' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 7, paddingHorizontal: 10, borderRadius: 14, marginTop: 4 },
   mine: { backgroundColor: '#DBF3FD' },
   rank: { width: 14, fontSize: 16, fontWeight: '900' },

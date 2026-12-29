@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import { ObjectId } from 'mongodb';
+import { buildApp } from '../src/app.ts';
 import { connect, ensureIndexes } from '../src/db.ts';
 import { buildBoards, closedPeriods, rank, removeFromBoards } from '../src/jobs/boards.ts';
 
@@ -39,6 +40,18 @@ test('boards hold only opted-in people, and opting out removes them', { skip: !u
   const count = await db.collection('boards').countDocuments({});
   await buildBoards(db, now);
   assert.equal(await db.collection('boards').countDocuments({}), count);
+  // The API: display names only, my own rank, and nobody who has since opted out
+  const app = buildApp(async () => db);
+  const made = await app.request('/accounts', { method: 'POST', body: JSON.stringify({ displayName: 'Viewer' }) }, { ip: '9.9.9.9' });
+  const { token } = (await made.json()) as { token: string };
+  await db.collection('users').updateOne({ _id: low }, { $set: { displayName: 'Low' } });
+  const read = async () => (await (await app.request('/boards?scope=world&period=day', { headers: { authorization: `Bearer ${token}` } })).json()) as { rows: { name: string }[]; mine: unknown; total: number };
+  const live = closedPeriods(new Date())[0].period;
+  await db.collection('boards').insertOne({ scope: 'world', place: '', period: live, metric: 'leastTime', rows: [{ userId: low, value: 10, rank: 1 }, { userId: high, value: 90, rank: 2 }] });
+  assert.deepEqual((await read()).rows.map((r) => r.name), ['Low']);
+  assert.equal((await read()).mine, null);
+  await db.collection('consents').insertOne({ userId: low, wall: false, boards: false, textVersion: '1', at: new Date() });
+  assert.equal((await read()).total, 0);
   await removeFromBoards(db, low);
   assert.deepEqual((await board())!.rows.map((r: { userId: ObjectId; rank: number }) => [String(r.userId), r.rank]), [[String(high), 1]]);
 });

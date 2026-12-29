@@ -90,6 +90,15 @@ export async function saveSharing({ wall, boards, displayName, country, region }
   if (!wall && !boards) { await consent(); await profile(); } else { await profile(); await consent(); }
 }
 
+export type BoardScope = 'friends' | 'region' | 'country' | 'world';
+export type BoardPeriod = 'day' | 'week' | 'year';
+export type BoardRow = { rank: number; value: number; name: string; avatar: string; me: boolean };
+export type BoardPage = { rows: BoardRow[]; mine: BoardRow | null; total: number; sharing: boolean; needsPlace: boolean };
+
+/** null when this build has no server or the phone has no account yet. */
+export const leaderboard = async (scope: BoardScope, period: BoardPeriod, page = 0) =>
+  API && (await readToken()) ? call<BoardPage>('GET', `/boards?scope=${scope}&period=${period}&page=${page}`) : null;
+
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');
   await dropToken();
