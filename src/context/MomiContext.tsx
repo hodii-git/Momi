@@ -4,6 +4,7 @@ import { AppState as NativeState } from 'react-native';
 import Usage from '../../modules/momi-usage';
 import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
+import { useSync } from '../sync';
 import { KNOWN, knownId, allGranted, usePermissions, useUsage, minutesOf } from '../usage';
 import { keyAgo } from '../history';
 import { deleteAccount } from '../api';
@@ -130,6 +131,8 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return { ...p, log };
     });
   }, [ready, usage, state.onboarded, state.apps, state.dailyLimitMinutes, state.appLimits, state.offDays]);
+
+  useSync(state.log, state.apps, ready && state.onboarded);
 
   const locked = expired(state.trialStart, state.lastSeen);
   const active = ready && state.onboarded && !locked && allGranted(perms);

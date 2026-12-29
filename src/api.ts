@@ -43,6 +43,13 @@ export async function ensureAccount(name: string, role: Role) {
   await saveToken(token);
 }
 
+/** True when the server is live and this phone has an account. */
+export const signedIn = async () => !!API && !!(await readToken());
+/** Up to 31 days at a time; sending a day again replaces it. */
+export async function putDays(days: object[]) {
+  for (let i = 0; i < days.length; i += 31) await call('PUT', '/stats/days', { days: days.slice(i, i + 31) });
+}
+
 export const readInvite = (token: string) => call<{ type: InviteType; from: string }>('GET', `/invites/${token}`);
 export const acceptInvite = (token: string) => call<{ type: InviteType; from: string }>('POST', `/invites/${token}/accept`);
 export const people = async () => (API && (await readToken()) ? call<Person[]>('GET', '/links') : []);
