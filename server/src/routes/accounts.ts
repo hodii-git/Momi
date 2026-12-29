@@ -5,11 +5,11 @@ import { hash, newToken, userOf } from '../auth.ts';
 import { ApiError, parse, readBody } from '../http.ts';
 import { limit } from '../limit.ts';
 import { collection } from '../models.ts';
-import { DisplayName } from '../names.ts';
+import { DisplayName, Place } from '../names.ts';
 import { consentOf } from './consent.ts';
 
 const Profile = z.object({
-  name: z.string().trim().max(30), displayName: DisplayName, avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60),
+  name: z.string().trim().max(30), displayName: DisplayName, avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60), country: Place, region: Place,
 }).partial().strict();
 
 const Id = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/) });

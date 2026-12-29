@@ -65,6 +65,26 @@ export const acceptInvite = (token: string) => call<{ type: InviteType; from: st
 export const people = async () => (API && (await readToken()) ? call<Person[]>('GET', '/links') : []);
 export const removePerson = (id: string) => call<void>('DELETE', `/links/${id}`);
 
+export type Sharing = { wall: boolean; boards: boolean; displayName: string; country: string; region: string };
+
+/** What this account shares now. An account that does not exist yet shares nothing. */
+export async function mySharing(): Promise<Sharing> {
+  if (!(await readToken())) return { wall: false, boards: false, displayName: '', country: '', region: '' };
+  const [me, consent] = await Promise.all([
+    call<{ displayName?: string; country?: string; region?: string }>('GET', '/me'),
+    call<{ wall: boolean; boards: boolean }>('GET', '/me/consent'),
+  ]);
+  return { wall: consent.wall, boards: consent.boards, displayName: me.displayName ?? '', country: me.country ?? '', region: me.region ?? '' };
+}
+
+export async function saveSharing({ wall, boards, displayName, country, region }: Sharing, who: { name: string; role: Role; avatar: string }) {
+  await ensureAccount(who.name, who.role);
+  const consent = () => call('PUT', '/me/consent', { wall, boards, textVersion: '1' });
+  const profile = () => call('PATCH', '/me', { avatar: who.avatar, country, region, ...(displayName && { displayName }) });
+  // Switching off goes first, so it holds even if the rest fails. Switching on goes last, once the name is accepted.
+  if (!wall && !boards) { await consent(); await profile(); } else { await profile(); await consent(); }
+}
+
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');
   await dropToken();

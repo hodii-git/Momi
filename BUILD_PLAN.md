@@ -246,9 +246,9 @@ Build this before anything public.
 |---|---|---|---|---|---|
 | P4-01 | [x] | Consent record: wall on/off, leaderboards on/off, time, text version | server/src/routes/consent.ts | Every change is kept | P1-14 |
 | P4-02 | [x] | Public profile: display name and avatar only; name filter | me.ts | No email or real name leaves the server | P1-14 |
-| P4-03 | [ ] | Opt-in screen listing exactly what others will see | src/screens/Consent.tsx | Nothing is pre-ticked | P4-01 |
+| P4-03 | [x] | Opt-in screen listing exactly what others will see | src/screens/Consent.tsx | Nothing is pre-ticked | P4-01 |
 | P4-04 | [ ] | Opt out: remove their wall entries at once and close the wall to them | consent.ts, Settings.tsx | Disappears immediately | P4-03 |
-| P4-05 | [ ] | Community data (country, region) asked once, optional, editable | Consent.tsx, me.ts | Saved | P4-02 |
+| P4-05 | [x] | Community data (country, region) asked once, optional, editable | Consent.tsx, me.ts | Saved | P4-02 |
 
 ### Phase 4B: Friends and leaderboards
 
@@ -349,17 +349,18 @@ Build the suggestion only after the owner agrees.
 | D-1 | Keep $4.99 / $29.99 and the 7-day trial? | Keep | P3-01 |
 | D-9 | With no email or sign-in, a new phone or reinstall starts a new account and loses history, links and awards. Add "Sign in with Google" later? | Yes, as optional backup | P1-27 |
 | D-10 | Is one tap on Share enough to continue, or must the other person accept first? | Sharing is enough | P2-06 |
-| D-3 | Do leaderboards have their own opt-in, apart from the wall? | Yes | P4-01 |
+| D-3 | **Decided 30 Dec (with D-7): yes, separate.** Do leaderboards have their own opt-in, apart from the wall? | Yes | P4-01 |
 | D-4 | Can a referee-only account see Community and the wall? It has no stats to share | Leaderboards no, wall no, until they track their own time. The first brief said referees could view the wall | P2-21, P4-24 |
 | D-5 | What is a star and what is a badge? | A star per top-3 finish; one badge per board or challenge type | P4-19 |
 | D-6 | Strong language in wall headlines? | Opt-in, adults only | P4-27 |
-| D-7 | Minimum age? | 13; 18 for strong language | P4-03 |
+| D-7 | **Decided 30 Dec (owner asked the agent to decide): 13 to share, 18 for strong language.** Minimum age? | 13; 18 for strong language | P4-03 |
 | D-8 | Must a Together partner also subscribe? | Yes, they track their own time | P3-07 |
 
 ## 10. Change log
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-30 | P4-03, P4-05 | "What you share" screen (Profile settings and Community): two switches, off by default, lists what others see, display name, country (prefilled from sign-up) and optional region. Under 13 cannot switch on (checked in the app only; age is self-declared). Files: src/screens/Consent.tsx, api.ts, Settings.tsx, Community.tsx, server names.ts, accounts.ts | 19 server tests; screen loaded on its own in a browser against a local server and MongoDB (save on, then off); Android bundle. The full web preview is blank at f9c776d too, cause not found. Not run on a phone |
 | 2026-12-30 | P4-06, P4-07 | Friend invites (`type: friend`, `GET /friends`, remove with `DELETE /links/:id`; friends are not in `/links` and see no usage) and score functions (`server/src/score.ts`; most improved needs 7 of the 14 earlier days; off days keep a streak, as in the app). Skipped P4-03 (waits on D-7) and P4-05 (same screen) | Server tests on a local MongoDB, type check. No screen uses these yet; not run on a phone |
 | 2026-12-30 | P4-01, P4-02 | `GET/PUT /me/consent` (append only, both off by default, removed with the account), `GET /profiles/:id` (display name and avatar only; self, linked or opted in), display name filter with `obscenity`. Files: server/src/routes/consent.ts, names.ts, accounts.ts, app.ts, test/consent.test.ts. The boards opt-in is stored separately as the task says; D-3 is still the owner's | 15 server tests on a local MongoDB, 25 app tests, type checks, Android bundle. No screen calls these yet (P4-03); not run on a phone |
 | 2026-12-27 | all | First draft of this plan. No code changed | n/a |

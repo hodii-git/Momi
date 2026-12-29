@@ -47,6 +47,10 @@ test('sharing consent and public profiles', { skip: !uri && 'set MONGODB_URI to 
   assert.equal((await sam.send('GET', profile)).status, 200); // linked people may see it
   assert.equal((await alex.send('PATCH', '/me', { displayName: 'fuck' })).status, 400);
 
+  assert.equal((await alex.send('PATCH', '/me', { country: 'Kenya', region: 'Nairobi' })).json.region, 'Nairobi');
+  assert.equal((await alex.send('PATCH', '/me', { region: '' })).json.region, '');
+  assert.deepEqual(Object.keys((await sam.send('GET', profile)).json), ['userId', 'displayName', 'avatar']);
+
   await alex.send('DELETE', '/me');
   assert.equal(await db.collection('consents').countDocuments({}), 0);
 });

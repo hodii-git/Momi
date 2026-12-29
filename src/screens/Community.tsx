@@ -31,7 +31,7 @@ const Face = ({ mood, size, color }: { mood: Avatar; size: number; color: string
 );
 
 export const Screen10Community: React.FC = () => {
-  const { goTo, state } = useMomi();
+  const { goTo, state, set } = useMomi();
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={5} right={
       <Press accessibilityLabel="Leaderboard" onPress={() => goTo(7)} style={styles.icon}><Ionicons name="people" size={28} color={INK} /></Press>} />}>
@@ -64,6 +64,12 @@ export const Screen10Community: React.FC = () => {
           <Text style={styles.small}>{`Stay under ${fmtMins(state.dailyLimitMinutes)} daily`}</Text>
         </View>
         <Ionicons name="chevron-forward" size={24} color="#6C4FD8" />
+      </Press>
+
+      <Press onPress={() => { set({ page: 'sharing' }); goTo(16); }} style={styles.share}>
+        <Ionicons name="eye-outline" size={20} color="#00AFC4" />
+        <Text style={[styles.small, { flex: 1 }]}>Choose what you share</Text>
+        <Ionicons name="chevron-forward" size={20} color="#00AFC4" />
       </Press>
 
       <View style={styles.trio}>
@@ -152,6 +158,7 @@ const styles = StyleSheet.create({
   head: { fontSize: 17, fontWeight: '800', color: INK },
   challenge: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22, backgroundColor: '#E9E2FD' },
   star: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#8B63E8', alignItems: 'center', justifyContent: 'center' },
+  share: { ...card, flexDirection: 'row', alignItems: 'center', gap: 10 },
   trio: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', minHeight: 126, marginHorizontal: -8 },
   versus: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   vs: { fontSize: 30, fontWeight: '900', color: INK },

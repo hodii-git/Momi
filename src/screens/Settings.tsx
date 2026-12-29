@@ -12,6 +12,7 @@ import { Press, Rise } from '../components/Motion';
 import { Page } from '../components/Page';
 import { RefreshScroll } from '../components/Refresh';
 import { FormPage, useDraft } from '../components/Form';
+import { Consent } from './Consent';
 import { Header, Bell } from '../components/Header';
 import { Confirm, Ask } from '../components/Confirm';
 import { PERMS, usePermissions } from '../usage';
@@ -70,6 +71,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       <Group title="Account" delay={160}>
         <Row icon="💎" title="Subscription" value={`${state.plan} plan selected`} onPress={() => open('plan')} />
         <Row icon="🤝" title="Referee" value={state.invited ? 'Invite shared' : 'No one yet'} onPress={() => open('referee')} />
+        <Row icon="👀" title="What you share" value="Leaderboards and Wall of Shame" onPress={() => open('sharing')} />
         <Row icon="🎯" title="My habits and goals" value="Your answers from sign up" onPress={() => open('habits')} />
       </Group>
       <Group title="App" delay={240}>
@@ -328,6 +330,7 @@ export const Settings: React.FC = () => {
     case 'reminder': return <Reminder />;
     case 'plan': return <Plan />;
     case 'referee': return <Referee />;
+    case 'sharing': return <Consent />;
     case 'pause': return (
       <Info title="Pause blocking">
         <Text style={styles.subtitle}>{paused ? `Paused until ${new Date(state.pausedUntil).toLocaleString()}` : 'The stop screen is active.'}</Text>

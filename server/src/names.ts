@@ -4,6 +4,9 @@ import { z } from 'zod';
 
 const matcher = new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers });
 
+/** A country or region, used to group the boards. Empty clears it. */
+export const Place = z.string().trim().max(60).refine((place) => !matcher.hasMatch(place), 'Choose a different place name.');
+
 export const DisplayName = z.string().trim().min(2).max(20)
   // Letters, numbers, spaces and a little punctuation: no room for an email, a link or invisible characters
   .regex(/^[\p{L}\p{M}\p{N} _'-]+$/u, 'Use letters, numbers, spaces, - _ or \'')
