@@ -133,7 +133,7 @@ The phone stays the source of the measurements. The server keeps a copy.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-22 | [ ] | `PUT /stats/days`: save up to 31 days (per app minutes, limit, limits, off day), safe to repeat | server/src/routes/stats.ts | Sending twice makes no duplicates | P1-14 |
+| P1-22 | [~] | `PUT /stats/days`: save up to 31 days (per app minutes, limit, limits, off day), safe to repeat | server/src/routes/stats.ts | Sending twice makes no duplicates (route and test written; test runs only in CI, not run locally) | P1-14 |
 | P1-23 | [ ] | Refuse impossible values (over 1440 minutes a day, future dates) and record server time | server/src/routes/stats.ts | Tests pass | P1-22 |
 | P1-24 | [ ] | Upload `state.log` changes when the app opens and when usage refreshes | src/sync.ts, MomiContext.tsx | Today appears in the database | P1-18, P1-22 |
 | P1-25 | [ ] | Retry queue for offline days | src/sync.ts | Days offline arrive later | P1-24 |
@@ -350,3 +350,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-29 | PLAN | Owner: no emails or codes. Invites are shared links, one person each. Old: email sign-in codes and a required referee email | Document only |
 | 2026-12-29 | P1-11 to P1-21 (part), P2-01 to P2-16 (part) | Role choice, referee sign-up and simple referee home (`RefereeFlow.tsx`), shared invite links instead of email, `momi://invite/` links, accounts without email (`src/api.ts`), server routes. The app uses the server only when `MOMI_API_URL` is set; until then invites share text with no link. P2-04 dropped: there is no log-in screen | Type checks, web screenshots, Android bundle. Not run on a device or against a live server |
 | 2026-12-29 | PLAN, P1-01, P1-13, P2 | Owner: serverless. API rewritten from a Fastify server to Netlify functions (Hono); limits counted in MongoDB. Netlify because Vercel's free plan is non-commercial. Onboarding kept as it was: Momi's speech cards added to the referee steps, invite link sits where the email box was | Local tests, function entry, web screenshots, Android bundle |
+| 2026-12-29 | P1-22 | `PUT /stats/days` (`server/src/routes/stats.ts`): up to 31 days, each replaced by user + date so repeats make no duplicates; shape checked with zod. Impossible values and future dates are P1-23, not done. Test added to `server/test/links.test.ts` | Type check passes; test not run locally (no MongoDB here), left for CI |

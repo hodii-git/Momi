@@ -43,6 +43,17 @@ test('accounts and invite links', { skip: !uri && 'set MONGODB_URI to run' }, as
   assert.equal((await james('GET', '/links')).json()[0].side, 'watching');
   assert.equal((await sam('DELETE', `/links/${mine.id}`)).statusCode, 404);
 
+  // Stats: saving twice makes one document per day, bad input is refused
+  const day = { date: '2026-12-28', apps: { 'com.tiktok': 120 }, limit: 60 };
+  assert.equal((await send('PUT', '/stats/days', { days: [day] })).statusCode, 401);
+  assert.equal((await alex('PUT', '/stats/days', { days: [] })).statusCode, 400);
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, date: 'yesterday' }] })).statusCode, 400);
+  assert.equal((await alex('PUT', '/stats/days', { days: [day, { ...day, apps: { 'com.tiktok': 5 } }] })).json().saved, 1);
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, apps: { 'com.tiktok': 90 } }] })).statusCode, 200);
+  const saved = await db.collection('days').find({}).toArray();
+  assert.equal(saved.length, 1);
+  assert.equal(saved[0].apps['com.tiktok'], 90);
+
   assert.equal((await james('DELETE', '/me')).statusCode, 204);
   assert.equal((await james('GET', '/me')).statusCode, 401);
   assert.deepEqual((await alex('GET', '/links')).json(), []);

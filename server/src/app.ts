@@ -5,6 +5,7 @@ import { ping } from './db.ts';
 import { handleErrors } from './http.ts';
 import { accountRoutes } from './routes/accounts.ts';
 import { linkRoutes } from './routes/links.ts';
+import { statsRoutes } from './routes/stats.ts';
 
 export type App = Hono<{ Bindings: { ip?: string } }>;
 export type GetDb = () => Promise<Db>;
@@ -18,5 +19,6 @@ export function buildApp(db: GetDb) {
   });
   accountRoutes(app, db);
   linkRoutes(app, db);
+  statsRoutes(app, db);
   return app;
 }
