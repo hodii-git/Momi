@@ -96,15 +96,15 @@ Nothing in the app changes yet.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-01 | [ ] | Create the `server/` project: Node 22, TypeScript, Fastify, `GET /health` | server/ | `npm run dev` answers /health | none |
-| P1-02 | [ ] | Keep the app build blind to the server: exclude `server/` from the root tsconfig and Metro | tsconfig.json, metro config | Root type check and APK build still pass | P1-01 |
-| P1-03 | [ ] | Read settings from environment variables; add `.env.example`; ignore `.env` | server/src/env.ts, .gitignore | Server refuses to start and names the missing variable | P1-01 |
-| P1-04 | [ ] | MongoDB connection with the official driver; /health reports database state | server/src/db.ts | Connects to the owner's Atlas cluster | P1-03, O-1 |
-| P1-05 | [ ] | Types for every collection in section 6 | server/src/models.ts | Type check passes | P1-01 |
-| P1-06 | [ ] | Create indexes (unique email, unique user+date) at start-up | server/src/db.ts | Indexes exist; running twice is harmless | P1-04, P1-05 |
-| P1-07 | [ ] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
-| P1-08 | [ ] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
-| P1-09 | [ ] | Workflow that type checks and tests the server on each push | .github/workflows/server.yml | Green run | P1-08 |
+| P1-01 | [~] | Create the `server/` project: Node 22, TypeScript, Fastify, `GET /health` | server/ | `npm run dev` answers /health | none |
+| P1-02 | [~] | Keep the app build blind to the server: exclude `server/` from the root tsconfig and Metro | tsconfig.json, metro config | Root type check and APK build still pass | P1-01 |
+| P1-03 | [~] | Read settings from environment variables; add `.env.example`; ignore `.env` | server/src/env.ts, .gitignore | Server refuses to start and names the missing variable | P1-01 |
+| P1-04 | [~] | MongoDB connection with the official driver; /health reports database state | server/src/db.ts | Connects to the owner's Atlas cluster | P1-03, O-1 |
+| P1-05 | [~] | Types for every collection in section 6 | server/src/models.ts | Type check passes | P1-01 |
+| P1-06 | [~] | Create indexes (unique email, unique user+date) at start-up | server/src/db.ts | Indexes exist; running twice is harmless | P1-04, P1-05 |
+| P1-07 | [~] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
+| P1-08 | [~] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
+| P1-09 | [~] | Workflow that type checks and tests the server on each push | .github/workflows/server.yml | Green run | P1-08 |
 | P1-10 | [ ] | Deploy the server and write the steps down | server/README.md | /health is reachable over HTTPS | P1-04, O-2 |
 
 ### Phase 1B: Accounts

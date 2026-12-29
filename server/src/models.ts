@@ -1,0 +1,51 @@
+/** The shape of every MongoDB collection (BUILD_PLAN.md section 6). Dates are stored as Date, days as 'YYYY-MM-DD'. */
+import type { Collection, Db, ObjectId } from 'mongodb';
+
+export type Role = 'user' | 'referee';
+export type LocalDate = string;
+
+export type User = {
+  _id?: ObjectId; email: string; name?: string; displayName?: string; avatar?: string; role: Role;
+  timeZone?: string; country?: string; region?: string; answers?: Record<string, unknown>;
+  trialStartedAt?: Date; createdAt: Date;
+};
+export type LoginCode = { email: string; codeHash: string; attempts: number; expiresAt: Date };
+export type Session = { tokenHash: string; userId: ObjectId; createdAt: Date; expiresAt: Date };
+export type Link = {
+  _id?: ObjectId; fromUserId: ObjectId; toEmail: string; toUserId?: ObjectId;
+  type: 'referee' | 'partner' | 'friend'; status: 'pending' | 'accepted' | 'declined'; createdAt: Date;
+};
+export type DayStats = {
+  userId: ObjectId; date: LocalDate; apps: Record<string, number>; limit: number;
+  limits: Record<string, number>; off: boolean; receivedAt: Date;
+};
+export type Device = { userId: ObjectId; pushToken: string; updatedAt: Date };
+export type Consent = { userId: ObjectId; wall: boolean; boards: boolean; textVersion: string; at: Date };
+export type Metric = 'leastTime' | 'mostImproved' | 'streak';
+export type Board = {
+  scope: 'friends' | 'region' | 'country' | 'world'; place: string; period: string; metric: Metric;
+  rows: { userId: ObjectId; value: number; rank: number }[]; closed: boolean; builtAt: Date;
+};
+export type Challenge = {
+  _id?: ObjectId; kind: 'daily' | 'weekly' | 'annual'; title: string; metric: Metric;
+  startsOn: LocalDate; endsOn: LocalDate; closed: boolean;
+};
+export type Entry = { challengeId: ObjectId; userId: ObjectId; joinedAt: Date };
+export type Award = {
+  userId: ObjectId; source: 'board' | 'challenge'; sourceId: ObjectId; title: string; period: string;
+  rank: 1 | 2 | 3; stats: Record<string, number>; earnedAt: Date;
+};
+export type Report = { fromUserId: ObjectId; aboutUserId: ObjectId; reason: string; status: 'open' | 'closed'; createdAt: Date };
+export type Block = { userId: ObjectId; blockedUserId: ObjectId; createdAt: Date };
+export type Message = { userId: ObjectId; text: string; createdAt: Date };
+export type Feedback = { userId: ObjectId; from: 'user' | 'owner'; text: string; createdAt: Date };
+export type Subscription = { userId: ObjectId; plan: 'Monthly' | 'Yearly'; state: 'trial' | 'active' | 'expired'; expiresAt: Date; updatedAt: Date };
+
+export type Collections = {
+  users: User; loginCodes: LoginCode; sessions: Session; links: Link; days: DayStats; devices: Device;
+  consents: Consent; boards: Board; challenges: Challenge; entries: Entry; awards: Award;
+  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription;
+};
+
+export const collection = <K extends keyof Collections>(db: Db, name: K): Collection<Collections[K]> =>
+  db.collection<Collections[K]>(name);
