@@ -1,3 +1,4 @@
+import { people } from './src/api';
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
@@ -71,6 +72,11 @@ const Router: React.FC = () => {
     const sub = Linking.addEventListener('url', (e) => open.current(e.url));
     return () => sub.remove();
   }, [ready]);
+
+  React.useEffect(() => {
+    if (!ready || !state.onboarded) return;
+    people().then((all) => set({ watching: all.some((p) => p.side === 'watching' && p.type === 'referee') })).catch(() => {});
+  }, [ready, state.onboarded, state.screen === 5]);
 
   // The last tap on a notification, whether the app was open, in the background or closed
   const tapped = useTapped();

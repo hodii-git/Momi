@@ -271,7 +271,7 @@ export function PersonProgress({ who, range, onRange, left, picker }: { who: Sub
         <Alert good={!over} />
         <View style={{ flexShrink: 1 }}>
           <Text style={[s.bannerTitle, over && { color: '#FA1E28' }]}>{!who.recorded(last) ? 'Nothing saved yet' : over ? 'Limit exceeded' : 'Within the limit'}</Text>
-          <Text style={s.bannerSub}>{`${fmtMins(used)} ${when}  •  Limit: ${fmtMins(limit)}`}</Text>
+          <Text style={s.bannerSub} numberOfLines={1} adjustsFontSizeToFit>{`${fmtMins(used)} ${when}  •  Limit: ${fmtMins(limit)}`}</Text>
         </View>
       </View>
 
@@ -380,9 +380,9 @@ const s = StyleSheet.create({
   avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#AEF5F7', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   title: { fontSize: 25, fontWeight: '900', color: INK },
   sub: { fontSize: 15.5, fontWeight: '600', color: SOFT, marginTop: 4 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 22, minHeight: 100, paddingVertical: 16, paddingHorizontal: 36, borderRadius: 24 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 100, paddingVertical: 16, paddingHorizontal: 18, borderRadius: 24 },
   bannerTitle: { fontSize: 22, fontWeight: '900', color: '#14532D' },
-  bannerSub: { fontSize: 17, fontWeight: '600', color: INK, marginTop: 4 },
+  bannerSub: { fontSize: 15.5, fontWeight: '600', color: INK, marginTop: 4 },
   usage: { flexDirection: 'row', alignItems: 'center', gap: 22, height: ROW, paddingLeft: 8 },
   usageText: { fontSize: 17, fontWeight: '800', color: INK },
   more: { fontSize: 12.5, fontWeight: '700', color: SOFT, textAlign: 'center' },

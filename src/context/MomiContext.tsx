@@ -53,6 +53,7 @@ const initialState: AppState = {
   pendingInvite: '',
   watch: null,
   refereeDone: false,
+  watching: false,
   relationship: 'Friend',
   featuredCrewId: 'idle',
   answers: {},
@@ -222,7 +223,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const back = useCallback(() => {
     if (leaving) { setLeaving(null); return true; }
     if (speech) { if (speech.goBack) speech.goBack(); else setSpeech(null); return true; }
-    if (state.screen === 21) return false;
+    if (state.screen === 21 && !state.onboarded) return false;
     if (state.history.length || inSignUp(state)) { goBack(); return true; }
     if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
     return false;

@@ -206,8 +206,8 @@ Short: email, name, accept invite, allow notifications. No usage permissions, no
 | P2-19 | [~] | Referee home: pass the Subject to `PersonProgress` | Progress.tsx, App.tsx | Shows the other person's real data, reloads by itself every minute and when the app returns to the front (written; needs a live server and two phones to see) | P2-18 |
 | P2-20 | [~] | Switch between several people | Progress.tsx | Picker works | P2-19 |
 | P2-21 | [~] | Referee tab bar: Home, Notifications, Profile (plus Community as decided in D-4) | BottomTabBar.tsx | No user-only screens reachable | P2-19 |
-| P2-22 | [ ] | Referee profile: name, avatar, people, delete account | Settings.tsx | No limit or blocking settings | P2-21 |
-| P2-23 | [ ] | "Track my own screen time" in referee profile runs user onboarding and keeps the referee tab | MomiContext.tsx, BottomTabBar.tsx | One tap switches view, no log out | P2-21 |
+| P2-22 | [~] | Referee profile: name, avatar, people, delete account | Settings.tsx | No limit or blocking settings | P2-21 |
+| P2-23 | [~] | "Track my own screen time" in referee profile runs user onboarding and keeps the referee tab | MomiContext.tsx, BottomTabBar.tsx | One tap switches view, no log out | P2-21 |
 
 ### Phase 2E: Push notifications and reports
 
@@ -401,3 +401,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P1-39 | Referee page (own preview and watched person) uses the date picker: any stretch, app totals and shares, week line or bars, total / daily average / heaviest day / days within limit, per-day limits and days off. Totals only, no sessions (D-11). Files: Progress.tsx, subject.ts, Calendar.tsx | `tsc`, 25 app tests, web export; not looked at on screen, not run with a real linked person |
 | 2026-12-30 | P2-14 | Referee settings: invite more than one (each link is one person), list reloads on returning to the app, removing the last one brings back "No referee yet". Server already allowed several. File: Settings.tsx | `tsc`, web export; not run with two real referees |
 | 2026-12-30 | P2-20, P2-21 | Watched person page has name chips to switch between people; phone Back returns to the list. Referee-only accounts get Home, Notifications, Profile tabs, no own-limit notices, and a short profile (track my own time, privacy, erase). Name and avatar editing stays with P2-22 | `tsc`, 25 app tests, web export; not run with real linked phones |
+| 2026-12-30 | P2-22, P2-23 | Referee profile: name, picture, people with Stop watching, erase. A referee who tracks their own time keeps a Referee tab next to Home, Community, Progress, Profile (`watching`, refreshed from `/links`); accepting a referee invite when already set up opens it | `tsc`, 25 app tests, web build driven in Chromium against a fake API (referee tabs, switching, save, Referee tab). Not run on a phone or a real database |

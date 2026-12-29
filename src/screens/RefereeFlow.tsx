@@ -59,17 +59,23 @@ export const ScreenInvite: React.FC = () => {
   const { state, set, goTo, showToast } = useMomi();
   const token = state.pendingInvite;
   const [from, setFrom] = useState('');
+  const [kind, setKind] = useState('');
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     setFrom(''); setProblem('');
-    if (token) readInvite(token).then((i) => setFrom(i.from || 'Someone')).catch((e: Error) => setProblem(e.message));
+    if (token) readInvite(token).then((i) => { setFrom(i.from || 'Someone'); setKind(i.type); }).catch((e: Error) => setProblem(e.message));
   }, [token]);
 
   const finish = async () => {
     await Notifications.requestPermissionsAsync().catch(() => {});
     // A user who accepted a partner's invite goes back to their own home
-    if (state.onboarded) return goTo(5);
+    if (state.onboarded) {
+      // Someone who now referees gets the tab; a partner goes back to their own home
+      if (kind !== 'referee') return goTo(5);
+      set({ watching: true });
+      return goTo(21);
+    }
     set({ refereeDone: true, history: [] });
     goTo(21, false);
   };
@@ -106,7 +112,7 @@ export const ScreenRefereeHome: React.FC = () => {
   }, [showToast]);
   useEffect(load, [load]);
   const [open, setOpen] = useState<Person | null>(null);
-  const track = () => { set({ role: 'user', refereeDone: false, question: 0 }); goTo(11); };
+  const track = () => { set({ role: 'user', refereeDone: false, watching: true, question: 0 }); goTo(11); };
   const shown = state.watch ?? open;
   const close = () => { set({ watch: null }); setOpen(null); };
   // The phone's Back button returns to the list, not out of the app
@@ -131,7 +137,7 @@ export const ScreenRefereeHome: React.FC = () => {
     return <WatchedProgress key={shown.userId} person={shown} onBack={close} picker={picker} />;
   }
   return (
-    <Page clouds plain center top={<View style={{ height: 36 }} />} footerStyle={local.footer} footer={<TealButton big label="Track my own screen time" onPress={track} />}>
+    <Page clouds plain center top={<View style={{ height: 36 }} />} footerStyle={local.footer} footer={state.onboarded ? undefined : <TealButton big label="Track my own screen time" onPress={track} />}>
       <Rise style={local.card}>
         <Text style={local.title}>{`Hi ${state.answers.name || 'there'}`}</Text>
         <Text style={local.sub}>{list && !list.length ? (API ? 'No one yet. Ask them for an invite link, then tap it.' : 'No one yet. Connecting opens once MOMI’s server is live.') : 'The people you are watching out for.'}</Text>
@@ -157,20 +163,3 @@ const local = StyleSheet.create({
   title: { fontSize: 29, lineHeight: 36, fontWeight: '800', color: '#0C1A4B', textAlign: 'center' },
   sub: { fontSize: 16, lineHeight: 23, fontWeight: '500', color: '#35436C', textAlign: 'center', marginTop: 6 },
 });
-
-/** A referee's Profile tab: nothing about limits or blocking, which they do not have. */
-export function RefereeProfile() {
-  const { state, set, goTo, reset } = useMomi();
-  const [erasing, setErasing] = useState(false);
-  const [policy, setPolicy] = useState(false);
-  if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
-  return (
-    <Page top={<Header title="Profile" back={21} />}>
-      <View style={local.card}><Text style={local.title}>{state.answers.name || 'Referee'}</Text><Text style={local.sub}>You are a referee.</Text></View>
-      <TealButton label="Track my own screen time" onPress={() => { set({ role: 'user', refereeDone: false, question: 0 }); goTo(11); }} />
-      <OutlineButton label="Read the privacy policy" onPress={() => setPolicy(true)} />
-      <OutlineButton label="Erase everything" onPress={() => setErasing(true)} />
-      {erasing && <Confirm onClose={() => setErasing(false)} ask={{ title: 'Erase everything?', body: 'Your profile and your online account, with its links, will be removed. You need to be online.', action: 'Continue', then: { title: 'This cannot be undone', body: 'Deleted data cannot be brought back.', action: 'Erase everything', word: 'ERASE', run: reset } }} />}
-    </Page>
-  );
-}

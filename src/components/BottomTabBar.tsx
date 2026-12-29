@@ -57,10 +57,16 @@ const REFEREE_TABS: typeof TABS = [
   { ...TABS[3], screen: 16 },
 ];
 
+// Their own app, plus the people they watch
+const BOTH_TABS: typeof TABS = [TABS[0], TABS[1], TABS[2],
+  { label: 'Referee', screen: 21, icon: (c) => <Ionicons name="eye" size={22} color={c ? COLORS.teal : '#7A8B9C'} /> },
+  TABS[3]];
+
 export const BottomTabBar: React.FC = () => {
   const { state, goTo, set } = useMomi();
   const referee = isReferee(state);
-  if (referee ? ![16, 17, 21].includes(state.screen) : state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17)) return null;
+  const both = !referee && state.onboarded && state.watching;
+  if (referee ? ![16, 17, 21].includes(state.screen) : state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17 && !(both && state.screen === 21))) return null;
 
   const activeTab: ScreenId = referee ? state.screen : state.screen === 7 ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 ? 6 : state.screen;
 
@@ -68,7 +74,7 @@ export const BottomTabBar: React.FC = () => {
     <>
     <Fade edge="bottom" height={34} />
     <View style={styles.bar}>
-      {(referee ? REFEREE_TABS : TABS).map((t) => {
+      {(referee ? REFEREE_TABS : both ? BOTH_TABS : TABS).map((t) => {
         const active = activeTab === t.screen;
         return (
           <Press key={t.label} onPress={() => { set({ focus: '', watch: null }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>

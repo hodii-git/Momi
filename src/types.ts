@@ -25,6 +25,8 @@ export interface AppState {
   /** A person to open on the referee home, set by a tapped notification or link */
   watch: { userId: string; name: string } | null;
   refereeDone: boolean;
+  /** Someone with their own limits who also referees others: they keep a Referee tab */
+  watching: boolean;
   relationship: RelationshipType;
   featuredCrewId: string;
   answers: Record<string, any>;

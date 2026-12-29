@@ -38,6 +38,11 @@ async function call<T>(method: string, path: string, body?: object): Promise<T> 
 }
 
 /** Makes the account the first time; afterwards keeps the name and role up to date. */
+/** Name and picture as the people linked to you see them. Nothing is sent until an account exists. */
+export async function updateProfile(name: string, avatar: string) {
+  if (API && (await readToken())) await call('PATCH', '/me', { avatar, ...(name.trim() && { name: name.trim().slice(0, 30) }) });
+}
+
 export async function ensureAccount(name: string, role: Role) {
   const profile = { name: name.trim().slice(0, 30), role };
   if (await readToken()) return void (await call('PATCH', '/me', profile));

@@ -1,4 +1,3 @@
-import { RefereeProfile } from './RefereeFlow';
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
@@ -18,7 +17,7 @@ import { Header, Bell } from '../components/Header';
 import { Confirm, Ask } from '../components/Confirm';
 import { PERMS, usePermissions } from '../usage';
 import { DAY, trialEnd } from '../store';
-import { Person, people, removePerson, shareInvite } from '../api';
+import { Person, people, removePerson, shareInvite, updateProfile } from '../api';
 import { AppList, QUESTIONS } from './Flow';
 import { styles, useStreak } from './Screens';
 import { StreakCard } from '../components/StreakCard';
@@ -150,33 +149,77 @@ function useSaved() {
   };
 }
 
+function PicturePicker({ value, onPick }: { value: ReturnType<typeof picture>; onPick: (m: ReturnType<typeof picture>) => void }) {
+  const { showToast } = useMomi();
+  const locked = useStreak() < 6;
+  const [tab, setTab] = React.useState('Friends');
+  const shown = tab === 'Friends' ? [...FRIEND_PICTURES, 'idle' as const] : PICTURES;
+  const pick = (m: typeof value) => (m === 'congrats' && locked ? showToast('Stay under your limit 6 days running to unlock! 🔒') : onPick(m));
+  return (
+    <View>
+      <Chips options={['Friends', 'Momi']} on={(o) => o === tab} pick={setTab} />
+      <View>
+        <MomiGrid moods={shown} cols={3} width={350} cell={104} />
+        <View style={local.cells}>
+          {shown.map((m) => (
+            <Press key={m} onPress={() => pick(m)} style={local.cell}>
+              <View style={[local.ring, value === m && local.ringOn]}>{m === 'congrats' && locked && <Text style={local.lock}>🔒</Text>}</View>
+            </Press>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** A referee's Profile tab: nothing about limits or blocking, which they do not have. */
+function RefereeProfile() {
+  const { state, set, goTo, reset, showToast } = useMomi();
+  const [name, setName] = React.useState(String(state.answers.name || ''));
+  const [face, setFace] = React.useState(picture(state.featuredCrewId));
+  const [list, setList] = React.useState<Person[]>([]);
+  const [removing, setRemoving] = React.useState<Person | null>(null);
+  const [erasing, setErasing] = React.useState(false);
+  const [policy, setPolicy] = React.useState(false);
+  const load = React.useCallback(() => { people().then((all) => setList(all.filter((p) => p.side === 'watching'))).catch((e: Error) => showToast(e.message)); }, [showToast]);
+  React.useEffect(load, [load]);
+  if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
+  const save = () => {
+    set({ answers: { ...state.answers, name: name.trim() }, featuredCrewId: face });
+    updateProfile(name, face).then(() => showToast('Saved ✓')).catch((e: Error) => showToast(e.message));
+  };
+  const remove = (p: Person) => removePerson(p.id).then(() => { showToast('Removed.'); load(); }).catch((e: Error) => showToast(e.message));
+  return (
+    <Page top={<Header title="Profile" back={21} />}>
+      <View style={styles.spotlight}><Momi mood={face} size={120} /><Text style={styles.cardTitle}>You are a referee</Text></View>
+      <TextInput value={name} onChangeText={setName} placeholder="Your name" accessibilityLabel="Your name" maxLength={30} style={local.name} />
+      <PicturePicker value={face} onPick={setFace} />
+      <TealButton label="Save" disabled={name.trim().length < 2} onPress={save} />
+      {list.map((p) => (
+        <View key={p.id} style={local.card}>
+          <Text style={styles.cardTitle}>{p.name || 'Your person'}</Text>
+          <OutlineButton label="Stop watching" onPress={() => setRemoving(p)} />
+        </View>
+      ))}
+      <OutlineButton label="Track my own screen time" onPress={() => { set({ role: 'user', refereeDone: false, watching: true, question: 0 }); goTo(11); }} />
+      <OutlineButton label="Read the privacy policy" onPress={() => setPolicy(true)} />
+      <OutlineButton label="Erase everything" onPress={() => setErasing(true)} />
+      {removing && <Confirm onClose={() => setRemoving(null)} ask={{ title: `Stop watching ${removing.name || 'them'}?`, body: 'You will no longer see their progress.', action: 'Stop watching', run: () => remove(removing) }} />}
+      {erasing && <Confirm onClose={() => setErasing(false)} ask={{ title: 'Erase everything?', body: 'Your profile and your online account, with its links, will be removed. You need to be online.', action: 'Continue', then: { title: 'This cannot be undone', body: 'Deleted data cannot be brought back.', action: 'Erase everything', word: 'ERASE', run: reset } }} />}
+    </Page>
+  );
+}
+
 function EditProfile() {
-  const { state, showToast } = useMomi();
-  const streak = useStreak();
+  const { state } = useMomi();
   const done = useSaved();
   const [d, setD, dirty] = useDraft({ picture: picture(state.featuredCrewId), answers: state.answers });
   const age = Number(d.answers.age || 0);
   const valid = (d.answers.name === undefined || d.answers.name.trim().length > 1) && (!d.answers.age || (age >= 13 && age < 120));
-  const locked = streak < 6;
-  const [tab, setTab] = React.useState('Friends');
-  const shown = tab === 'Friends' ? [...FRIEND_PICTURES, 'idle' as const] : PICTURES;
-  const pick = (m: typeof d.picture) => (m === 'congrats' && locked ? showToast('Stay under your limit 6 days running to unlock! 🔒') : setD({ ...d, picture: m }));
   return (
     <FormPage title="Edit profile" dirty={dirty} valid={valid} onSave={(stay) => done({ featuredCrewId: d.picture, answers: d.answers }, stay)}>
       <View style={styles.spotlight}><Momi mood={d.picture} size={120} /><Text style={styles.cardTitle}>Choose your profile picture</Text></View>
-      <View>
-        <Chips options={['Friends', 'Momi']} on={(o) => o === tab} pick={setTab} />
-        <View>
-          <MomiGrid moods={shown} cols={3} width={350} cell={104} />
-          <View style={local.cells}>
-            {shown.map((m) => (
-              <Press key={m} onPress={() => pick(m)} style={local.cell}>
-                <View style={[local.ring, d.picture === m && local.ringOn]}>{m === 'congrats' && locked && <Text style={local.lock}>🔒</Text>}</View>
-              </Press>
-            ))}
-          </View>
-        </View>
-      </View>
+      <PicturePicker value={d.picture} onPick={(picture) => setD({ ...d, picture })} />
       <Questions keys={['name', 'age', 'gender', 'country', 'occupation']} answers={d.answers} change={(answers) => setD({ ...d, answers })} />
     </FormPage>
   );
@@ -380,6 +423,7 @@ export const Settings: React.FC = () => {
 };
 
 const local = StyleSheet.create({
+  name: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 18, paddingVertical: 14, fontSize: 17, fontWeight: '800', color: '#0C1A4B' },
   card: { backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 22, borderWidth: 1.5, borderColor: '#E8F3F5', padding: 16, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
   icon: { width: 36, height: 36, borderRadius: 12, backgroundColor: '#E6F7F7', alignItems: 'center', justifyContent: 'center' },
