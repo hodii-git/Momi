@@ -12,12 +12,15 @@ import { dayKey } from './history';
 import { mergeUsage } from './merge';
 import { load } from './store';
 import { syncNow } from './sync';
+import { openPerson, silentSince } from './watch';
 import { RULES, alertText, alertToSend, judge, summaryDue, summaryText } from '../server/src/alerts';
 
 const TASK = 'momi-check';
 const SENT = 'momi.alerts';
 
-const notify = (title: string, body: string) => Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
+const SILENT = 'momi.silent';
+
+const notify = (title: string, body: string, data: Record<string, string>) => Notifications.scheduleNotificationAsync({ content: { title, body, data }, trigger: null });
 
 async function check() {
   const state = await load();
@@ -28,18 +31,30 @@ async function check() {
   if (!(await signedIn())) return;
   const now = new Date(), today = dayKey(now);
   const sent: Record<string, string[]> = JSON.parse((await AsyncStorage.getItem(SENT)) || '{}');
+  const quiet: Record<string, string> = JSON.parse((await AsyncStorage.getItem(SILENT)) || '{}');
   for (const person of (await people()).filter((p) => p.side === 'watching')) {
-    const { name, days } = await personDays(person.userId, today, today);
+    const month = new Date(now);
+    month.setDate(month.getDate() - 30);
+    const { name, days: recent } = await personDays(person.userId, dayKey(month), today);
+    const tap = openPerson(person.userId, name);
+    // Told once for each silence: a new report and a new gap tells again
+    const since = silentSince(recent.map((d) => d.date), today);
+    if (since && quiet[person.userId] !== since) {
+      await notify(`${name || 'Your person'} has stopped reporting`, `Nothing from their phone since ${since}.`, tap);
+      quiet[person.userId] = since;
+    }
+    const days = recent.filter((d) => d.date === today);
     if (!days[0]) continue;
     const verdict = judge(days[0]);
     const key = `${person.userId}.${today}`;
     const done = sent[key] ?? [];
     const level = alertToSend(verdict.level, done);
-    if (level) { const t = alertText(name, verdict); await notify(t.title, t.body); done.push(level); }
+    if (level) { const t = alertText(name, verdict); await notify(t.title, t.body, tap); done.push(level); }
     const slot = summaryDue(now, Intl.DateTimeFormat().resolvedOptions().timeZone, RULES.summaryHours, done);
-    if (slot) { const t = summaryText(name, verdict); await notify(t.title, t.body); done.push(slot); }
+    if (slot) { const t = summaryText(name, verdict); await notify(t.title, t.body, tap); done.push(slot); }
     sent[key] = done;
   }
+  await AsyncStorage.setItem(SILENT, JSON.stringify(quiet));
   await AsyncStorage.setItem(SENT, JSON.stringify(Object.fromEntries(Object.entries(sent).filter(([k]) => k.endsWith(today)))));
 }
 
