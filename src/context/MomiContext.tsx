@@ -74,6 +74,9 @@ const initialState: AppState = {
 
 const MomiContext = createContext<MomiContextValue | null>(null);
 
+// Pages only sign-up uses. They count as sign-up even on a phone that has finished it before (after Log out, or a referee link).
+const inSignUp = (p: AppState) => p.screen !== 1 && (!p.onboarded || [11, 12, 15, 18, 19, 20].includes(p.screen));
+
 export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppState>(initialState);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -188,7 +191,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     wentBack.current = true;
     setState((prev) => {
       // During sign-up, Back always means the page before this one, even after the app was closed
-      if (!prev.onboarded && prev.screen !== 1) {
+      if (inSignUp(prev)) {
         if (prev.screen === 11 && prev.question > 0) return { ...prev, history: [], question: prev.question - 1 };
         const before: Partial<Record<ScreenId, ScreenId>> = { 11: 18, 18: 1, 19: 18, 20: 19, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: prev.selectedMode === 'own' ? 15 : 4, 13: 14 };
         const screen = before[prev.screen];
@@ -215,10 +218,10 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (leaving) { setLeaving(null); return true; }
     if (speech) { if (speech.goBack) speech.goBack(); else setSpeech(null); return true; }
     if (state.screen === 21) return false;
-    if (state.history.length || (!state.onboarded && state.screen !== 1)) { goBack(); return true; }
+    if (state.history.length || inSignUp(state)) { goBack(); return true; }
     if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
     return false;
-  }, [leaving, speech, state.history.length, state.onboarded, state.screen, goBack, goTo, setLeaving]);
+  }, [leaving, speech, state, goBack, goTo, setLeaving]);
 
   const setSelectedMode = useCallback((selectedMode: ModeId) => {
     setState((prev) => ({ ...prev, selectedMode }));
