@@ -19,6 +19,8 @@ export type Link = {
 export type DayStats = {
   userId: ObjectId; date: LocalDate; apps: Record<string, number>; limit: number;
   limits: Record<string, number>; off: boolean; receivedAt: Date;
+  /** Every time an app was on screen: start (epoch ms) and seconds. Opens, longest and shortest, time of day all come from this. */
+  sessions?: { app: string; at: number; secs: number }[];
 };
 export type Device = { userId: ObjectId; pushToken: string; updatedAt: Date };
 export type Consent = { userId: ObjectId; wall: boolean; boards: boolean; textVersion: string; at: Date };

@@ -50,6 +50,18 @@ test('accounts and invite links', { skip: !uri && 'set MONGODB_URI to run' }, as
   assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, date: 'yesterday' }] })).statusCode, 400);
   assert.equal((await alex('PUT', '/stats/days', { days: [day, { ...day, apps: { 'com.tiktok': 5 } }] })).json().saved, 1);
   assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, apps: { 'com.tiktok': 90 } }] })).statusCode, 200);
+  const at = Date.parse('2026-12-28T09:30:00Z');
+  const rich = { ...day, sessions: [{ app: 'com.tiktok', at, secs: 600 }, { app: 'com.tiktok', at: at + 3_600_000, secs: 45 }] };
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...rich, apps: { 'com.tiktok': 90 } }] })).statusCode, 200);
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, apps: { 'com.tiktok': 1441 } }] })).statusCode, 400);
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, date: '2999-01-01' }] })).statusCode, 400);
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...day, date: '2026-02-31' }] })).statusCode, 400);
+  assert.equal((await alex('PUT', '/stats/days', { days: [{ ...rich, sessions: [{ app: 'x', at: 5, secs: 9 }] }] })).statusCode, 400);
+  const back = (await alex('GET', '/stats/days?from=2026-12-01&to=2026-12-31')).json().days;
+  assert.equal(back.length, 1);
+  assert.equal(back[0].sessions.length, 2);
+  assert.equal((await alex('GET', '/stats/days?from=2020-01-01&to=2026-12-31')).statusCode, 400);
+  assert.equal((await james('GET', '/stats/days?from=2026-12-01&to=2026-12-31')).json().days.length, 0);
   const saved = await db.collection('days').find({}).toArray();
   assert.equal(saved.length, 1);
   assert.equal(saved[0].apps['com.tiktok'], 90);

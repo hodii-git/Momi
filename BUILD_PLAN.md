@@ -63,6 +63,7 @@ A referee can later track their own time and keeps a referee view, one tap apart
 
 ## 5. Rules for shared data
 
+- Days are kept on the server for good, sessions included. Say so in plain words (P1-28), and delete everything with the account.
 - Sign-up says plainly that stats are saved on our server. Never tell users their data stays on the phone once sync ships.
 - Public screens show display name and avatar, not email or real name.
 - Opt-ins are off by default and reversible. Account deletion removes the person from every collection and board.
@@ -76,7 +77,7 @@ A referee can later track their own time and keeps a referee view, one tap apart
 | users | name, display name, avatar, role, time zone, country, region, trial start (no email) | |
 | sessions | token hash, user | unique token |
 | links | from, to (once accepted), type referee/partner/friend, link hash, expiry | link used once |
-| days | user, local date, minutes per app, limit, per-app limits, off day, received at | unique user + date |
+| days | user, local date, minutes per app, limit, per-app limits, off day, **every session** (app, start time, seconds), received at | unique user + date. **Kept forever** (owner, 29 December); removed only when the person deletes their account |
 | devices | user, push token | |
 | consents | user, wall, boards, text version, time | append only |
 | boards | scope, place, period, metric, ranked rows | rebuilt until closed |
@@ -133,14 +134,31 @@ The phone stays the source of the measurements. The server keeps a copy.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-22 | [~] | `PUT /stats/days`: save up to 31 days (per app minutes, limit, limits, off day), safe to repeat | server/src/routes/stats.ts | Sending twice makes no duplicates (route and test written; test runs only in CI, not run locally) | P1-14 |
-| P1-23 | [ ] | Refuse impossible values (over 1440 minutes a day, future dates) and record server time | server/src/routes/stats.ts | Tests pass | P1-22 |
+| P1-22 | [x] | `PUT /stats/days`: save up to 31 days (per app minutes, limit, limits, off day), safe to repeat | server/src/routes/stats.ts | Sending twice makes no duplicates (CI green)| P1-14 |
+| P1-23 | [~] | Refuse impossible values (over 1440 minutes a day, future dates) and record server time | server/src/routes/stats.ts | Tests pass (written; CI run pending) | P1-22 |
 | P1-24 | [ ] | Upload `state.log` changes when the app opens and when usage refreshes | src/sync.ts, MomiContext.tsx | Today appears in the database | P1-18, P1-22 |
 | P1-25 | [ ] | Retry queue for offline days | src/sync.ts | Days offline arrive later | P1-24 |
 | P1-26 | [ ] | Background upload so the referee hears even when MOMI is closed | modules/momi-usage (LimitService.kt) | Data arrives with the app closed for a day | P1-25 |
 | P1-27 | [!] | Restore history on a new phone: blocked, there is no way to prove who someone is (D-9) | stats.ts, src/sync.ts | Streaks return after reinstall | D-9 |
 | P1-28 | [ ] | Replace every "stays on this phone / nothing is uploaded" text with the truth: what is saved, who sees it, how to delete | Settings.tsx (privacy, log out, erase); search for "this phone" | No false claim left | P1-24 |
 | P1-29 | [ ] | Write the privacy policy page and link it in the app and at sign-up | server/public/privacy.html, Settings.tsx | Link opens; owner approves wording | P1-28 |
+
+### Phase 1D: Every data point, the calendar, and keeping it all (owner, 29 December)
+
+The phone reads **every session** (when an app came to the front and for how many seconds) from Android's usage events, not only minutes. Android keeps these events for only about a week, so the server keeps them for good and the phone keeps a recent cache (D-12). From sessions the app works out, per app and per day, week, month or year: time, opens, sessions, longest, shortest, average and median session, first and last open, busiest hour, minutes per hour of the day, and the longest stretch without it. Every number on every screen comes from the same functions (P1-32).
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P1-30 | [ ] | Native: `Usage.sessions(days)` returns each session (app, start, seconds) for each day. Web preview returns sample sessions | modules/momi-usage (Usage.kt, module, index.web.js) | Real phone returns sessions that add up to the minutes already shown | none |
+| P1-31 | [~] | Server keeps sessions on each day, up to 3000 a day, and returns any stretch of up to a year with `GET /stats/days?from&to` | server/src/routes/stats.ts, models.ts | Test: sessions saved, returned, other people cannot read them | P1-22 |
+| P1-32 | [ ] | One set of functions that turns days into every data point (list above) for a day, several days, a week, a month, a year. Unit tests | src/insights.ts | Tests cover empty days, one session, sessions over midnight, TikTok's two package names | P1-30 |
+| P1-33 | [ ] | Upload sessions with the days (extends P1-24) and fetch older days back from the server when the calendar asks for them | src/sync.ts | A day older than the phone's cache opens from the server | P1-24, P1-31, P1-32 |
+| P1-34 | [ ] | Phone cache: keep the last 90 days in full on the phone; older days come from the server, and show a note when offline | src/store.ts, history.ts | Airplane mode still shows the last 90 days | P1-33 |
+| P1-35 | [ ] | Own calendar component (MOMI's design, not the system picker): pick one day, several days, a week, a month, a year or a custom range; shows which days have data | src/components/Calendar.tsx | Every pick returns a from-to range | P1-32 |
+| P1-36 | [ ] | Progress tab uses the calendar: charts, totals, breakdown and every data point cover the chosen range (bars by day, by week, by month or by year as fits) | src/screens/Progress.tsx | A week, a month and a year all draw and add up | P1-35, P1-33 |
+| P1-37 | [ ] | Tapping an app card on Home opens that app's week analysis with every data point, and a day tap inside it opens that day (opens, sessions, longest, shortest, time of day) | Progress.tsx, Screens.tsx | Matches the numbers from P1-32 | P1-36 |
+| P1-38 | [ ] | Add the same data points to the weekly view for all apps | Progress.tsx | Shown for the week and for one app | P1-36 |
+| P1-39 | [ ] | Referee screen uses the same calendar and data points for the other person | Progress.tsx | Real data of the other person | P1-36, P2-17 |
 
 ### Phase 2A: Choosing a role at sign-up
 
@@ -324,6 +342,8 @@ Build the suggestion only after the owner agrees.
 
 | # | Question | Suggestion | Blocks |
 |---|---|---|---|
+| D-11 | Should a referee see every session and the times of day, or only totals per app and per day? Sessions show when someone was awake and scrolling | Totals and per-app numbers to referees; full sessions only to the person themselves | P1-39, P2-17 |
+| D-12 | Phone cache: 90 days in full, older days from the server (my suggestion). The server keeps everything forever | 90 days | P1-34 |
 | D-1 | Keep $4.99 / $29.99 and the 7-day trial? | Keep | P3-01 |
 | D-9 | With no email or sign-in, a new phone or reinstall starts a new account and loses history, links and awards. Add "Sign in with Google" later? | Yes, as optional backup | P1-27 |
 | D-10 | Is one tap on Share enough to continue, or must the other person accept first? | Sharing is enough | P2-06 |
@@ -351,3 +371,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-29 | P1-11 to P1-21 (part), P2-01 to P2-16 (part) | Role choice, referee sign-up and simple referee home (`RefereeFlow.tsx`), shared invite links instead of email, `momi://invite/` links, accounts without email (`src/api.ts`), server routes. The app uses the server only when `MOMI_API_URL` is set; until then invites share text with no link. P2-04 dropped: there is no log-in screen | Type checks, web screenshots, Android bundle. Not run on a device or against a live server |
 | 2026-12-29 | PLAN, P1-01, P1-13, P2 | Owner: serverless. API rewritten from a Fastify server to Netlify functions (Hono); limits counted in MongoDB. Netlify because Vercel's free plan is non-commercial. Onboarding kept as it was: Momi's speech cards added to the referee steps, invite link sits where the email box was | Local tests, function entry, web screenshots, Android bundle |
 | 2026-12-29 | P1-22 | `PUT /stats/days` (`server/src/routes/stats.ts`): up to 31 days, each replaced by user + date so repeats make no duplicates; shape checked with zod. Impossible values and future dates are P1-23, not done. Test added to `server/test/links.test.ts` | Type check passes; test not run locally (no MongoDB here), left for CI |
+| 2026-12-29 | P1-22, P1-23 (part), P1-31 (part), PLAN | P1-22 passed in CI. Owner asked for every data point (sessions, opens, time of day, longest and shortest), per-app day analysis from Home, a calendar for day, week, month and year, and stats kept forever. Added Phase 1D (P1-30 to P1-39) and D-11, D-12. Server: sessions stored on each day, impossible values and future dates refused, `GET /stats/days?from&to`. App and native work not started | Type check; test added, CI run pending |
