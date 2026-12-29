@@ -10,7 +10,6 @@ import { AppChips, HabitTracker, WeekDots } from '../components/Habits';
 import { CoachText } from '../components/Coach';
 import { Icon } from '../components/Limits';
 import { TealButton } from '../components/Common';
-import { Popup } from '../components/Limits';
 import { Press } from '../components/Motion';
 import { Momi } from '../components/Momi';
 import { picture } from '../components/avatars';
@@ -20,12 +19,12 @@ import { useUsage, useSessions, minutesOf, Picked } from '../usage';
 import { DataPoints } from '../components/DataPoints';
 import { byDay } from '../insights';
 import { trackedPackages } from '../syncDays';
-import { dayKey, keyAgo, won } from '../history';
+import { keyAgo, won } from '../history';
 import { DAY } from '../store';
 import { personDays } from '../api';
 import { keyBefore, subjectFrom, type PersonResponse } from '../subject';
 import { Calendar as RangeCalendar } from '../components/Calendar';
-import { buckets, rangeFor, dateOf, daysIn, keyOf, label, step as step_, type Mode, type Range } from '../ranges';
+import { buckets, step as previous, rangeFor, dateOf, daysIn, keyOf, label, type Mode, type Range } from '../ranges';
 
 const INK = '#0C1A4B', SOFT = '#35436C', TEAL = '#05C3D1';
 const weekday = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' });
@@ -103,7 +102,7 @@ function useMinutes() {
 /** The progress tab. A calendar picks the days; with one app picked, every number on it is that app's alone. */
 export const Screen9Progress: React.FC = () => {
   const { state, set, goTo } = useMomi();
-  const { today, minutes, recorded, first } = useMinutes();
+  const { today, minutes, recorded } = useMinutes();
   const live = useSessions();
   const [range, setRange] = useState<Range>(() => ({ from: keyAgo(6), to: keyAgo(0), mode: 'custom' }));
   const [picking, setPicking] = useState(false);
@@ -127,7 +126,7 @@ export const Screen9Progress: React.FC = () => {
   const recordedTotals = totals.filter((t) => t > 0);
   const saved = sum(recordedTotals.map((t) => Math.max(0, usual - t)));
   // The stretch before comes from the saved log, so it only shows once there is one
-  const before = daysIn(step_(range, -1)).map((k) => state.log[k]).filter(Boolean)
+  const before = daysIn(previous(range, -1)).map((k) => state.log[k]).filter(Boolean)
     .map((d) => sum(shown.map((a) => minutesOf(d!.apps, a.pkg))));
   const thisAverage = all / Math.max(1, recordedTotals.length);
   // Both stretches are compared over the same number of recorded days
@@ -150,17 +149,10 @@ export const Screen9Progress: React.FC = () => {
   const mine = Object.entries(byDay(live.filter((x) => tracked.has(x.app)))).filter(([k]) => inRange.has(k)).flatMap(([, list]) => list);
   const oldest = keyAgo(6);
   const missing = keys.some((k) => k < oldest) ? 'Sessions older than a week are not on this phone. They will load from the server once it is live.' : undefined;
-  const next = step_(range, 1), prev = step_(range, -1);
 
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} right={
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} title={one ? `${one.label} in focus` : `Your ${noun} in focus`} right={
       <Press accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
-      <Text style={s.weekTitle} adjustsFontSizeToFit numberOfLines={1}>{one ? `${one.label} in focus` : `Your ${noun} in focus`}</Text>
-      <View style={s.monthRow}>
-        <Press accessibilityLabel="Earlier" disabled={prev.to < first} onPress={() => setRange(prev)} style={[s.arrow, prev.to < first && { opacity: 0.3 }]}><Ionicons name="chevron-back" size={22} color={INK} /></Press>
-        <Text style={s.sub} numberOfLines={1} adjustsFontSizeToFit>{label(range)}</Text>
-        <Press accessibilityLabel="Later" disabled={next.from > today} onPress={() => setRange(next)} style={[s.arrow, next.from > today && { opacity: 0.3 }]}><Ionicons name="chevron-forward" size={22} color={INK} /></Press>
-      </View>
       <AppChips app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
 
       <Bars values={values} labels={bars.map((b) => b.label)} top={top} step={step} onPick={(i) => bars[i].days.length === 1 && setRange(rangeFor('day', dateOf(bars[i].days[0])))} />
@@ -208,7 +200,7 @@ export const Screen9Progress: React.FC = () => {
       <HabitTracker app={one?.pkg ?? null} />
 
       {(state.invited || state.selectedMode === 'referee') && <TealButton label="See what your referee sees →" onPress={() => goTo(8)} />}
-      {picking && <RangeCalendar value={range} first={first} marked={recorded} onPick={(r) => { setPicking(false); setRange(r); }} onClose={() => setPicking(false)} />}
+      {picking && <RangeCalendar value={range} marked={recorded} onPick={(r) => { setPicking(false); setRange(r); }} onClose={() => setPicking(false)} />}
     </RefreshScroll>
   );
 };
@@ -232,43 +224,6 @@ function Trend({ totals, limit, end }: { totals: number[]; limit: number; end: n
   );
 }
 
-/** The app's own calendar: a month at a time, with only recorded days open to pick. */
-function Calendar({ end, onPick, onClose }: { end: number; onPick: (ago: number) => void; onClose: () => void }) {
-  const { state } = useMomi();
-  const today = new Date(); today.setHours(12, 0, 0, 0);
-  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1, 12));
-  const move = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1, 12));
-  const blank = (month.getDay() + 6) % 7;
-  const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const first = Object.keys(state.log).sort()[0] ?? dayKey(today);
-  return (
-    <Popup title="Pick a day" body="See the week that ends on it." onClose={onClose}>
-      <View style={s.monthRow}>
-        <Press accessibilityLabel="Previous month" disabled={dayKey(month) <= first} onPress={() => move(-1)} style={[s.arrow, dayKey(month) <= first && { opacity: 0.3 }]}><Ionicons name="chevron-back" size={20} color={INK} /></Press>
-        <Text style={s.month}>{month.toLocaleDateString('en', { month: 'long', year: 'numeric' })}</Text>
-        <Press accessibilityLabel="Next month" disabled={month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()} onPress={() => move(1)}
-          style={[s.arrow, month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear() && { opacity: 0.3 }]}><Ionicons name="chevron-forward" size={20} color={INK} /></Press>
-      </View>
-      <View style={s.grid}>
-        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => <View key={`h${i}`} style={s.cell}><Text style={[s.tick, { width: undefined }]}>{l}</Text></View>)}
-        {Array.from({ length: blank }, (_, i) => <View key={`b${i}`} style={s.cell} />)}
-        {Array.from({ length }, (_, i) => {
-          const date = new Date(month.getFullYear(), month.getMonth(), i + 1, 12);
-          const ago = Math.round((today.getTime() - date.getTime()) / DAY);
-          const open = ago === 0 || (ago > 0 && !!state.log[dayKey(date)]);
-          return (
-            <View key={i} style={s.cell}>
-              <Press disabled={!open} onPress={() => onPick(ago)} style={[s.date, ago === end && s.dateOn]}>
-                <Text style={[s.dateText, !open && { color: '#C3CDD8' }, ago === end && { color: '#FFFFFF' }]}>{i + 1}</Text>
-              </Press>
-            </View>
-          );
-        })}
-      </View>
-    </Popup>
-  );
-}
-
 /** What a referee or partner sees about the person they are watching. Reports go out by themselves, so there is nothing to send. */
 export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: number; onPick: (ago: number) => void; left?: React.ReactNode }) {
   const [picking, setPicking] = useState(false);
@@ -278,12 +233,11 @@ export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: 
   const name = who.name || 'Your person';
   const apps = [...who.apps].sort((a, b) => b.days[0] - a.days[0]);
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 5} left={left} right={
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 5} left={left} title={`${name}’s progress`} right={
       <Press accessibilityLabel="Choose a day" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
       <View style={s.person}>
         <View style={s.avatar}><Momi mood={who.picture} size={86} /></View>
         <View style={{ flex: 1 }}>
-          <Text style={s.title} adjustsFontSizeToFit numberOfLines={1}>{`${name}’s progress`}</Text>
           <Text style={s.sub}>{`${weekday(end + 6)}, ${date(end + 6)} – ${weekday(end)}, ${date(end)}`}</Text>
         </View>
       </View>
@@ -320,7 +274,7 @@ export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: 
           </View>
         </View>
       )}
-      {picking && <Calendar end={end} onPick={(ago) => { setPicking(false); onPick(ago); }} onClose={() => setPicking(false)} />}
+      {picking && <RangeCalendar single value={rangeFor('day', dateOf(keyAgo(end)))} onPick={(r) => { setPicking(false); onPick(Math.round((dateOf(keyAgo(0)).getTime() - dateOf(r.to).getTime()) / DAY)); }} onClose={() => setPicking(false)} />}
     </RefreshScroll>
   );
 }
@@ -365,7 +319,6 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 20, paddingBottom: 32, gap: 16 },
   card,
   plain: { gap: 14 },
-  weekTitle: { fontSize: 25, fontWeight: '900', color: INK, textAlign: 'center' },
   plot: { height: PLOT, marginTop: 10 },
   gridRow: { position: 'absolute', left: 0, right: 0, height: 20, flexDirection: 'row', alignItems: 'center' },
   gridLine: { flex: 1, height: 1.5, backgroundColor: '#E6EEF5' },
@@ -403,12 +356,5 @@ const s = StyleSheet.create({
   note: { flexDirection: 'row', alignItems: 'center', gap: 22, minHeight: 94, paddingVertical: 16, paddingHorizontal: 22, borderRadius: 24, backgroundColor: '#DBF3FD' },
   noteName: { fontSize: 19, fontWeight: '800', color: INK },
   noteText: { fontSize: 16.5, fontWeight: '700', color: INK, marginTop: 4 },
-  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
   arrow: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  month: { fontSize: 17, fontWeight: '800', color: INK },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'stretch' },
-  cell: { width: '14.28%', height: 38, alignItems: 'center', justifyContent: 'center' },
-  date: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
-  dateOn: { backgroundColor: TEAL },
-  dateText: { fontSize: 14, fontWeight: '800', color: INK },
 });

@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { useRef, useState } from 'react';
-import { Image, Modal, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, Modal, Pressable, PanResponder, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Text } from './Text';
 import { Press, Rise } from './Motion';
@@ -21,6 +21,7 @@ export function Popup({ title, body, children, high, onClose }: { title: string;
       <View style={{ flex: 1, backgroundColor: 'rgba(20,33,61,0.55)' }}>
       <Frame clear>
         <View style={[styles.shade, high && { justifyContent: 'flex-start', paddingTop: 90 }]}>
+          <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
           <Rise style={styles.popup}>
             <Text style={styles.title}>{title}</Text>
             <Text style={styles.body}>{body}</Text>
@@ -135,13 +136,13 @@ export function useLimitEditor(onSaved: (total: number) => void) {
   const popups = (
     <>
       {over && (
-        <Popup title="You’ve hit your total" body={`Your app times add up to ${fmtMins(sum(over.each))}, but your total for all apps is ${fmtMins(over.base)}.`}>
+        <Popup title="You’ve hit your total" body={`Your app times add up to ${fmtMins(sum(over.each))}, but your total for all apps is ${fmtMins(over.base)}.`} onClose={() => setOver(null)}>
           <TealButton label="Adjust total automatically" onPress={() => { setAuto(true); setBase(over.base); setEach(over.each); setOver(null); }} />
           <OutlineButton label="Keep my total" onPress={() => setOver(null)} />
         </Popup>
       )}
       {saved !== null && (
-        <Popup title="Limits saved ✓" body={`Your new total is ${fmtMins(saved)} a day.`}>
+        <Popup title="Limits saved ✓" body={`Your new total is ${fmtMins(saved)} a day.`} onClose={() => { setSaved(null); setAuto(false); setBase(saved); onSaved(saved); }}>
           <TealButton label="Great" onPress={() => { setSaved(null); setAuto(false); setBase(saved); onSaved(saved); }} />
         </Popup>
       )}

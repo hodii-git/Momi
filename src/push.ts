@@ -6,9 +6,9 @@ import { useNotices } from './notices';
 import { dayKey } from './history';
 import { DAY } from './store';
 
-// Show them even while MOMI is open
+// While MOMI is open they go to the notification list only: the app shows its own message, so no system pop-up on top of it
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
+  handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
 /** Usage warnings come from the watcher service, which runs while MOMI is closed. */
@@ -25,7 +25,7 @@ export function usePush() {
       const sent: Record<string, number> = JSON.parse((await AsyncStorage.getItem('momi.pushed')) || '{}');
       const now = Date.now();
       for (const n of notices) {
-        if (WATCHED(n.id)) continue;
+        if (WATCHED(n.id) || n.id === 'pause') continue; // pausing was the person's own tap
         const last = sent[n.id] || 0;
         if (WEEKLY.includes(n.id) ? now - last < 7 * DAY : last && dayKey(new Date(last)) === dayKey(new Date(now))) continue;
         sent[n.id] = now;

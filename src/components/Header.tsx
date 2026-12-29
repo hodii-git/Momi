@@ -15,7 +15,7 @@ export function Header({ title, back, left, right }: { title?: string; back?: Sc
     <View style={styles.row}>
       {!!title && (
         <View style={styles.middle} pointerEvents="none">
-          <Text numberOfLines={1} adjustsFontSizeToFit style={styles.title}>{title}</Text>
+          <Text numberOfLines={2} adjustsFontSizeToFit style={styles.title}>{title}</Text>
         </View>
       )}
       <View>{left ?? (back !== undefined && <BackButton fallback={back} />)}</View>
@@ -38,7 +38,7 @@ export function Bell() {
 const styles = StyleSheet.create({
   row: { height: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 },
   middle: { position: 'absolute', left: 62, right: 62, top: 0, bottom: 0, justifyContent: 'center' },
-  title: { fontSize: 20, lineHeight: 28, fontWeight: '900', color: COLORS.navy, textAlign: 'center' },
+  title: { fontSize: 20, lineHeight: 24, fontWeight: '900', color: COLORS.navy, textAlign: 'center' },
   bell: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: 1, right: 1, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: COLORS.redFg, alignItems: 'center', justifyContent: 'center' },
   badgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },

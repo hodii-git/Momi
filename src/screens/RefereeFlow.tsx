@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
-import { BackButton, TealButton, OutlineButton, SplashDrops } from '../components/Common';
+import { BackButton, TealButton, SplashDrops } from '../components/Common';
 import { Page } from '../components/Page';
 import { Momi } from '../components/Momi';
 import { Press, Rise } from '../components/Motion';
@@ -107,25 +107,25 @@ export const ScreenRefereeHome: React.FC = () => {
   if (state.watch) return <WatchedProgress person={state.watch} onBack={() => set({ watch: null })} />;
   if (open) return <WatchedProgress person={open} onBack={() => setOpen(null)} />;
   return (
-    <Page clouds plain top={<View style={{ height: 36 }} />} footer={<OutlineButton label="Track my own screen time" onPress={track} />}>
-      <Head title={`Hi ${state.answers.name || 'there'}`} sub="The people you are watching out for." />
+    <Page clouds plain center top={<View style={{ height: 36 }} />} footerStyle={local.footer} footer={<TealButton big label="Track my own screen time" onPress={track} />}>
+      <Rise style={local.card}>
+        <Text style={local.title}>{`Hi ${state.answers.name || 'there'}`}</Text>
+        <Text style={local.sub}>{list && !list.length ? (API ? 'No one yet. Ask them for an invite link, then tap it.' : 'No one yet. Connecting opens once MOMI’s server is live.') : 'The people you are watching out for.'}</Text>
+      </Rise>
+      {!list?.length && <Rise delay={80} style={{ alignItems: 'center' }}><Momi mood="wink" size={220} /></Rise>}
       {list?.map((p) => (
         <Press key={p.id} accessibilityRole="button" onPress={() => setOpen(p)} style={[styles.modeCard, { marginTop: 12 }]}>
           <Momi mood="hi" size={70} />
           <View style={{ flex: 1 }}><Text style={styles.cardTitle}>{p.name || 'Your person'}</Text><Text style={styles.cardDesc}>Tap to see how their week is going.</Text></View>
         </Press>
       ))}
-      {list && !list.length && (
-        <View style={{ alignItems: 'center', marginTop: 20 }}>
-          <Momi mood="wink" size={180} />
-          <Text style={local.sub}>{API ? 'No one yet. Ask them for an invite link, then tap it.' : 'No one yet. Connecting opens once MOMI’s server is live.'}</Text>
-        </View>
-      )}
     </Page>
   );
 };
 
 const local = StyleSheet.create({
+  card: { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 20, paddingVertical: 18 },
+  footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 56 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, minHeight: 56 },
   title: { fontSize: 29, lineHeight: 36, fontWeight: '800', color: '#0C1A4B', textAlign: 'center' },
   sub: { fontSize: 16, lineHeight: 23, fontWeight: '500', color: '#35436C', textAlign: 'center', marginTop: 6 },

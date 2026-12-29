@@ -216,7 +216,7 @@ function Shock({ hello, number, unit, line }: { hello: string; number: string; u
 
 /** What the chosen limit wins back. */
 export const ScreenPlan: React.FC = () => {
-  const { state, goTo, goBack } = useMomi();
+  const { state, goTo } = useMomi();
   const now = Number(state.answers.hours || 4) * 60;
   const goal = state.dailyLimitMinutes;
   const saved = Math.max(0, Math.round(((now - goal) * 365) / 60));
@@ -226,7 +226,7 @@ export const ScreenPlan: React.FC = () => {
   return (
     <Page clouds plain footerStyle={local.footer} top={top(3)}
       footer={tooHigh
-        ? <><TealButton big label="Pick a lower limit" onPress={() => goBack(3)} /><Press onPress={go}><Text style={local.sub}>Keep it anyway</Text></Press></>
+        ? <><TealButton big label="Pick a lower limit" onPress={() => goTo(3, false)} /><Press onPress={go}><Text style={local.sub}>Keep it anyway</Text></Press></>
         : <><Timer after={6000} onDone={go} /><TealButton big label="Continue →" onPress={go} /></>}>
       <Head title={`Your year, ${state.answers.name || 'friend'}`} sub="Daily time now against your goal" />
       <Rise delay={80}><Hero mood="happy" size={180} height={165} /></Rise>

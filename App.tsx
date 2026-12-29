@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import { View, StyleSheet, BackHandler, Linking } from 'react-native';
 import { Text } from './src/components/Text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -144,14 +145,14 @@ const Router: React.FC = () => {
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
       {leaving && (
-        <Popup title="Save your changes?" body="You have changes that are not saved yet.">
+        <Popup title="Save your changes?" body="You have changes that are not saved yet." onClose={() => setLeaving(null)}>
           <TealButton label="Save changes" disabled={!guard.current?.valid} onPress={() => leave(true)} />
           <OutlineButton label="Discard" onPress={() => leave(false)} />
         </Popup>
       )}
       {toastMessage && (
         <View style={styles.toast} pointerEvents="none">
-          <View style={styles.toastDot} />
+          <View style={styles.toastDot}><Ionicons name={/could not|no |first|keep |locked|not /i.test(toastMessage) ? 'information' : 'checkmark'} size={18} color="#FFFFFF" /></View>
           <Text style={styles.toastText}>{toastMessage}</Text>
         </View>
       )}
@@ -175,17 +176,12 @@ const styles = StyleSheet.create({
   shell: { flex: 1, backgroundColor: '#FAFEFF' },
   body: { flex: 1 },
   toast: {
-    position: 'absolute',
-    bottom: 84,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    backgroundColor: '#14213D',
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: 999,
+    position: 'absolute', bottom: 92, left: 20, right: 20,
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 12,
+    borderRadius: 22, borderWidth: 2, borderColor: '#E8F3F5',
+    boxShadow: '0px 10px 26px rgba(20,150,170,0.18)',
   },
-  toastDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#00C4C4' },
-  toastText: { color: '#FFFFFF', fontWeight: '800', fontSize: 13 },
+  toastDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#05C3D1', alignItems: 'center', justifyContent: 'center' },
+  toastText: { flex: 1, color: '#0C1A4B', fontWeight: '800', fontSize: 14.5 },
 });
