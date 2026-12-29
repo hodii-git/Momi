@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
 import { View, ScrollView, Share, Switch, StyleSheet } from 'react-native';
 import * as Notifications from 'expo-notifications';
@@ -45,10 +46,10 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
   const open = (page: string) => { set({ page }); goTo(16); };
   const paused = state.pausedUntil > Date.now();
   const [confirm, setConfirm] = React.useState<Ask | null>(null);
-  const logOut: Ask = { title: 'Log out?', body: 'Your data stays on this phone and your limits keep working.', action: 'Log out', run: () => { set({ history: [] }); goTo(1, false); } };
+  const logOut: Ask = { title: 'Log out?', body: 'Your limits keep working and nothing is deleted. Screen time already saved online stays there, and the app may still save new days.', action: 'Log out', run: () => { set({ history: [] }); goTo(1, false); } };
   const erase: Ask = {
-    title: 'Erase everything?', body: 'Your profile, settings, streaks and history on this phone will be removed.', action: 'Continue',
-    then: { title: 'This cannot be undone', body: 'There is no copy anywhere else.', action: 'Erase everything', word: 'ERASE', run: reset },
+    title: 'Erase everything?', body: 'Your profile, settings and history on this phone, and your online account with its saved days, will be removed. You need to be online.', action: 'Continue',
+    then: { title: 'This cannot be undone', body: 'Deleted data cannot be brought back.', action: 'Erase everything', word: 'ERASE', run: reset },
   };
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header title="Your profile" back={5} right={<Bell />} />}>
@@ -314,6 +315,8 @@ export const Settings: React.FC = () => {
   const { state, set, showToast } = useMomi();
   const { perms, ask } = usePermissions();
   const paused = state.pausedUntil > Date.now();
+  const [policy, setPolicy] = React.useState(false);
+  if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
 
   switch (state.page) {
     case 'edit': return <EditProfile />;
@@ -346,7 +349,8 @@ export const Settings: React.FC = () => {
     );
     case 'privacy': return (
       <Info title="Privacy and data">
-        <View style={local.card}><Text style={styles.cardDesc}>Your screen time stays on this phone. If you invite someone or accept an invite, your name is saved on MOMI’s server. Erase everything removes it.</Text></View>
+        <View style={local.card}><Text style={styles.cardDesc}>Screen time for your limited apps is saved in MOMI’s online database, with your name. People you link with can see your daily totals. Erase everything deletes it.</Text></View>
+        <OutlineButton label="Read the privacy policy" onPress={() => setPolicy(true)} />
         <TealButton label="Export my data" onPress={() => Share.share({ message: JSON.stringify({ answers: state.answers, apps: state.apps.map((a) => a.label), dailyLimitMinutes: state.dailyLimitMinutes, role: state.role }, null, 2) })} />
       </Info>
     );

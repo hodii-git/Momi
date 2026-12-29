@@ -146,8 +146,9 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [ready, state.onboarded, perms, state.screen]);
 
   const reset = useCallback(async () => {
+    // Keep everything if the online copy could not be deleted, or it would be left behind for good
+    try { await deleteAccount(); } catch { showToast('Could not delete your online data. Check your connection and try again.'); return; }
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
-    await deleteAccount().catch(() => {});
     // The trial dates stay, so erasing does not start a new free week
     setState((p) => ({ ...initialState, trialStart: p.trialStart, lastSeen: p.lastSeen }));
   }, []);

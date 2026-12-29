@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { PrivacyPage } from '../components/PrivacyPage';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
 import { Text, TextInput } from '../components/Text';
@@ -62,11 +63,14 @@ function useToday() {
 export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
   const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => goTo(18));
+  const [policy, setPolicy] = useState(false);
   const logIn = () => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } };
+  if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
   return (
     <Page clouds plain scroll={false} footerStyle={look.welcomeFooter} footer={<>
       <Rise delay={420}><TealButton big label="Sign up →" onPress={signUp} /></Rise>
       <Rise delay={500}><OutlineButton label="Log in" onPress={logIn} style={look.logIn} textStyle={{ fontSize: 20, fontWeight: '700' }} /></Rise>
+      <Press onPress={() => setPolicy(true)}><Text style={look.hint}>{'Your screen time stats are saved online.\nRead the privacy policy'}</Text></Press>
     </>}>
       <LinearGradient colors={['#E6FBFD', '#F7FEFF']} style={look.sky} pointerEvents="none" />
       <Rise style={look.logo}><MomiLogo fontSize={38} /></Rise>
@@ -424,7 +428,7 @@ const look = StyleSheet.create({
   hero: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', marginHorizontal: -20, minHeight: 250 },
   headline: { fontSize: 42, lineHeight: 48, fontWeight: '900', letterSpacing: -0.8, color: INK, textAlign: 'center' },
   pitch: { fontSize: 19, lineHeight: 29, fontWeight: '600', color: SOFT, textAlign: 'center', marginTop: 14 },
-  welcomeFooter: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 48, gap: 14 },
+  welcomeFooter: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 20, gap: 14 },
   logIn: { height: 60, paddingVertical: 0, borderColor: '#E1F5F9', borderWidth: 2, boxShadow: '0px 6px 16px rgba(20,150,170,0.08)' },
   footer: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 62 },
   topRow: { paddingTop: 16, minHeight: 56, paddingHorizontal: 16 },
