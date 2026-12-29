@@ -17,7 +17,7 @@ The single source of truth for what MOMI is becoming, for developers and AI agen
 ## 1. The product
 
 - **Two kinds of account.** A **user** tracks their own screen time and pays. A **referee** only watches someone and never pays.
-- **A user picks:** *On my own*, *Together* (compete and support each other) or *With a referee*. Together and With a referee **cannot be passed without an email**.
+- **A user picks:** *On my own*, *Together* (compete and support each other) or *With a referee*. Together and With a referee **cannot be passed without sharing an invite link**.
 - **Community tab:** friends, leaderboards (friends, region, country, worldwide), daily, weekly and annual challenges, stars and badges, chat, and the **Wall of Shame**.
 - **Wall of Shame is give-and-get.** You see other people only if you opt in to share your own stats. You can opt out at any time. What it shows is what a referee would get.
 - **Price:** monthly or annual subscription. Today's screen shows $4.99 a month, $29.99 a year, 7 days free.
@@ -45,9 +45,9 @@ The single source of truth for what MOMI is becoming, for developers and AI agen
 
 ## 3. Sign-up flows
 
-**User:** Welcome → **role** → existing questions → projection → mode → limits → your year → **sign in** → partner or referee email (required; skipped for On my own) → permissions → paywall with trial.
+**User:** Welcome → **role** → existing questions → projection → mode → limits → your year → **invite** (share a link; required for Together and With a referee, skipped for On my own) → permissions → paywall with trial.
 
-**Referee:** Welcome → **role** → sign in → name → accept invite → allow notifications → referee home. No usage permissions, no paywall.
+**Referee:** Welcome → **role** → name → accept the invite link → allow notifications → referee home. No usage permissions, no paywall.
 
 A referee can later track their own time and keeps a referee view, one tap apart, no logging out. A user can add, change or remove referees and change mode in Settings.
 
@@ -72,9 +72,9 @@ A referee can later track their own time and keeps a referee view, one tap apart
 
 | Collection | Holds | Key rule |
 |---|---|---|
-| users | email, name, display name, avatar, role, time zone, country, region, trial start | unique email |
-| loginCodes, sessions | code hash and expiry; token hash | expire by themselves |
-| links | from, to (or invited email), type referee/partner/friend, status | one per pair and type |
+| users | name, display name, avatar, role, time zone, country, region, trial start (no email) | |
+| sessions | token hash, user | unique token |
+| links | from, to (once accepted), type referee/partner/friend, link hash, expiry | link used once |
 | days | user, local date, minutes per app, limit, per-app limits, off day, received at | unique user + date |
 | devices | user, push token | |
 | consents | user, wall, boards, text version, time | append only |
@@ -96,33 +96,33 @@ Nothing in the app changes yet.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-01 | [~] | Create the `server/` project: Node 22, TypeScript, Fastify, `GET /health` | server/ | `npm run dev` answers /health | none |
-| P1-02 | [~] | Keep the app build blind to the server: exclude `server/` from the root tsconfig and Metro | tsconfig.json, metro config | Root type check and APK build still pass | P1-01 |
-| P1-03 | [~] | Read settings from environment variables; add `.env.example`; ignore `.env` | server/src/env.ts, .gitignore | Server refuses to start and names the missing variable | P1-01 |
-| P1-04 | [~] | MongoDB connection with the official driver; /health reports database state | server/src/db.ts | Connects to the owner's Atlas cluster | P1-03, O-1 |
-| P1-05 | [~] | Types for every collection in section 6 | server/src/models.ts | Type check passes | P1-01 |
-| P1-06 | [~] | Create indexes (unique email, unique user+date) at start-up | server/src/db.ts | Indexes exist; running twice is harmless | P1-04, P1-05 |
-| P1-07 | [~] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
-| P1-08 | [~] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
-| P1-09 | [~] | Workflow that type checks and tests the server on each push | .github/workflows/server.yml | Green run | P1-08 |
+| P1-01 | [x] | Create the `server/` project: Node 22, TypeScript, Fastify, `GET /health` | server/ | `npm run dev` answers /health | none |
+| P1-02 | [x] | Keep the app build blind to the server: exclude `server/` from the root tsconfig and Metro | tsconfig.json, metro config | Root type check and APK build still pass | P1-01 |
+| P1-03 | [x] | Read settings from environment variables; add `.env.example`; ignore `.env` | server/src/env.ts, .gitignore | Server refuses to start and names the missing variable | P1-01 |
+| P1-04 | [~] | MongoDB connection with the official driver; /health reports database state | server/src/db.ts | Connects to the owner's Atlas cluster (tested against MongoDB 8 in CI only) | P1-03, O-1 |
+| P1-05 | [x] | Types for every collection in section 6 | server/src/models.ts | Type check passes | P1-01 |
+| P1-06 | [x] | Create indexes (unique email, unique user+date) at start-up | server/src/db.ts | Indexes exist; running twice is harmless | P1-04, P1-05 |
+| P1-07 | [x] | Request validation and one error format for all routes | server/src/http.ts | Bad input returns 400 with a readable message | P1-01 |
+| P1-08 | [x] | Test setup with `node:test` against a throwaway database | server/test/ | `npm test` passes | P1-04 |
+| P1-09 | [x] | Workflow that type checks and tests the server on each push | .github/workflows/server.yml | Green run | P1-08 |
 | P1-10 | [ ] | Deploy the server and write the steps down | server/README.md | /health is reachable over HTTPS | P1-04, O-2 |
 
 ### Phase 1B: Accounts
 
-Sign-in is by a 6-digit email code. No passwords.
+No emails, codes or passwords (owner, 29 December). The phone gets an account by itself and keeps a secret token.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-11 | [ ] | `POST /auth/code`: make a code, store only its hash, 10-minute expiry, send by email | server/src/routes/auth.ts, mail.ts | Code arrives in a real inbox | P1-06, P1-07, O-3 |
-| P1-12 | [ ] | `POST /auth/verify`: check the code, create the user if new, return a session token | server/src/routes/auth.ts | Tests: right, wrong, expired, reused | P1-11 |
-| P1-13 | [ ] | Rate limits and attempt limits on both auth routes | server/src/routes/auth.ts | Sixth wrong try is refused | P1-12 |
-| P1-14 | [ ] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-12 |
+| P1-11 | [ ] | `POST /accounts`: make an account for this phone, return a token; store only its hash | server/src/routes/accounts.ts | Tests pass | P1-06, P1-07 |
+| P1-12 | [-] | Dropped: verifying email codes | server/src/routes/auth.ts | Tests: right, wrong, expired, reused | P1-11 |
+| P1-13 | [ ] | Limit how fast one address can create accounts and try invite links | server/src/limit.ts | Too many tries are refused | P1-11 |
+| P1-14 | [ ] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-11 |
 | P1-15 | [ ] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
-| P1-16 | [ ] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-10 |
-| P1-17 | [ ] | Sign-in screen: enter email, enter code, resend | src/screens/Account.tsx, App.tsx | Works on a real phone | P1-12, P1-16 |
-| P1-18 | [ ] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-17 |
-| P1-19 | [ ] | Existing installs: ask to sign in once, keep all local history and the trial dates | MomiContext.tsx, store.ts | Upgrade over the old APK loses nothing | P1-18 |
-| P1-20 | [ ] | Make "Log in" on the welcome screen use real sign-in and restore the profile | src/screens/Screens.tsx | A new phone gets the profile back | P1-18 |
+| P1-16 | [ ] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-11 |
+| P1-17 | [-] | Dropped: sign-in screen | src/screens/Account.tsx, App.tsx | Works on a real phone | P1-12, P1-16 |
+| P1-18 | [ ] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-16 |
+| P1-19 | [ ] | Existing installs get an account silently, keeping all local history and the trial dates | MomiContext.tsx, store.ts | Upgrade over the old APK loses nothing | P1-18 |
+| P1-20 | [-] | Dropped: "Log in" keeps opening what is on the phone (see D-9) | src/screens/Screens.tsx | A new phone gets the profile back | P1-18 |
 | P1-21 | [ ] | Log out clears the token; "Erase everything" also calls `DELETE /me` after confirming | src/screens/Settings.tsx | Server account is gone | P1-15, P1-18 |
 
 ### Phase 1C: Sync
@@ -136,7 +136,7 @@ The phone stays the source of the measurements. The server keeps a copy.
 | P1-24 | [ ] | Upload `state.log` changes when the app opens and when usage refreshes | src/sync.ts, MomiContext.tsx | Today appears in the database | P1-18, P1-22 |
 | P1-25 | [ ] | Retry queue for offline days | src/sync.ts | Days offline arrive later | P1-24 |
 | P1-26 | [ ] | Background upload so the referee hears even when MOMI is closed | modules/momi-usage (LimitService.kt) | Data arrives with the app closed for a day | P1-25 |
-| P1-27 | [ ] | `GET /stats/days` and restore history on a new phone | stats.ts, src/sync.ts | Streaks return after reinstall | P1-22, P1-20 |
+| P1-27 | [!] | Restore history on a new phone: blocked, there is no way to prove who someone is (D-9) | stats.ts, src/sync.ts | Streaks return after reinstall | D-9 |
 | P1-28 | [ ] | Replace every "stays on this phone / nothing is uploaded" text with the truth: what is saved, who sees it, how to delete | Settings.tsx (privacy, log out, erase); search for "this phone" | No false claim left | P1-24 |
 | P1-29 | [ ] | Write the privacy policy page and link it in the app and at sign-up | server/public/privacy.html, Settings.tsx | Link opens; owner approves wording | P1-28 |
 
@@ -155,22 +155,22 @@ Keep today's flow. Only add what is listed.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-05 | [ ] | Add sign-in to the flow, before the partner or referee email step (before permissions for On my own) | Screens.tsx, MomiContext.tsx | A new user ends signed in | P1-17, P2-02 |
-| P2-06 | [ ] | Make an email required for **Together** as well as **With a referee**; no way past without a valid one | Screens.tsx (Screen4Referee, ScreenPlan) | Continue stays off until valid; On my own still skips | none |
-| P2-07 | [ ] | Word the email screen for each choice (partner or referee) | Screens.tsx | Both read correctly | P2-06 |
-| P2-08 | [ ] | Same rule in Settings: switching to Together or referee asks for the email | Settings.tsx | Cannot save without it | P2-06 |
+| P2-05 | [-] | Dropped: sign-in step | Screens.tsx, MomiContext.tsx | A new user ends signed in | P1-17, P2-02 |
+| P2-06 | [ ] | **Together** and **With a referee** show an invite button; Continue stays off until the link has been shared. On my own has none | Screens.tsx (Screen4Referee, ScreenPlan) | Cannot pass without sharing | P2-09 |
+| P2-07 | [ ] | Word the invite screen and message for each choice (partner or referee) | Screens.tsx | Both read correctly | P2-06 |
+| P2-08 | [ ] | Same invite button in Settings | Settings.tsx | Invite, see who joined, remove | P2-06 |
 
 ### Phase 2C: Links and invites
 
-A link joins two accounts: `referee` or `partner`.
+Invites are links the person shares themselves (WhatsApp, Signal and so on) through the phone's share sheet. A link works for one person only.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-09 | [ ] | `POST /links`: invite by email, status `pending`, send the invite email | server/src/routes/links.ts | Invite arrives | P1-14 |
-| P2-10 | [ ] | Accept, decline, remove; only the two people involved may act | links.ts | Tests cover a stranger being refused | P2-09 |
-| P2-11 | [ ] | `GET /links`, and match pending invites when the invited email signs up | links.ts, auth.ts | Invite waits for them | P2-09 |
-| P2-12 | [ ] | App: send the invite through the server instead of opening the mail app | Screens.tsx, Settings.tsx | No mail app opens | P2-09, P1-16 |
-| P2-13 | [ ] | Show pending or accepted, resend, remove | Settings.tsx | States match the server | P2-10, P2-12 |
+| P2-09 | [ ] | `POST /invites`: a single-use link that expires after 7 days | server/src/routes/links.ts | Tests pass | P1-14 |
+| P2-10 | [ ] | Accept and remove; a link already used, expired or your own is refused | links.ts | Tests cover each refusal | P2-09 |
+| P2-11 | [ ] | `GET /i/:token`: web page that opens the app, or says to install it first | server/src/routes/links.ts | Opens the app on a phone | P2-09 |
+| P2-12 | [ ] | App: share the link with the phone's share sheet; open `momi://invite/<token>` links | src/api, Screens.tsx, app.json | Arrives in WhatsApp and opens the app | P2-09, P1-16 |
+| P2-13 | [ ] | Show who has joined; remove them | Settings.tsx | Matches the server | P2-10, P2-12 |
 | P2-14 | [ ] | Allow several referees | types.ts, Settings.tsx | Add and remove two | P2-13 |
 
 ### Phase 2D: Referee onboarding and screens
@@ -179,8 +179,8 @@ Short: email, name, accept invite, allow notifications. No usage permissions, no
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-15 | [ ] | Referee flow: sign in, then name | src/screens/RefereeFlow.tsx | No mode, limit, permission or paywall screen appears | P2-02, P1-17 |
-| P2-16 | [ ] | Invite step: show pending invites; accept or decline; friendly empty state | RefereeFlow.tsx | Accepting opens referee home | P2-11, P2-15 |
+| P2-15 | [ ] | Referee flow: name, then notifications | src/screens/RefereeFlow.tsx | No mode, limit, permission or paywall screen appears | P2-02 |
+| P2-16 | [ ] | Invite step: opening a link shows who sent it; accept it. Without a link, say to open it | RefereeFlow.tsx | Accepting opens referee home | P2-12, P2-15 |
 | P2-17 | [ ] | `GET /people/:id/week`, allowed only with an accepted link | server/src/routes/people.ts | Tests cover refusal | P2-10, P1-22 |
 | P2-18 | [ ] | App: build a `Subject` from that route (type is in Progress.tsx) | src/api/subject.ts | Returns seven days per app | P2-17 |
 | P2-19 | [ ] | Referee home: pass the Subject to `PersonProgress` | Progress.tsx, App.tsx | Shows the other person's real data | P2-18 |
@@ -308,7 +308,7 @@ A section inside Community. You see it only if you share.
 |---|---|---|
 | O-1 | [ ] | MongoDB Atlas cluster and connection string |
 | O-2 | [ ] | Server hosting account (for example Render, Railway or Fly) |
-| O-3 | [ ] | Email sending account and domain (for sign-in codes and invites) |
+| O-3 | [-] | Dropped: no email sending |
 | O-4 | [ ] | Firebase project for Android push |
 | O-5 | [ ] | Google Play Console and RevenueCat accounts |
 | O-6 | [ ] | Say whether showing the store rating is still wanted if no official source exists |
@@ -323,7 +323,8 @@ Build the suggestion only after the owner agrees.
 | # | Question | Suggestion | Blocks |
 |---|---|---|---|
 | D-1 | Keep $4.99 / $29.99 and the 7-day trial? | Keep | P3-01 |
-| D-2 | When do users sign in? | Just before the partner or referee email | P2-05 |
+| D-9 | With no email or sign-in, a new phone or reinstall starts a new account and loses history, links and awards. Add "Sign in with Google" later? | Yes, as optional backup | P1-27 |
+| D-10 | Is one tap on Share enough to continue, or must the other person accept first? | Sharing is enough | P2-06 |
 | D-3 | Do leaderboards have their own opt-in, apart from the wall? | Yes | P4-01 |
 | D-4 | Can a referee-only account see Community and the wall? It has no stats to share | Leaderboards no, wall no, until they track their own time. The first brief said referees could view the wall | P2-21, P4-24 |
 | D-5 | What is a star and what is a badge? | A star per top-3 finish; one badge per board or challenge type | P4-19 |
@@ -343,3 +344,5 @@ Build the suggestion only after the owner agrees.
 | 2026-12-28 | UI, REF | Week and referee screens matched to the owner's screenshots: aligned gridlined chart, green trophy, last-week comparison, "Great progress", verified-style day badges, own calendar for past days, app list scrolls after 3, send button removed (old: "Send to my referee" email). Automatic sending is NOT built. Files: Progress.tsx, Art.tsx, Habits.tsx | Type check and web preview with sample data; not run on a device |
 | 2026-12-29 | UI | Community and its leaderboard matched to the owner's screenshot (`src/screens/Community.tsx`); smaller app usage text on the referee screen. No member count, partner or rankings until the server exists. Profile not touched | Type check and web preview with sample data; not run on a device |
 | 2026-12-29 | PLAN | Version 2: moved to `BUILD_PLAN.md`; removed Bet, Smart Help (with its friction options) and Guardian/kid; every user pays except referee-only; email required for Together and referee; Wall of Shame is opt-in give-and-get (old: referee required, joined automatically); added awards and daily/weekly/annual challenges; MongoDB first; split into small tasks. Owner's words moved to `docs/OWNER_BRIEFS.md`. Pointer comments added to source files | Documents and comments only; type check |
+| 2026-12-29 | P1-01 to P1-09 | Server skeleton in `server/`; CI green (type check, tests on MongoDB 8, health check) and APK built. P1-04 waits for Atlas | CI |
+| 2026-12-29 | PLAN | Owner: no emails or codes. Invites are shared links, one person each. Old: email sign-in codes and a required referee email | Document only |
