@@ -52,6 +52,10 @@ export async function putDays(days: object[]) {
   for (let i = 0; i < days.length; i += 31) await call('PUT', '/stats/days', { days: days.slice(i, i + 31) });
 }
 
+/** This account's own saved days, sessions included. Up to a year at a time. */
+export const myDays = (from: string, to: string) =>
+  call<{ days: { date: string; apps: Record<string, number>; sessions?: import('./insights').Session[] }[] }>('GET', `/stats/days?from=${from}&to=${to}`);
+
 /** Totals per app per day of someone you watch (never their sessions). Up to a year at a time. */
 export const personDays = (userId: string, from: string, to: string) =>
   call<import('./subject').PersonResponse>('GET', `/people/${userId}/days?from=${from}&to=${to}`);

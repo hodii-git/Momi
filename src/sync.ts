@@ -6,20 +6,25 @@ import Usage from '../modules/momi-usage';
 import { putDays, signedIn } from './api';
 import { dayKey } from './history';
 import type { Log } from './history';
+import { keepDays } from './storedDays';
 import { buildDays, changed, fingerprint, trackedPackages } from './syncDays';
 
 const SENT = 'momi.sent';
 const keysBack = (n: number) => Array.from({ length: n }, (_, ago) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ago); return dayKey(d); });
 
 let running = false;
-/** One pass: send every day that is new or changed. A day that fails is simply sent again next time, so being offline loses nothing the phone still holds. */
+/** One pass: save the week's sessions on the phone, then send every day that is new or changed. A day that fails is simply sent again next time, so being offline loses nothing the phone still holds. */
 export async function syncNow(log: Log, apps: { pkg: string }[]) {
-  if (running || !(await signedIn())) return;
+  if (running) return;
   running = true;
   try {
     const keys = keysBack(7);
-    const sessions = await Usage.sessions(7).catch(() => []);
-    const days = buildDays(log, keys, sessions, trackedPackages(apps));
+    const tracked = trackedPackages(apps);
+    const read = await Usage.sessions(7).catch(() => []);
+    // Saved with or without an account. The saved copy is what gets sent, so a partly forgotten day does not replace a full one
+    const saved = await keepDays(Object.fromEntries(keys.map((k, ago) => [k, (read[ago] ?? []).filter((s: { app: string }) => tracked.has(s.app))])));
+    if (!(await signedIn())) return;
+    const days = buildDays(log, keys, keys.map((k) => saved[k] ?? []), tracked);
     const sent: Record<string, string> = JSON.parse((await AsyncStorage.getItem(SENT)) || '{}');
     const todo = changed(days, sent);
     if (!todo.length) return;

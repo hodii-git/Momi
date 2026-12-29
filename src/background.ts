@@ -20,12 +20,12 @@ const SENT = 'momi.alerts';
 const notify = (title: string, body: string) => Notifications.scheduleNotificationAsync({ content: { title, body }, trigger: null });
 
 async function check() {
-  if (!(await signedIn())) return;
   const state = await load();
   if (state.onboarded && state.apps?.length) {
     const usage = await Usage.days(7).catch(() => []);
     await syncNow(mergeUsage(state, usage), state.apps);
   }
+  if (!(await signedIn())) return;
   const now = new Date(), today = dayKey(now);
   const sent: Record<string, string[]> = JSON.parse((await AsyncStorage.getItem(SENT)) || '{}');
   for (const person of (await people()).filter((p) => p.side === 'watching')) {

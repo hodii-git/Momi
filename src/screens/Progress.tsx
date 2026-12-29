@@ -20,6 +20,8 @@ import { DataPoints } from '../components/DataPoints';
 import { byDay } from '../insights';
 import { trackedPackages } from '../syncDays';
 import { keyAgo, won } from '../history';
+import { useStoredDays } from '../storedDays';
+import { mergeSessions } from '../dayCache';
 import { DAY } from '../store';
 import { personDays } from '../api';
 import { keyBefore, subjectFrom, type PersonResponse } from '../subject';
@@ -85,16 +87,16 @@ function Bars({ values, labels, top, step, onPick }: { values: number[]; labels:
 
 const PERIOD: Record<Mode, string> = { day: 'yesterday', week: 'last week', month: 'last month', year: 'last year', custom: 'the period before' };
 
-/** Minutes per app for any day: the phone's live numbers for the last 7 days, the saved log for older ones. */
-function useMinutes() {
+/** Minutes per app for any day: the phone's live numbers for the last 7 days, then the saved log, then the database. */
+function useMinutes(online: Record<string, Record<string, number>>) {
   const { state } = useMomi();
   const live = useUsage();
   const today = keyOf(new Date());
   const ago = (key: string) => Math.round((dateOf(today).getTime() - dateOf(key).getTime()) / DAY);
   return {
     today,
-    minutes: (key: string, pkg: string) => { const a = ago(key); return a < 0 ? 0 : a < 7 ? minutesOf(live[a], pkg) : minutesOf(state.log[key]?.apps, pkg); },
-    recorded: (key: string) => { const a = ago(key); return a >= 0 && (a < 7 || !!state.log[key]); },
+    minutes: (key: string, pkg: string) => { const a = ago(key); return a < 0 ? 0 : a < 7 ? minutesOf(live[a], pkg) : minutesOf(state.log[key]?.apps ?? online[key], pkg); },
+    recorded: (key: string) => { const a = ago(key); return a >= 0 && (a < 7 || !!state.log[key] || !!online[key]); },
     first: Object.keys(state.log).sort()[0] ?? keyOf(new Date(Date.now() - 6 * DAY)),
   };
 }
@@ -102,9 +104,11 @@ function useMinutes() {
 /** The progress tab. A calendar picks the days; with one app picked, every number on it is that app's alone. */
 export const Screen9Progress: React.FC = () => {
   const { state, set, goTo } = useMomi();
-  const { today, minutes, recorded } = useMinutes();
   const live = useSessions();
   const [range, setRange] = useState<Range>(() => ({ from: keyAgo(6), to: keyAgo(0), mode: 'custom' }));
+  // The stretch before is loaded too, for the comparison
+  const stored = useStoredDays(previous(range, -1).from, range.to);
+  const { today, minutes, recorded } = useMinutes(stored.apps);
   const [picking, setPicking] = useState(false);
   const one = state.apps.find((a) => a.pkg === state.focus);
   const shown = one ? [one] : state.apps;
@@ -125,9 +129,9 @@ export const Screen9Progress: React.FC = () => {
   const usual = Number(state.answers.hours || 4) * 60;
   const recordedTotals = totals.filter((t) => t > 0);
   const saved = sum(recordedTotals.map((t) => Math.max(0, usual - t)));
-  // The stretch before comes from the saved log, so it only shows once there is one
-  const before = daysIn(previous(range, -1)).map((k) => state.log[k]).filter(Boolean)
-    .map((d) => sum(shown.map((a) => minutesOf(d!.apps, a.pkg))));
+  // The stretch before only shows once some of its days are saved
+  const before = daysIn(previous(range, -1)).map((k) => state.log[k]?.apps ?? stored.apps[k]).filter(Boolean)
+    .map((d) => sum(shown.map((a) => minutesOf(d, a.pkg))));
   const thisAverage = all / Math.max(1, recordedTotals.length);
   // Both stretches are compared over the same number of recorded days
   const count = Math.min(before.length, recordedTotals.length);
@@ -143,12 +147,11 @@ export const Screen9Progress: React.FC = () => {
   const under = recordedTotals.filter((t) => t <= limit).length;
   const colors = ['#01C3CC', '#FDB002', '#85D804', '#8B7CFF', '#FF6B8B'];
   const noun = range.mode === 'day' ? 'day' : range.mode === 'month' ? 'month' : range.mode === 'year' ? 'year' : keys.length === 7 || range.mode === 'week' ? 'week' : 'days';
-  // Sessions are on the phone for the last 7 days; older ones arrive from the server later (P1-33)
+  // The last week comes straight from the phone, older days from its saved copy or the database
   const tracked = trackedPackages(state.apps);
   const inRange = new Set(keys);
-  const mine = Object.entries(byDay(live.filter((x) => tracked.has(x.app)))).filter(([k]) => inRange.has(k)).flatMap(([, list]) => list);
-  const oldest = keyAgo(6);
-  const missing = keys.some((k) => k < oldest) ? 'Sessions older than a week are not on this phone. They will load from the server once it is live.' : undefined;
+  const fromPhone = Object.entries(byDay(live)).filter(([k]) => inRange.has(k)).flatMap(([, list]) => list);
+  const mine = mergeSessions(fromPhone, keys.flatMap((k) => stored.sessions[k] ?? [])).filter((x) => tracked.has(x.app));
 
   return (
     <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} title={one ? `${one.label} in focus` : `Your ${noun} in focus`} right={
@@ -191,7 +194,7 @@ export const Screen9Progress: React.FC = () => {
         <CoachText key={one?.pkg ?? 'all'} about="week" pkg={one?.pkg} style={s.praiseText} />
       </View>
 
-      <DataPoints sessions={mine} app={one?.pkg ?? null} title={one ? `Every detail: ${one.label}` : 'Every detail'} note={missing} />
+      <DataPoints sessions={mine} app={one?.pkg ?? null} title={one ? `Every detail: ${one.label}` : 'Every detail'} note={stored.note} />
 
       <View style={s.card}>
         <Text style={s.head}>This week</Text>

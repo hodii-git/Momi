@@ -5,6 +5,7 @@ import Usage from '../../modules/momi-usage';
 import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { useSync } from '../sync';
+import { clearDays } from '../storedDays';
 import { API, ensureAccount, signedIn } from '../api';
 import { mergeUsage } from '../merge';
 import { KNOWN, knownId, allGranted, usePermissions, useUsage } from '../usage';
@@ -152,6 +153,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     // Keep everything if the online copy could not be deleted, or it would be left behind for good
     try { await deleteAccount(); } catch { showToast('Could not delete your online data. Check your connection and try again.'); return; }
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    await clearDays().catch(() => {});
     // The trial dates stay, so erasing does not start a new free week
     setState((p) => ({ ...initialState, trialStart: p.trialStart, lastSeen: p.lastSeen }));
   }, []);
