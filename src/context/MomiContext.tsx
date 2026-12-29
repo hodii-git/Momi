@@ -75,7 +75,7 @@ const initialState: AppState = {
 const MomiContext = createContext<MomiContextValue | null>(null);
 
 // Pages only sign-up uses. They count as sign-up even on a phone that has finished it before (after Log out, or a referee link).
-const inSignUp = (p: AppState) => p.screen !== 1 && (!p.onboarded || [11, 12, 15, 18, 19, 20].includes(p.screen));
+const inSignUp = (p: AppState) => p.screen !== 1 && (!p.onboarded || [11, 12, 15, 18, 19].includes(p.screen));
 
 export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [state, setState] = useState<AppState>(initialState);
