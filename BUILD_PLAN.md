@@ -113,11 +113,11 @@ No emails, codes or passwords (owner, 29 December). The phone gets an account by
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-11 | [~] | `POST /accounts`: make an account for this phone, return a token; store only its hash | server/src/routes/accounts.ts | Tests pass | P1-06, P1-07 |
+| P1-11 | [x] | `POST /accounts`: make an account for this phone, return a token; store only its hash | server/src/routes/accounts.ts | Tests pass | P1-06, P1-07 |
 | P1-12 | [-] | Dropped: verifying email codes | server/src/routes/auth.ts | Tests: right, wrong, expired, reused | P1-11 |
 | P1-13 | [~] | Limit how fast one address can create accounts and try invite links | server/src/limit.ts | Too many tries are refused | P1-11 |
-| P1-14 | [~] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-11 |
-| P1-15 | [~] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
+| P1-14 | [x] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-11 |
+| P1-15 | [x] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
 | P1-16 | [~] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-11 |
 | P1-17 | [-] | Dropped: sign-in screen | src/screens/Account.tsx, App.tsx | Works on a real phone | P1-12, P1-16 |
 | P1-18 | [~] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-16 |
@@ -166,8 +166,8 @@ Invites are links the person shares themselves (WhatsApp, Signal and so on) thro
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-09 | [~] | `POST /invites`: a single-use link that expires after 7 days | server/src/routes/links.ts | Tests pass | P1-14 |
-| P2-10 | [~] | Accept and remove; a link already used, expired or your own is refused | links.ts | Tests cover each refusal | P2-09 |
+| P2-09 | [x] | `POST /invites`: a single-use link that expires after 7 days | server/src/routes/links.ts | Tests pass | P1-14 |
+| P2-10 | [x] | Accept and remove; a link already used, expired or your own is refused | links.ts | Tests cover each refusal | P2-09 |
 | P2-11 | [~] | `GET /i/:token`: web page that opens the app, or says to install it first | server/src/routes/links.ts | Opens the app on a phone | P2-09 |
 | P2-12 | [~] | App: share the link with the phone's share sheet; open `momi://invite/<token>` links | src/api, Screens.tsx, app.json | Arrives in WhatsApp and opens the app | P2-09, P1-16 |
 | P2-13 | [~] | Show who has joined; remove them | Settings.tsx | Matches the server | P2-10, P2-12 |
