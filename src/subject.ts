@@ -17,10 +17,9 @@ export function keyBefore(today: string, ago: number) {
   return `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
 }
 
-/** Seven days, the one `end` days ago first (like the phone's own week). A day with no record counts as 0 minutes and is not guessed. */
-export function subjectFrom(r: PersonResponse, end: number, today: string): SubjectData {
+/** The given days, in that order. A day with no record counts as 0 minutes and is not guessed. */
+export function subjectOver(r: PersonResponse, keys: string[]): SubjectData {
   const byDate = new Map(r.days.map((d) => [d.date, d]));
-  const keys = [0, 1, 2, 3, 4, 5, 6].map((i) => keyBefore(today, end + i));
   const found = new Set<string>();
   for (const k of keys) for (const pkg of Object.keys(byDate.get(k)?.apps ?? {})) found.add(appKey(pkg));
   const apps = [...found].sort().map((key) => {
@@ -30,3 +29,6 @@ export function subjectFrom(r: PersonResponse, end: number, today: string): Subj
   const limit = byDate.get(keys[0])?.limit ?? [...r.days].reverse()[0]?.limit ?? 0;
   return { name: r.name, avatar: r.avatar, limit, apps };
 }
+
+/** Seven days, the one `end` days ago first (like the phone's own week). */
+export const subjectFrom = (r: PersonResponse, end: number, today: string) => subjectOver(r, [0, 1, 2, 3, 4, 5, 6].map((i) => keyBefore(today, end + i)));

@@ -24,30 +24,38 @@ import { useStoredDays } from '../storedDays';
 import { mergeSessions } from '../dayCache';
 import { DAY } from '../store';
 import { personDays } from '../api';
-import { keyBefore, subjectFrom, type PersonResponse } from '../subject';
+import { subjectOver, type PersonResponse } from '../subject';
 import { Calendar as RangeCalendar } from '../components/Calendar';
 import { buckets, step as previous, rangeFor, dateOf, daysIn, keyOf, label, type Mode, type Range } from '../ranges';
 
 const INK = '#0C1A4B', SOFT = '#35436C', TEAL = '#05C3D1';
-const weekday = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' });
-const date = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 const short = (m: number) => (m < 60 ? `${m}m` : fmtMins(m));
-const WEEK = [0, 1, 2, 3, 4, 5, 6];
 
-/** One person's week. The chosen day is first. A referee or partner view only needs this, wherever it comes from. */
-export type Subject = { name: string; picture: ReturnType<typeof picture>; limit: number; apps: (Picked & { days: number[] })[] };
+/** What another person's page draws from: daily totals and limits for any day. Never their sessions (D-11). */
+export type Subject = {
+  name: string; picture: ReturnType<typeof picture>; apps: Picked[];
+  minutes: (key: string, pkg: string) => number;
+  /** That day's total limit; `off` is a day without one */
+  limit: (key: string) => number;
+  off: (key: string) => boolean;
+  recorded: (key: string) => boolean;
+};
 
-/** The week ending [end] days ago. The phone still has the last seven days; older ones come from the saved log. */
-export function useMySubject(end = 0): Subject {
+const lastWeek = (): Range => ({ from: keyAgo(6), to: keyAgo(0), mode: 'custom' });
+
+/** This phone's owner, as their referee sees them. */
+export function useMySubject(range: Range): Subject {
   const { state } = useMomi();
-  const days = useUsage();
-  const on = (ago: number, pkg: string) => (ago < 7 ? minutesOf(days[ago], pkg) : minutesOf(state.log[keyAgo(ago)]?.apps, pkg));
+  const stored = useStoredDays(range.from, range.to);
+  const { minutes, recorded } = useMinutes(stored.apps);
   return {
     name: String(state.answers.name || '').trim(),
     picture: picture(state.featuredCrewId),
-    limit: (end && state.log[keyAgo(end)]?.limit) || state.dailyLimitMinutes,
-    apps: state.apps.map((a) => ({ ...a, days: WEEK.map((i) => on(end + i, a.pkg)) })),
+    apps: state.apps,
+    minutes, recorded,
+    limit: (k) => state.log[k]?.limit || state.dailyLimitMinutes,
+    off: () => false,
   };
 }
 
@@ -208,48 +216,61 @@ export const Screen9Progress: React.FC = () => {
   );
 };
 
-function Trend({ totals, limit, end }: { totals: number[]; limit: number; end: number }) {
-  const oldestFirst = [...totals].reverse();
-  const top = Math.max(limit, ...totals, 1);
+function Trend({ values, keys, limit }: { values: number[]; keys: string[]; limit: number }) {
+  const top = Math.max(limit, ...values, 1);
   const x = (i: number) => 10 + i * (300 / 6);
   const y = (v: number) => 76 - (v / top) * 66;
-  const path = oldestFirst.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join(' ');
+  const path = values.map((v, i) => `${i ? 'L' : 'M'}${x(i)} ${y(v)}`).join(' ');
   return (
     <View>
       <Svg width="100%" height={84} viewBox="0 0 320 84">
         <Line x1={0} y1={y(limit)} x2={320} y2={y(limit)} stroke="#FFB9B9" strokeWidth={1.5} strokeDasharray="5 5" />
         <Path d={`${path} L${x(6)} 80 L${x(0)} 80 Z`} fill="#E3FAFB" />
         <Path d={path} stroke={TEAL} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
-        {oldestFirst.map((v, i) => <Circle key={i} cx={x(i)} cy={y(v)} r={4} fill={v > limit ? '#EF4444' : TEAL} />)}
+        {values.map((v, i) => <Circle key={i} cx={x(i)} cy={y(v)} r={4} fill={v > limit ? '#EF4444' : TEAL} />)}
       </Svg>
-      <View style={s.days}>{[6, 5, 4, 3, 2, 1, 0].map((ago) => <Text key={ago} style={s.tick}>{weekday(end + ago)}</Text>)}</View>
+      <View style={s.days}>{keys.map((k) => <Text key={k} style={s.tick}>{dateOf(k).toLocaleDateString('en', { weekday: 'short' })}</Text>)}</View>
     </View>
   );
 }
 
 /** What a referee or partner sees about the person they are watching. Reports go out by themselves, so there is nothing to send. */
-export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: number; onPick: (ago: number) => void; left?: React.ReactNode }) {
+export function PersonProgress({ who, range, onRange, left }: { who: Subject; range: Range; onRange: (r: Range) => void; left?: React.ReactNode }) {
   const [picking, setPicking] = useState(false);
-  const totals = WEEK.map((i) => sum(who.apps.map((a) => a.days[i])));
-  const used = totals[0];
-  const over = used > who.limit;
+  const today = keyOf(new Date());
+  const keys = daysIn(range).filter((k) => k <= today);
+  const total = (k: string) => sum(who.apps.map((a) => who.minutes(k, a.pkg)));
+  const totals = keys.map(total);
+  const all = sum(totals);
+  // The banner is about the latest day on screen
+  const last = keys[keys.length - 1] ?? today;
+  const used = total(last);
+  const limit = who.limit(last);
+  const over = !who.off(last) && limit > 0 && used > limit;
   const name = who.name || 'Your person';
-  const apps = [...who.apps].sort((a, b) => b.days[0] - a.days[0]);
+  const spent = who.apps.map((a) => ({ ...a, mins: sum(keys.map((k) => who.minutes(k, a.pkg))) })).sort((a, b) => b.mins - a.mins);
+  const seen = keys.filter((k) => total(k) > 0);
+  const within = seen.filter((k) => who.off(k) || total(k) <= who.limit(k)).length;
+  const bars = buckets(range);
+  const values = bars.map((b) => sum(b.days.filter((k) => k <= today).map(total)));
+  const peak = Math.max(...values, 1);
+  const step = peak <= 90 ? 30 : Math.ceil(peak / 180) * 60;
+  const week = daysIn(range).length === 7;
+  const when = last === today ? 'today' : `on ${dateOf(last).toLocaleDateString('en', { month: 'short', day: 'numeric' })}`;
+
   return (
     <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 5} left={left} title={`${name}’s progress`} right={
-      <Press accessibilityLabel="Choose a day" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
+      <Press accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
       <View style={s.person}>
         <View style={s.avatar}><Momi mood={who.picture} size={86} /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.sub}>{`${weekday(end + 6)}, ${date(end + 6)} – ${weekday(end)}, ${date(end)}`}</Text>
-        </View>
+        <View style={{ flex: 1 }}><Text style={s.sub}>{label(range)}</Text></View>
       </View>
 
       <View style={[s.banner, { backgroundColor: over ? '#FEE4E6' : '#DBFEE0' }]}>
         <Alert good={!over} />
         <View style={{ flexShrink: 1 }}>
-          <Text style={[s.bannerTitle, over && { color: '#FA1E28' }]}>{over ? 'Limit exceeded' : 'Within the limit'}</Text>
-          <Text style={s.bannerSub}>{`${fmtMins(used)}  •  Limit: ${fmtMins(who.limit)}`}</Text>
+          <Text style={[s.bannerTitle, over && { color: '#FA1E28' }]}>{!who.recorded(last) ? 'Nothing saved yet' : over ? 'Limit exceeded' : 'Within the limit'}</Text>
+          <Text style={s.bannerSub}>{`${fmtMins(used)} ${when}  •  Limit: ${fmtMins(limit)}`}</Text>
         </View>
       </View>
 
@@ -257,15 +278,23 @@ export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: 
         <Text style={s.head}>App Usage</Text>
         {/* Three apps show; any more scroll inside the card, so the chart never moves down */}
         <ScrollView style={{ maxHeight: 3 * ROW }} nestedScrollEnabled persistentScrollbar>
-          {apps.map((a) => (
+          {spent.map((a) => (
             <View key={a.pkg} style={s.usage}>
               <Icon app={a} size={36} />
-              <Text style={s.usageText}>{`${short(a.days[0])}  •  ${used ? Math.round((a.days[0] / used) * 100) : 0}%`}</Text>
+              <Text style={s.usageText}>{`${short(a.mins)}  •  ${all ? Math.round((a.mins / all) * 100) : 0}%`}</Text>
             </View>
           ))}
         </ScrollView>
-        {apps.length > 3 && <Text style={s.more}>{`Scroll for ${apps.length - 3} more`}</Text>}
-        <Trend totals={totals} limit={who.limit} end={end} />
+        {spent.length > 3 && <Text style={s.more}>{`Scroll for ${spent.length - 3} more`}</Text>}
+        {week ? <Trend values={daysIn(range).map(total)} keys={daysIn(range)} limit={limit} />
+          : <Bars values={values} labels={bars.map((b) => b.label)} top={Math.ceil(peak / step) * step} step={step} />}
+      </View>
+
+      <View style={s.card}>
+        <Text style={s.head}>In numbers</Text>
+        {[['Total', fmtMins(all)], ['Daily average', fmtMins(Math.round(all / Math.max(1, seen.length)))], ['Heaviest day', fmtMins(Math.max(0, ...totals))], ['Days within limit', `${within} of ${seen.length}`]].map(([k, v]) => (
+          <View key={k} style={s.row}><Text style={s.name}>{k}</Text><Text style={s.value}>{v}</Text></View>
+        ))}
       </View>
 
       {over && (
@@ -273,46 +302,47 @@ export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: 
           <Mail />
           <View style={{ flex: 1 }}>
             <Text style={s.noteName} numberOfLines={1} adjustsFontSizeToFit>{`${name} is spending`}</Text>
-            <Text style={s.noteText} numberOfLines={1} adjustsFontSizeToFit>{`${short(used - who.limit)} more than their limit.`}</Text>
+            <Text style={s.noteText} numberOfLines={1} adjustsFontSizeToFit>{`${short(used - limit)} more than their limit.`}</Text>
           </View>
         </View>
       )}
-      {picking && <RangeCalendar single value={rangeFor('day', dateOf(keyAgo(end)))} onPick={(r) => { setPicking(false); onPick(Math.round((dateOf(keyAgo(0)).getTime() - dateOf(r.to).getTime()) / DAY)); }} onClose={() => setPicking(false)} />}
+      {picking && <RangeCalendar value={range} marked={who.recorded} onPick={(r) => { setPicking(false); onRange(r); }} onClose={() => setPicking(false)} />}
     </RefreshScroll>
   );
 }
 
-/** A person you watch: their week comes from the server, and only if they linked to you. Totals only, never their sessions. */
+/** A person you watch: their days come from the server, and only if they linked to you. Totals only, never their sessions. */
 export function WatchedProgress({ person, onBack }: { person: { userId: string; name: string }; onBack: () => void }) {
   const { showToast } = useMomi();
-  const [end, setEnd] = useState(0);
+  const [range, setRange] = useState<Range>(lastWeek);
   const [data, setData] = useState<PersonResponse>({ name: person.name, avatar: '', days: [] });
-  // The referee never has to ask: the week reloads by itself while this screen is open and whenever the app comes back to the front.
-  // Background reloads stay quiet (no toast) so a bad signal does not nag; the first load and a day change still report errors.
-  const load = useCallback((quiet: boolean) => {
-    const today = keyOf(new Date());
-    return personDays(person.userId, keyBefore(today, end + 6), keyBefore(today, end))
-      .then(setData).catch((e: Error) => { if (!quiet) showToast(e.message); });
-  }, [person.userId, end]);
+  // The referee never has to ask: it reloads by itself while today is on screen and whenever the app comes back to the front.
+  // Background reloads stay quiet (no toast) so a bad signal does not nag; the first load and a date change still report errors.
+  const load = useCallback((quiet: boolean) => personDays(person.userId, range.from, range.to)
+    .then(setData).catch((e: Error) => { if (!quiet) showToast(e.message); }), [person.userId, range.from, range.to]);
   useEffect(() => {
     load(false);
-    const timer = end === 0 ? setInterval(() => load(true), 60000) : undefined;
+    const timer = range.to >= keyOf(new Date()) ? setInterval(() => load(true), 60000) : undefined;
     const sub = AppState.addEventListener('change', state => { if (state === 'active') load(true); });
     return () => { if (timer) clearInterval(timer); sub.remove(); };
   }, [load]);
-  const made = subjectFrom(data, end, keyOf(new Date()));
-  const who: Subject = { name: data.name || person.name, picture: picture(made.avatar), limit: made.limit, apps: made.apps };
+  const made = subjectOver(data, daysIn(range));
+  const byDate = new Map(data.days.map((d) => [d.date, d]));
+  const who: Subject = {
+    name: data.name || person.name, picture: picture(made.avatar), apps: made.apps,
+    minutes: (k, pkg) => made.apps.find((a) => a.pkg === pkg)?.days[daysIn(range).indexOf(k)] ?? 0,
+    limit: (k) => byDate.get(k)?.limit ?? made.limit,
+    off: (k) => !!byDate.get(k)?.off,
+    recorded: (k) => byDate.has(k),
+  };
   const back = <Press accessibilityLabel="Back" onPress={onBack} style={s.arrow}><Ionicons name="chevron-back" size={28} color={INK} /></Press>;
-  return <PersonProgress who={who} end={end} onPick={setEnd} left={back} />;
+  return <PersonProgress who={who} range={range} onRange={setRange} left={back} />;
 }
 
-/**
- * On this phone the only person with data is its owner, so this shows the referee's view of them.
- * A referee's or partner's own phone needs the server: pass their Subject to PersonProgress then.
- */
+/** On this phone the only person with data is its owner, so this shows the referee's view of them. */
 export const Screen8RefereeAlert: React.FC = () => {
-  const [end, setEnd] = useState(0);
-  return <PersonProgress who={useMySubject(end)} end={end} onPick={setEnd} />;
+  const [range, setRange] = useState<Range>(lastWeek);
+  return <PersonProgress who={useMySubject(range)} range={range} onRange={setRange} />;
 };
 
 const ROW = 56, PLOT = 164;

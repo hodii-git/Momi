@@ -14,15 +14,13 @@ type Props = {
   value: Range;
   /** Days that have data get a dot */
   marked?: (key: string) => boolean;
-  /** One day only, for the referee's page */
-  single?: boolean;
   onPick: (r: Range) => void;
   onClose: () => void;
 };
 
 const short = (key: string) => dateOf(key).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 
-export function Calendar({ value, marked, single, onPick, onClose }: Props) {
+export function Calendar({ value, marked, onPick, onClose }: Props) {
   const now = new Date(); now.setHours(12, 0, 0, 0);
   const today = keyOf(now);
   const [from, setFrom] = useState(value.from > today ? today : value.from);
@@ -39,15 +37,14 @@ export function Calendar({ value, marked, single, onPick, onClose }: Props) {
       const r = between(from, key);
       setFrom(r.from); setTo(r.to); setWaiting(false);
     } else {
-      setFrom(key); setTo(key); setWaiting(!single);
+      setFrom(key); setTo(key); setWaiting(true);
     }
   };
-  const quick: [string, Range][] = single ? [['Today', rangeFor('day', now)]]
-    : [['Today', rangeFor('day', now)], ['This week', rangeFor('week', now)], ['This month', rangeFor('month', now)], ['This year', rangeFor('year', now)]];
+  const quick: [string, Range][] = [['Today', rangeFor('day', now)], ['This week', rangeFor('week', now)], ['This month', rangeFor('month', now)], ['This year', rangeFor('year', now)]];
   const chosen = from === to ? short(from) : `${short(from)} – ${short(to)}`;
 
   return (
-    <Popup title="Pick dates" body={single ? 'Tap a day to see the week ending on it.' : waiting ? 'Tap another day for everything between, or show this day.' : 'Tap a day. Tap a second one for a stretch.'} onClose={onClose}>
+    <Popup title="Pick dates" body={waiting ? 'Tap another day for everything between, or show this day.' : 'Tap a day. Tap a second one for a stretch.'} onClose={onClose}>
       <View style={s.quick}>
         {quick.map(([name, r]) => {
           const on = value.from === r.from && value.to === r.to;
