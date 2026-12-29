@@ -66,6 +66,21 @@ test('accounts and invite links', { skip: !uri && 'set MONGODB_URI to run' }, as
   assert.equal(saved.length, 1);
   assert.equal(saved[0].apps['com.tiktok'], 90);
 
+  // A referee sees the totals of the person who invited them, and never the sessions
+  const alexId = (await alex('GET', '/me')).json().userId;
+  const seen = await james('GET', `/people/${alexId}/days?from=2026-12-01&to=2026-12-31`);
+  assert.equal(seen.statusCode, 200);
+  assert.equal(seen.json().name, 'Alex');
+  assert.equal(seen.json().days.length, 1);
+  assert.equal(seen.json().days[0].apps['com.tiktok'], 90);
+  assert.equal('sessions' in seen.json().days[0], false);
+  assert.equal((await sam('GET', `/people/${alexId}/days?from=2026-12-01&to=2026-12-31`)).statusCode, 404); // no link
+  assert.equal((await alex('GET', `/people/${alexId}/days?from=2026-12-01&to=2026-12-31`)).statusCode, 404); // not yourself
+  const jamesId = (await james('GET', '/me')).json().userId;
+  assert.equal((await alex('GET', `/people/${jamesId}/days?from=2026-12-01&to=2026-12-31`)).statusCode, 404); // a referee shares nothing
+  assert.equal((await send('GET', `/people/${alexId}/days?from=2026-12-01&to=2026-12-31`)).statusCode, 401);
+  assert.equal((await james('GET', `/people/${alexId}/days?from=2020-01-01&to=2026-12-31`)).statusCode, 400);
+
   assert.equal((await james('DELETE', '/me')).statusCode, 204);
   assert.equal((await james('GET', '/me')).statusCode, 401);
   assert.deepEqual((await alex('GET', '/links')).json(), []);
