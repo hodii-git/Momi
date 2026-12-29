@@ -1,7 +1,7 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
-import { View, ScrollView, Share, Switch, StyleSheet } from 'react-native';
+import { View, ScrollView, Share, Switch, StyleSheet, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
 import { useMomi, fmtMins } from '../context/MomiContext';
@@ -284,7 +284,12 @@ function Referee() {
   const [list, setList] = React.useState<Person[]>([]);
   const [removing, setRemoving] = React.useState<Person | null>(null);
   const load = React.useCallback(() => { people().then((all) => setList(all.filter((p) => p.side === 'watcher'))).catch((e: Error) => showToast(e.message)); }, [showToast]);
-  React.useEffect(load, [load]);
+  // Reloads on coming back from the share sheet or WhatsApp, so someone who just joined shows up
+  React.useEffect(() => {
+    load();
+    const sub = AppState.addEventListener('change', (next) => { if (next === 'active') load(); });
+    return () => sub.remove();
+  }, [load]);
   const share = async () => {
     try {
       if (await shareInvite('referee', String(state.answers.name || ''))) set({ invited: true, selectedMode: 'referee' });
@@ -292,10 +297,15 @@ function Referee() {
       showToast((e as Error).message || 'Could not open sharing');
     }
   };
-  const remove = (p: Person) => removePerson(p.id).then(load).then(() => showToast('Removed.')).catch((e: Error) => showToast(e.message));
+  const remove = (p: Person) => removePerson(p.id).then(() => {
+    // With the last one gone, MOMI goes back to saying there is no referee
+    if (list.length === 1) set({ invited: false });
+    showToast('Removed.');
+    load();
+  }).catch((e: Error) => showToast(e.message));
   return (
-    <Info title="Referee">
-      <TealButton label="Share invite link →" onPress={share} />
+    <Info title={list.length > 1 ? 'Referees' : 'Referee'}>
+      <TealButton label={list.length ? 'Invite another referee →' : 'Share invite link →'} onPress={share} />
       {list.map((p) => (
         <View key={p.id} style={local.card}>
           <Text style={styles.cardTitle}>{p.name || 'Your referee'}</Text>

@@ -191,7 +191,7 @@ Invites are links the person shares themselves (WhatsApp, Signal and so on) thro
 | P2-11 | [~] | `GET /i/:token`: web page that opens the app, or says to install it first | server/src/routes/links.ts | Opens the app on a phone | P2-09 |
 | P2-12 | [~] | App: share the link with the phone's share sheet; open `momi://invite/<token>` links | src/api, Screens.tsx, app.json | Arrives in WhatsApp and opens the app | P2-09, P1-16 |
 | P2-13 | [~] | Show who has joined; remove them | Settings.tsx | Matches the server | P2-10, P2-12 |
-| P2-14 | [ ] | Allow several referees | types.ts, Settings.tsx | Add and remove two | P2-13 |
+| P2-14 | [~] | Allow several referees | types.ts, Settings.tsx | Add and remove two | P2-13 |
 
 ### Phase 2D: Referee onboarding and screens
 
@@ -399,3 +399,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-29 | P2-32 (part) | Owner screenshots, checked against commit 056d356. Added: a notice that arrives while the app is open now shows as MOMI's own card at the top (tap opens its screen) instead of nothing; the message pill shows a tick only for saved, removed, paused and back on. Files: App.tsx | `tsc` shows no new errors; not rendered, not run on a phone. Android still draws notifications itself when they come from the watcher service |
 | 2026-12-30 | P1-33, P1-34 | Sessions of the tracked apps are saved on the phone, one entry per day, 90 days, with or without an account (`src/storedDays.ts`, rules in `src/dayCache.ts`); the upload sends that saved copy. Progress loads older days from the database (`myDays`, `GET /stats/days`), shows a note when offline or not saved, and "Erase everything" clears the saved days. Daily totals in `state.log` are still kept for good, so streaks are unaffected. Also: the background task now saves before checking for an account | 25 unit tests pass (4 new in `test/dayCache.test.ts`); no new type errors; not rendered, not run on a phone or against the database |
 | 2026-12-30 | P1-39 | Referee page (own preview and watched person) uses the date picker: any stretch, app totals and shares, week line or bars, total / daily average / heaviest day / days within limit, per-day limits and days off. Totals only, no sessions (D-11). Files: Progress.tsx, subject.ts, Calendar.tsx | `tsc`, 25 app tests, web export; not looked at on screen, not run with a real linked person |
+| 2026-12-30 | P2-14 | Referee settings: invite more than one (each link is one person), list reloads on returning to the app, removing the last one brings back "No referee yet". Server already allowed several. File: Settings.tsx | `tsc`, web export; not run with two real referees |
