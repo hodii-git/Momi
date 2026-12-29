@@ -16,13 +16,15 @@ class Alerts(private val context: Context) {
     manager.createNotificationChannel(NotificationChannel("alerts", "Limit warnings and daily check-ins", NotificationManager.IMPORTANCE_HIGH))
   }
 
-  private fun open(): PendingIntent? = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
-    PendingIntent.getActivity(context, 0, it.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE)
-  }
+  /** Opens MOMI on a screen (momi://go/<number>, see src/links.ts): 5 home, 9 progress. Works from a closed app too. */
+  private fun open(go: Int): PendingIntent = PendingIntent.getActivity(context, go,
+    Intent(Intent.ACTION_VIEW, android.net.Uri.parse("momi://go/$go")).setPackage(context.packageName)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
 
-  private fun build(channel: String, title: String, body: String) = Notification.Builder(context, channel)
+  private fun build(channel: String, title: String, body: String, go: Int = 5) = Notification.Builder(context, channel)
     .setSmallIcon(R.drawable.momi_note).setColor(0xFF00B8B8.toInt()).setContentTitle(title).setContentText(body)
-    .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(open())
+    .setStyle(Notification.BigTextStyle().bigText(body)).setContentIntent(open(go))
 
   private fun time(ms: Long): String {
     val m = ms / 60000
@@ -48,11 +50,11 @@ class Alerts(private val context: Context) {
   }
 
   /** Sends once per day for each key. */
-  private fun once(day: String, key: String, title: String, body: String) {
+  private fun once(day: String, key: String, title: String, body: String, go: Int = 9) {
     val sent = store.getStringSet(day, emptySet())!!
     if (key in sent) return
     store.edit().clear().putStringSet(day, sent + key).apply()
-    manager.notify(key.hashCode(), build("alerts", title, body).setAutoCancel(true).build())
+    manager.notify(key.hashCode(), build("alerts", title, body, go).setAutoCancel(true).build())
   }
 
   fun cannotCover() {
@@ -73,7 +75,7 @@ class Alerts(private val context: Context) {
 
   fun check(used: Long, limit: Long, dayOff: Boolean, groups: List<Pair<List<String>, Long>>, millis: Map<String, Long>, minute: Int, bedStart: Int) {
     val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
-    if (bedStart >= 0 && minute in (bedStart - 15) until bedStart) once(day, "bed", "Bedtime in ${bedStart - minute} minutes", "Your limited apps rest soon. Wrap it up.")
+    if (bedStart >= 0 && minute in (bedStart - 15) until bedStart) once(day, "bed", "Bedtime in ${bedStart - minute} minutes", "Your limited apps rest soon. Wrap it up.", 5)
     if (!dayOff && limit > 0) {
       val left = limit - used
       // Only the most urgent step that applies is sent, the milder ones are skipped

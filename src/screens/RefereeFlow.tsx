@@ -104,6 +104,7 @@ export const ScreenRefereeHome: React.FC = () => {
   useEffect(load, [load]);
   const [open, setOpen] = useState<Person | null>(null);
   const track = () => { set({ role: 'user', refereeDone: false, question: 0 }); goTo(11); };
+  if (state.watch) return <WatchedProgress person={state.watch} onBack={() => set({ watch: null })} />;
   if (open) return <WatchedProgress person={open} onBack={() => setOpen(null)} />;
   return (
     <Page clouds plain top={<View style={{ height: 36 }} />} footer={<OutlineButton label="Track my own screen time" onPress={track} />}>

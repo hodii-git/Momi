@@ -49,6 +49,7 @@ const initialState: AppState = {
   role: 'user',
   invited: false,
   pendingInvite: '',
+  watch: null,
   refereeDone: false,
   relationship: 'Friend',
   featuredCrewId: 'idle',

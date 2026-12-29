@@ -17,6 +17,8 @@ import { usePush } from './src/push';
 import { inviteIn } from './src/api';
 import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from './src/screens/RefereeFlow';
 import { StatusBar } from 'expo-status-bar';
+import * as ExpoNotifications from 'expo-notifications';
+import { targetOf, type Target } from './src/links';
 import { MomiProvider, useMomi } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
 import {
@@ -43,9 +45,17 @@ const Router: React.FC = () => {
 
   // A tapped invite link: someone new signs up as a referee, someone already set up goes straight to the invite
   const open = React.useRef((_url: string | null) => {});
+  // A tapped notification or link. It waits for the saved state to load (below), because loading sends a person who was away
+  // for more than five minutes to the home screen, which used to swallow every tap on a cold start.
+  const arrive = React.useRef((_t: Target | null) => {});
+  arrive.current = (t) => {
+    if (!t || !(state.onboarded || state.refereeDone)) return; // never skip sign-up
+    set({ watch: t.watch ?? null, ...(t.page ? { page: t.page } : {}) });
+    goTo(t.go);
+  };
   open.current = (url) => {
     const token = inviteIn(url);
-    if (!token) return;
+    if (!token) { arrive.current(targetOf(url)); return; }
     const known = state.onboarded || state.refereeDone || !!state.answers.name;
     set(known ? { pendingInvite: token } : { pendingInvite: token, role: 'referee' });
     goTo(known ? 20 : 19);
@@ -56,6 +66,18 @@ const Router: React.FC = () => {
     const sub = Linking.addEventListener('url', (e) => open.current(e.url));
     return () => sub.remove();
   }, [ready]);
+
+  // The last tap on a notification, whether the app was open, in the background or closed
+  const tapped = ExpoNotifications.useLastNotificationResponse();
+  const handled = React.useRef('');
+  React.useEffect(() => {
+    if (!ready || !tapped) return;
+    const id = `${tapped.notification.request.identifier}:${tapped.notification.date}`;
+    if (handled.current === id) return;
+    handled.current = id;
+    arrive.current(targetOf(tapped.notification.request.content.data));
+    try { ExpoNotifications.clearLastNotificationResponse(); } catch { /* an older build keeps it; the id above stops a repeat */ }
+  }, [ready, tapped]);
 
   const leave = (keep: boolean) => {
     const go = leaving;

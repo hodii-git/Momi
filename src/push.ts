@@ -29,7 +29,7 @@ export function usePush() {
         const last = sent[n.id] || 0;
         if (WEEKLY.includes(n.id) ? now - last < 7 * DAY : last && dayKey(new Date(last)) === dayKey(new Date(now))) continue;
         sent[n.id] = now;
-        await Notifications.scheduleNotificationAsync({ identifier: `notice-${n.id}`, content: { title: n.title, body: n.body }, trigger: null });
+        await Notifications.scheduleNotificationAsync({ identifier: `notice-${n.id}`, content: { title: n.title, body: n.body, data: { go: n.go, ...(n.page ? { page: n.page } : {}) } }, trigger: null });
       }
       await AsyncStorage.setItem('momi.pushed', JSON.stringify(sent));
     })().catch(() => {});

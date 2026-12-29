@@ -22,6 +22,8 @@ export interface AppState {
   invited: boolean;
   /** The token of an opened invite link, waiting to be accepted */
   pendingInvite: string;
+  /** A person to open on the referee home, set by a tapped notification or link */
+  watch: { userId: string; name: string } | null;
   refereeDone: boolean;
   relationship: RelationshipType;
   featuredCrewId: string;
