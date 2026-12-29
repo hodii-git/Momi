@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-import React, { useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Animated, AppState, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../components/Text';
@@ -330,11 +330,19 @@ export function WatchedProgress({ person, onBack }: { person: { userId: string; 
   const { showToast } = useMomi();
   const [end, setEnd] = useState(0);
   const [data, setData] = useState<PersonResponse>({ name: person.name, avatar: '', days: [] });
-  useEffect(() => {
+  // The referee never has to ask: the week reloads by itself while this screen is open and whenever the app comes back to the front.
+  // Background reloads stay quiet (no toast) so a bad signal does not nag; the first load and a day change still report errors.
+  const load = useCallback((quiet: boolean) => {
     const today = keyOf(new Date());
-    personDays(person.userId, keyBefore(today, end + 6), keyBefore(today, end))
-      .then(setData).catch((e: Error) => showToast(e.message));
+    return personDays(person.userId, keyBefore(today, end + 6), keyBefore(today, end))
+      .then(setData).catch((e: Error) => { if (!quiet) showToast(e.message); });
   }, [person.userId, end]);
+  useEffect(() => {
+    load(false);
+    const timer = end === 0 ? setInterval(() => load(true), 60000) : undefined;
+    const sub = AppState.addEventListener('change', state => { if (state === 'active') load(true); });
+    return () => { if (timer) clearInterval(timer); sub.remove(); };
+  }, [load]);
   const made = subjectFrom(data, end, keyOf(new Date()));
   const who: Subject = { name: data.name || person.name, picture: picture(made.avatar), limit: made.limit, apps: made.apps };
   const back = <Press accessibilityLabel="Back" onPress={onBack} style={s.arrow}><Ionicons name="chevron-back" size={28} color={INK} /></Press>;
