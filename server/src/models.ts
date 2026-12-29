@@ -5,15 +5,16 @@ export type Role = 'user' | 'referee';
 export type LocalDate = string;
 
 export type User = {
-  _id?: ObjectId; email: string; name?: string; displayName?: string; avatar?: string; role: Role;
+  _id?: ObjectId; name?: string; displayName?: string; avatar?: string; role: Role;
   timeZone?: string; country?: string; region?: string; answers?: Record<string, unknown>;
   trialStartedAt?: Date; createdAt: Date;
 };
-export type LoginCode = { email: string; codeHash: string; attempts: number; expiresAt: Date };
-export type Session = { tokenHash: string; userId: ObjectId; createdAt: Date; expiresAt: Date };
+export type Session = { tokenHash: string; userId: ObjectId; createdAt: Date };
 export type Link = {
-  _id?: ObjectId; fromUserId: ObjectId; toEmail: string; toUserId?: ObjectId;
-  type: 'referee' | 'partner' | 'friend'; status: 'pending' | 'accepted' | 'declined'; createdAt: Date;
+  _id?: ObjectId; fromUserId: ObjectId; toUserId?: ObjectId; tokenHash: string;
+  type: 'referee' | 'partner' | 'friend'; status: 'pending' | 'accepted'; createdAt: Date;
+  /** Only while pending: an unused invite is deleted after this */
+  expiresAt?: Date;
 };
 export type DayStats = {
   userId: ObjectId; date: LocalDate; apps: Record<string, number>; limit: number;
@@ -42,7 +43,7 @@ export type Feedback = { userId: ObjectId; from: 'user' | 'owner'; text: string;
 export type Subscription = { userId: ObjectId; plan: 'Monthly' | 'Yearly'; state: 'trial' | 'active' | 'expired'; expiresAt: Date; updatedAt: Date };
 
 export type Collections = {
-  users: User; loginCodes: LoginCode; sessions: Session; links: Link; days: DayStats; devices: Device;
+  users: User; sessions: Session; links: Link; days: DayStats; devices: Device;
   consents: Consent; boards: Board; challenges: Challenge; entries: Entry; awards: Award;
   reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription;
 };

@@ -14,10 +14,9 @@ const unique = (key: IndexDescription['key']): IndexDescription => ({ key, uniqu
 const expires: IndexDescription = { key: { expiresAt: 1 }, expireAfterSeconds: 0 };
 
 export const INDEXES: Record<keyof Collections, IndexDescription[]> = {
-  users: [unique({ email: 1 })],
-  loginCodes: [unique({ email: 1 }), expires],
-  sessions: [unique({ tokenHash: 1 }), { key: { userId: 1 } }, expires],
-  links: [unique({ fromUserId: 1, toEmail: 1, type: 1 }), { key: { toEmail: 1 } }, { key: { toUserId: 1 } }],
+  users: [],
+  sessions: [unique({ tokenHash: 1 }), { key: { userId: 1 } }],
+  links: [unique({ tokenHash: 1 }), { key: { fromUserId: 1 } }, { key: { toUserId: 1 } }, expires],
   days: [unique({ userId: 1, date: 1 })],
   devices: [unique({ pushToken: 1 }), { key: { userId: 1 } }],
   consents: [{ key: { userId: 1, at: -1 } }],
@@ -34,5 +33,5 @@ export const INDEXES: Record<keyof Collections, IndexDescription[]> = {
 
 /** Safe to run at every start: MongoDB leaves an index that already exists alone. */
 export async function ensureIndexes(db: Db) {
-  for (const [name, indexes] of Object.entries(INDEXES)) await db.collection(name).createIndexes(indexes);
+  for (const [name, indexes] of Object.entries(INDEXES)) if (indexes.length) await db.collection(name).createIndexes(indexes);
 }
