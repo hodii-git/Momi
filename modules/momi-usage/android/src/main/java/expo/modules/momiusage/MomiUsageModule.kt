@@ -59,6 +59,14 @@ class MomiUsageModule : Module() {
       (0 until days).map { usage(context, startOfDay(it), if (it == 0) System.currentTimeMillis() else startOfDay(it - 1)).millis.mapValues { e -> (e.value / 60000).toInt() } }
     }
 
+    // Index 0 is today. Each session: app, when it started (epoch ms) and how many seconds
+    AsyncFunction("sessions") { days: Int ->
+      (0 until days).map {
+        sessions(context, startOfDay(it), if (it == 0) System.currentTimeMillis() else startOfDay(it - 1))
+          .map { s -> mapOf("app" to s.app, "at" to s.at.toDouble(), "secs" to s.secs) }
+      }
+    }
+
     Function("watch") { apps: List<String>, until: Double, options: String ->
       context.getSharedPreferences("momi", Context.MODE_PRIVATE).edit()
         .putStringSet("apps", apps.toSet()).putLong("until", until.toLong()).putString("options", options).apply()
