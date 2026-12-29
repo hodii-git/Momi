@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../components/Text';
@@ -9,29 +9,64 @@ import { AppChips, HabitTracker, WeekDots } from '../components/Habits';
 import { CoachText } from '../components/Coach';
 import { Icon } from '../components/Limits';
 import { TealButton } from '../components/Common';
-import { CharacterAvatar } from '../components/CharacterAvatar';
-import { AnimatedBars } from '../components/Motion';
+import { Popup } from '../components/Limits';
+import { Press } from '../components/Motion';
+import { Momi } from '../components/Momi';
+import { picture } from '../components/avatars';
+import { Alert, Mail, Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
-import { useUsage, minutesOf, email, Picked } from '../usage';
-import { keyAgo, won } from '../history';
+import { useUsage, minutesOf, Picked } from '../usage';
+import { dayKey, keyAgo, won } from '../history';
 import { DAY } from '../store';
 
 const INK = '#0C1A4B', SOFT = '#35436C', TEAL = '#05C3D1';
 const weekday = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { weekday: 'short' });
 const date = (ago: number) => new Date(Date.now() - ago * DAY).toLocaleDateString('en', { month: 'short', day: 'numeric' });
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+const short = (m: number) => (m < 60 ? `${m}m` : fmtMins(m));
+const WEEK = [0, 1, 2, 3, 4, 5, 6];
 
-/** One person's week. Today is first. A referee or partner view only needs this, wherever it comes from. */
-export type Subject = { name: string; limit: number; apps: (Picked & { days: number[] })[] };
+/** One person's week. The chosen day is first. A referee or partner view only needs this, wherever it comes from. */
+export type Subject = { name: string; picture: ReturnType<typeof picture>; limit: number; apps: (Picked & { days: number[] })[] };
 
-export function useMySubject(): Subject {
+/** The week ending [end] days ago. The phone still has the last seven days; older ones come from the saved log. */
+export function useMySubject(end = 0): Subject {
   const { state } = useMomi();
   const days = useUsage();
+  const on = (ago: number, pkg: string) => (ago < 7 ? minutesOf(days[ago], pkg) : minutesOf(state.log[keyAgo(ago)]?.apps, pkg));
   return {
     name: String(state.answers.name || '').trim(),
-    limit: state.dailyLimitMinutes,
-    apps: state.apps.map((a) => ({ ...a, days: [0, 1, 2, 3, 4, 5, 6].map((i) => minutesOf(days[i], a.pkg)) })),
+    picture: picture(state.featuredCrewId),
+    limit: (end && state.log[keyAgo(end)]?.limit) || state.dailyLimitMinutes,
+    apps: state.apps.map((a) => ({ ...a, days: WEEK.map((i) => on(end + i, a.pkg)) })),
   };
+}
+
+function Bars({ values, top, step }: { values: number[]; top: number; step: number }) {
+  const grow = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    grow.setValue(0);
+    Animated.timing(grow, { toValue: 1, duration: 700, useNativeDriver: false }).start();
+  }, [values.join()]);
+  const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
+  return (
+    <View>
+      <View style={s.plot}>
+        {ticks.map((t) => (
+          <View key={t} style={[s.gridRow, { bottom: (t / top) * PLOT - 10 }]}>
+            <Text style={s.tick}>{step < 60 ? `${t}m` : `${t / 60}h`}</Text>
+            <View style={s.gridLine} />
+          </View>
+        ))}
+        <View style={s.bars}>
+          {values.map((v, i) => (
+            <Animated.View key={i} style={[s.bar, { backgroundColor: i === 6 ? '#FFB30F' : '#02D3DB', height: grow.interpolate({ inputRange: [0, 1], outputRange: [0, (v / top) * PLOT] }) }]} />
+          ))}
+        </View>
+      </View>
+      <View style={[s.bars, s.barLabels]}>{[6, 5, 4, 3, 2, 1, 0].map((ago) => <Text key={ago} style={s.barLabel}>{weekday(ago)}</Text>)}</View>
+    </View>
+  );
 }
 
 /** The progress tab. With one app picked, every number on it is that app's alone. */
@@ -48,8 +83,6 @@ export const Screen9Progress: React.FC = () => {
   const peak = Math.max(limit, ...totals, 1);
   const step = peak <= 90 ? 30 : Math.ceil(peak / 180) * 60;
   const top = Math.ceil(peak / step) * step;
-  const ticks = Array.from({ length: top / step + 1 }, (_, i) => top - i * step);
-  const bars = [6, 5, 4, 3, 2, 1, 0].map((ago) => ({ d: weekday(ago), h: (totals[ago] / top) * 100, color: ago ? TEAL : '#FFB01F' }));
 
   const usual = Number(state.answers.hours || 4) * 60;
   const saved = sum(totals.filter((t) => t > 0).map((t) => Math.max(0, usual - t)));
@@ -57,31 +90,36 @@ export const Screen9Progress: React.FC = () => {
   const before = [7, 8, 9, 10, 11, 12, 13].map((i) => state.log[keyAgo(i)]).filter(Boolean)
     .map((d) => (one ? minutesOf(d!.apps, one.pkg) : sum(me.apps.map((a) => minutesOf(d!.apps, a.pkg)))));
   const thisAverage = all / Math.max(1, totals.filter((t) => t > 0).length);
-  const change = before.length ? Math.round(thisAverage - sum(before) / before.length) : null;
+  // Both weeks are compared over the same number of recorded days
+  const count = Math.min(before.length, totals.filter((t) => t > 0).length);
+  const lastSaved = sum(before.slice(0, count).map((t) => Math.max(0, usual - t)));
+  const difference = !count ? null : one ? sum(totals.filter((t) => t > 0).slice(0, count)) - sum(before.slice(0, count)) : sum(totals.filter((t) => t > 0).slice(0, count).map((t) => Math.max(0, usual - t))) - lastSaved;
+  const compared = difference === null ? 'No last week to compare yet'
+    : difference === 0 ? 'Same as last week'
+    : one ? `${short(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than last week`
+    : `${difference > 0 ? '+' : '−'}${short(Math.abs(difference))} vs last week`;
+  // Good means within the limit today and no worse than last week
+  const good = all > 0 && totals[0] <= limit && (difference === null || (one ? difference <= 0 : difference >= 0));
   const under = totals.filter((t) => t > 0 && t <= limit).length;
-  const colors = [TEAL, '#FFB01F', '#57C91E', '#8B7CFF', '#FF6B8B'];
+  const colors = ['#01C3CC', '#FDB002', '#85D804', '#8B7CFF', '#FF6B8B'];
 
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} title={one ? `${one.label} in focus` : 'Your week in focus'} />}>
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} />}>
+      <Text style={s.weekTitle} adjustsFontSizeToFit numberOfLines={1}>{one ? `${one.label} in focus` : 'Your week in focus'}</Text>
       <AppChips app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
 
-      <View style={s.card}>
-        <View style={s.chart}>
-          <View style={s.axis}>{ticks.map((t) => <Text key={t} style={s.tick}>{step < 60 ? `${t}m` : `${t / 60}h`}</Text>)}</View>
-          <View style={{ flex: 1 }}><AnimatedBars key={one?.pkg ?? 'all'} bars={bars} /></View>
-        </View>
-      </View>
+      <Bars values={[6, 5, 4, 3, 2, 1, 0].map((ago) => totals[ago])} top={top} step={step} />
 
       <View style={s.saved}>
-        <Text style={{ fontSize: 46 }}>🏆</Text>
-        <View style={{ flex: 1 }}>
+        <Trophy size={70} />
+        <View style={{ flexShrink: 1 }}>
           <Text style={s.savedBig}>{fmtMins(one ? all : saved)}</Text>
           <Text style={s.savedLabel}>{one ? `on ${one.label} this week` : 'Time saved'}</Text>
-          {change !== null && <Text style={s.savedSmall}>{`${fmtMins(Math.abs(change))} a day ${change <= 0 ? 'less' : 'more'} than last week`}</Text>}
+          <Text style={s.savedSmall}>{`(${compared})`}</Text>
         </View>
       </View>
 
-      <View style={s.card}>
+      <View style={s.plain}>
         <Text style={s.head}>{one ? `${one.label} in numbers` : 'App Breakdown'}</Text>
         {one ? (
           [['Today', `${fmtMins(totals[0])} of ${fmtMins(limit)}`], ['Daily average', fmtMins(Math.round(thisAverage))], ['Heaviest day', fmtMins(Math.max(...totals))], ['Days within limit', `${under} of 7`]].map(([k, v]) => (
@@ -92,7 +130,7 @@ export const Screen9Progress: React.FC = () => {
             const part = all ? Math.round((sum(a.days) / all) * 100) : 0;
             return (
               <View key={a.pkg} style={s.row}>
-                <Icon app={a} size={34} />
+                <Icon app={a} size={40} />
                 <View style={s.track}><View style={[s.fill, { width: `${part}%`, backgroundColor: colors[i % colors.length] }]} /></View>
                 <Text style={[s.value, s.percent]}>{part}%</Text>
               </View>
@@ -102,6 +140,7 @@ export const Screen9Progress: React.FC = () => {
       </View>
 
       <View style={s.praise}>
+        {good && <Text style={s.great}>Great progress! 🎉</Text>}
         <CoachText key={one?.pkg ?? 'all'} about="week" pkg={one?.pkg} style={s.praiseText} />
       </View>
 
@@ -116,7 +155,7 @@ export const Screen9Progress: React.FC = () => {
   );
 };
 
-function Trend({ totals, limit }: { totals: number[]; limit: number }) {
+function Trend({ totals, limit, end }: { totals: number[]; limit: number; end: number }) {
   const oldestFirst = [...totals].reverse();
   const top = Math.max(limit, ...totals, 1);
   const x = (i: number) => 10 + i * (300 / 6);
@@ -130,100 +169,163 @@ function Trend({ totals, limit }: { totals: number[]; limit: number }) {
         <Path d={path} stroke={TEAL} strokeWidth={2.5} fill="none" strokeLinejoin="round" />
         {oldestFirst.map((v, i) => <Circle key={i} cx={x(i)} cy={y(v)} r={4} fill={v > limit ? '#EF4444' : TEAL} />)}
       </Svg>
-      <View style={s.days}>{[6, 5, 4, 3, 2, 1, 0].map((ago) => <Text key={ago} style={s.tick}>{weekday(ago)}</Text>)}</View>
+      <View style={s.days}>{[6, 5, 4, 3, 2, 1, 0].map((ago) => <Text key={ago} style={s.tick}>{weekday(end + ago)}</Text>)}</View>
     </View>
   );
 }
 
-/** What a referee or partner sees about the person they are watching. */
-export function PersonProgress({ who, action, onAction }: { who: Subject; action: string; onAction: () => void }) {
-  const totals = [0, 1, 2, 3, 4, 5, 6].map((i) => sum(who.apps.map((a) => a.days[i])));
+/** The app's own calendar: a month at a time, with only recorded days open to pick. */
+function Calendar({ end, onPick, onClose }: { end: number; onPick: (ago: number) => void; onClose: () => void }) {
+  const { state } = useMomi();
+  const today = new Date(); today.setHours(12, 0, 0, 0);
+  const [month, setMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1, 12));
+  const move = (by: number) => setMonth(new Date(month.getFullYear(), month.getMonth() + by, 1, 12));
+  const blank = (month.getDay() + 6) % 7;
+  const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const first = Object.keys(state.log).sort()[0] ?? dayKey(today);
+  return (
+    <Popup title="Pick a day" body="See the week that ends on it." onClose={onClose}>
+      <View style={s.monthRow}>
+        <Press accessibilityLabel="Previous month" disabled={dayKey(month) <= first} onPress={() => move(-1)} style={[s.arrow, dayKey(month) <= first && { opacity: 0.3 }]}><Ionicons name="chevron-back" size={20} color={INK} /></Press>
+        <Text style={s.month}>{month.toLocaleDateString('en', { month: 'long', year: 'numeric' })}</Text>
+        <Press accessibilityLabel="Next month" disabled={month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear()} onPress={() => move(1)}
+          style={[s.arrow, month.getMonth() === today.getMonth() && month.getFullYear() === today.getFullYear() && { opacity: 0.3 }]}><Ionicons name="chevron-forward" size={20} color={INK} /></Press>
+      </View>
+      <View style={s.grid}>
+        {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => <View key={`h${i}`} style={s.cell}><Text style={[s.tick, { width: undefined }]}>{l}</Text></View>)}
+        {Array.from({ length: blank }, (_, i) => <View key={`b${i}`} style={s.cell} />)}
+        {Array.from({ length }, (_, i) => {
+          const date = new Date(month.getFullYear(), month.getMonth(), i + 1, 12);
+          const ago = Math.round((today.getTime() - date.getTime()) / DAY);
+          const open = ago === 0 || (ago > 0 && !!state.log[dayKey(date)]);
+          return (
+            <View key={i} style={s.cell}>
+              <Press disabled={!open} onPress={() => onPick(ago)} style={[s.date, ago === end && s.dateOn]}>
+                <Text style={[s.dateText, !open && { color: '#C3CDD8' }, ago === end && { color: '#FFFFFF' }]}>{i + 1}</Text>
+              </Press>
+            </View>
+          );
+        })}
+      </View>
+    </Popup>
+  );
+}
+
+/** What a referee or partner sees about the person they are watching. Reports go out by themselves, so there is nothing to send. */
+export function PersonProgress({ who, end, onPick }: { who: Subject; end: number; onPick: (ago: number) => void }) {
+  const [picking, setPicking] = useState(false);
+  const totals = WEEK.map((i) => sum(who.apps.map((a) => a.days[i])));
   const used = totals[0];
   const over = used > who.limit;
   const name = who.name || 'Your person';
+  const apps = [...who.apps].sort((a, b) => b.days[0] - a.days[0]);
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} />}>
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} right={
+      <Press accessibilityLabel="Choose a day" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
       <View style={s.person}>
-        <CharacterAvatar type="mamaMomi" size={64} showPhone={false} />
+        <View style={s.avatar}><Momi mood={who.picture} size={86} /></View>
         <View style={{ flex: 1 }}>
-          <Text style={s.title}>{`${name}’s progress`}</Text>
-          <Text style={s.sub}>{`${weekday(6)}, ${date(6)} – ${weekday(0)}, ${date(0)}`}</Text>
+          <Text style={s.title} adjustsFontSizeToFit numberOfLines={1}>{`${name}’s progress`}</Text>
+          <Text style={s.sub}>{`${weekday(end + 6)}, ${date(end + 6)} – ${weekday(end)}, ${date(end)}`}</Text>
         </View>
       </View>
 
-      <View style={[s.banner, over ? { backgroundColor: '#FFE3E3' } : { backgroundColor: '#DDF8E6' }]}>
-        <Ionicons name={over ? 'alert-circle' : 'checkmark-circle'} size={40} color={over ? '#EF4444' : '#17B45A'} />
-        <View>
-          <Text style={[s.bannerTitle, over && { color: '#D92D2D' }]}>{over ? 'Limit exceeded' : 'Within the limit'}</Text>
-          <Text style={s.sub}>{`${fmtMins(used)}  •  Limit: ${fmtMins(who.limit)}`}</Text>
+      <View style={[s.banner, { backgroundColor: over ? '#FEE4E6' : '#DBFEE0' }]}>
+        <Alert good={!over} />
+        <View style={{ flexShrink: 1 }}>
+          <Text style={[s.bannerTitle, over && { color: '#FA1E28' }]}>{over ? 'Limit exceeded' : 'Within the limit'}</Text>
+          <Text style={s.bannerSub}>{`${fmtMins(used)}  •  Limit: ${fmtMins(who.limit)}`}</Text>
         </View>
       </View>
 
       <View style={s.card}>
         <Text style={s.head}>App Usage</Text>
-        {who.apps.map((a) => (
-          <View key={a.pkg} style={s.row}>
-            <Icon app={a} size={32} />
-            <Text style={s.value}>{`${fmtMins(a.days[0])}  •  ${used ? Math.round((a.days[0] / used) * 100) : 0}%`}</Text>
-          </View>
-        ))}
-        <Trend totals={totals} limit={who.limit} />
+        {/* Three apps show; any more scroll inside the card, so the chart never moves down */}
+        <ScrollView style={{ maxHeight: 3 * ROW }} nestedScrollEnabled persistentScrollbar>
+          {apps.map((a) => (
+            <View key={a.pkg} style={s.usage}>
+              <Icon app={a} size={42} />
+              <Text style={s.usageText}>{`${short(a.days[0])}  •  ${used ? Math.round((a.days[0] / used) * 100) : 0}%`}</Text>
+            </View>
+          ))}
+        </ScrollView>
+        {apps.length > 3 && <Text style={s.more}>{`Scroll for ${apps.length - 3} more`}</Text>}
+        <Trend totals={totals} limit={who.limit} end={end} />
       </View>
 
       {over && (
         <View style={s.note}>
-          <Ionicons name="mail" size={28} color="#0E8FB0" />
-          <Text style={s.noteText}>{`${name} is spending ${fmtMins(used - who.limit)} more than the limit.`}</Text>
+          <Mail />
+          <View style={{ flex: 1 }}>
+            <Text style={s.noteName} numberOfLines={1} adjustsFontSizeToFit>{`${name} is spending`}</Text>
+            <Text style={s.noteText} numberOfLines={1} adjustsFontSizeToFit>{`${short(used - who.limit)} more than their limit.`}</Text>
+          </View>
         </View>
       )}
-      <TealButton big label={action} onPress={onAction} />
+      {picking && <Calendar end={end} onPick={(ago) => { setPicking(false); onPick(ago); }} onClose={() => setPicking(false)} />}
     </RefreshScroll>
   );
 }
 
 /**
- * On this phone the only person with data is its owner, so this shows the referee's view of them and sends it by email.
- * A referee's or partner's own phone needs the server: pass their Subject and a remind action to PersonProgress then.
+ * On this phone the only person with data is its owner, so this shows the referee's view of them.
+ * A referee's or partner's own phone needs the server: pass their Subject to PersonProgress then.
  */
 export const Screen8RefereeAlert: React.FC = () => {
-  const { showToast, state, goTo } = useMomi();
-  const me = useMySubject();
-  const send = () => {
-    if (!state.refereeEmail) { showToast('Add your referee’s email'); return goTo(4); }
-    const used = sum(me.apps.map((a) => a.days[0]));
-    email(state.refereeEmail, `${me.name || 'My'} screen time today`, `${fmtMins(used)} of ${fmtMins(me.limit)}\n${me.apps.map((a) => `${a.label}: ${fmtMins(a.days[0])}`).join('\n')}`)
-      .catch(() => showToast('No email app found'));
-  };
-  return <PersonProgress who={me} action="Send to my referee" onAction={send} />;
+  const [end, setEnd] = useState(0);
+  return <PersonProgress who={useMySubject(end)} end={end} onPick={setEnd} />;
 };
 
+const ROW = 56, PLOT = 164;
 const card = { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16, gap: 10, boxShadow: '0px 8px 22px rgba(20,150,170,0.09)' } as const;
 const s = StyleSheet.create({
   scroll: { flex: 1 },
-  pad: { paddingHorizontal: 20, paddingBottom: 32, gap: 14 },
+  pad: { paddingHorizontal: 20, paddingBottom: 32, gap: 16 },
   card,
-  chart: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
-  axis: { height: 112, justifyContent: 'space-between' },
-  tick: { fontSize: 11.5, fontWeight: '600', color: SOFT },
-  head: { fontSize: 17, fontWeight: '800', color: INK },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 36 },
-  name: { flex: 1, fontSize: 14.5, fontWeight: '700', color: SOFT },
-  value: { fontSize: 15, fontWeight: '800', color: INK },
+  plain: { gap: 14 },
+  weekTitle: { fontSize: 25, fontWeight: '900', color: INK, textAlign: 'center' },
+  plot: { height: PLOT, marginTop: 10 },
+  gridRow: { position: 'absolute', left: 0, right: 0, height: 20, flexDirection: 'row', alignItems: 'center' },
+  gridLine: { flex: 1, height: 1.5, backgroundColor: '#E6EEF5' },
+  tick: { width: 32, fontSize: 13, fontWeight: '600', color: SOFT },
+  bars: { position: 'absolute', left: 38, right: 4, bottom: 0, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  bar: { width: 29, borderTopLeftRadius: 15, borderTopRightRadius: 15 },
+  barLabels: { position: 'relative', left: 0, right: 0, marginLeft: 38, marginRight: 4, marginTop: 10 },
+  barLabel: { width: 34, textAlign: 'center', fontSize: 14, fontWeight: '600', color: SOFT },
+  head: { fontSize: 20, fontWeight: '800', color: INK },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 18, minHeight: 40 },
+  name: { flex: 1, fontSize: 16, fontWeight: '700', color: SOFT },
+  value: { fontSize: 18, fontWeight: '800', color: INK },
   percent: { width: 46, textAlign: 'right' },
-  track: { flex: 1, height: 11, borderRadius: 6, backgroundColor: '#EEF4F6', overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 6 },
-  saved: { flexDirection: 'row', alignItems: 'center', gap: 18, padding: 18, borderRadius: 24, backgroundColor: '#DDF8E0' },
-  savedBig: { fontSize: 32, fontWeight: '900', color: INK },
-  savedLabel: { fontSize: 16, fontWeight: '700', color: INK },
-  savedSmall: { fontSize: 13, fontWeight: '600', color: SOFT, marginTop: 2 },
-  praise: { backgroundColor: '#DDF8E0', borderRadius: 20, padding: 14, alignItems: 'center' },
-  praiseText: { fontSize: 14.5, fontWeight: '800', color: '#14532D' },
-  person: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  title: { fontSize: 22, fontWeight: '900', color: INK },
-  sub: { fontSize: 13.5, fontWeight: '600', color: SOFT, marginTop: 2 },
-  banner: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 22 },
-  bannerTitle: { fontSize: 19, fontWeight: '900', color: '#14532D' },
+  track: { flex: 1, height: 18, borderRadius: 9, backgroundColor: '#F0F1F6', overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: 9 },
+  saved: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 24, paddingVertical: 20, paddingHorizontal: 16, borderRadius: 24, backgroundColor: '#DBFEE0' },
+  savedBig: { fontSize: 30, fontWeight: '900', color: INK },
+  savedLabel: { fontSize: 18, fontWeight: '800', color: INK },
+  savedSmall: { fontSize: 15, fontWeight: '600', color: SOFT, marginTop: 2 },
+  praise: { backgroundColor: '#DBFEE0', borderRadius: 24, padding: 18, alignItems: 'center', gap: 6 },
+  great: { fontSize: 21, fontWeight: '900', color: INK },
+  praiseText: { fontSize: 14.5, fontWeight: '700', color: INK },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  avatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#AEF5F7', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  title: { fontSize: 25, fontWeight: '900', color: INK },
+  sub: { fontSize: 15.5, fontWeight: '600', color: SOFT, marginTop: 4 },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 22, minHeight: 100, paddingVertical: 16, paddingHorizontal: 36, borderRadius: 24 },
+  bannerTitle: { fontSize: 22, fontWeight: '900', color: '#14532D' },
+  bannerSub: { fontSize: 17, fontWeight: '600', color: INK, marginTop: 4 },
+  usage: { flexDirection: 'row', alignItems: 'center', gap: 22, height: ROW, paddingLeft: 8 },
+  usageText: { fontSize: 22, fontWeight: '800', color: INK },
+  more: { fontSize: 12.5, fontWeight: '700', color: SOFT, textAlign: 'center' },
   days: { flexDirection: 'row', justifyContent: 'space-between' },
-  note: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16, borderRadius: 20, backgroundColor: '#E3F6FD' },
-  noteText: { flex: 1, fontSize: 14.5, fontWeight: '700', color: INK },
+  note: { flexDirection: 'row', alignItems: 'center', gap: 22, minHeight: 94, paddingVertical: 16, paddingHorizontal: 22, borderRadius: 24, backgroundColor: '#DBF3FD' },
+  noteName: { fontSize: 19, fontWeight: '800', color: INK },
+  noteText: { fontSize: 16.5, fontWeight: '700', color: INK, marginTop: 4 },
+  monthRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', alignSelf: 'stretch' },
+  arrow: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
+  month: { fontSize: 17, fontWeight: '800', color: INK },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', alignSelf: 'stretch' },
+  cell: { width: '14.28%', height: 38, alignItems: 'center', justifyContent: 'center' },
+  date: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
+  dateOn: { backgroundColor: TEAL },
+  dateText: { fontSize: 14, fontWeight: '800', color: INK },
 });

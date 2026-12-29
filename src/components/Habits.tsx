@@ -1,14 +1,11 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, ScrollView, StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
 import { Press } from './Motion';
 import { StreakCard } from './StreakCard';
+import { Seal } from './Art';
 import { useMomi } from '../context/MomiContext';
 import { dayKey, keyAgo, stats, won } from '../history';
-
-const WIN = ['#2AF5C4', '#00B8B8'] as const;
-const LOSS = ['#FFB199', '#FF5E78'] as const;
 
 function Dot({ state, today, delay, label }: { state: boolean | null; today: boolean; delay: number; label: string }) {
   const pop = useRef(new Animated.Value(0)).current;
@@ -32,9 +29,7 @@ function Dot({ state, today, delay, label }: { state: boolean | null; today: boo
   return (
     <Animated.View style={[styles.cell, { transform: [{ scale }] }]}>
       {ticked || over ? (
-        <LinearGradient colors={over ? LOSS : WIN} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dot}>
-          <Text style={styles.tick}>{over ? '✕' : '✓'}</Text>
-        </LinearGradient>
+        <Seal lost={over} />
       ) : (
         <View style={[styles.dot, styles.empty, today && styles.today]}><Text style={styles.num}>{label}</Text></View>
       )}
@@ -105,7 +100,6 @@ const styles = StyleSheet.create({
   dot: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center' },
   empty: { backgroundColor: '#EDF5F7' },
   today: { borderWidth: 2.5, borderColor: '#00B8B8', backgroundColor: '#FFFFFF' },
-  tick: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
   num: { fontSize: 11, fontWeight: '700', color: '#7A8B9C' },
   chip: { paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#E8F3F5' },
   chipOn: { backgroundColor: '#00B8B8', borderColor: '#00B8B8' },
