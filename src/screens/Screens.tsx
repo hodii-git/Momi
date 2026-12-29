@@ -4,7 +4,8 @@ import { Animated, Easing, View, ScrollView, StyleSheet, Image, Modal } from 're
 import { Text, TextInput } from '../components/Text';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Press, AnimatedBars, Rise } from '../components/Motion';
-import { useUsage, knownId, minutesOf, email } from '../usage';
+import { useUsage, knownId, minutesOf } from '../usage';
+import { shareInvite } from '../api';
 import { won, stats, keyAgo } from '../history';
 import { WeekDots } from '../components/Habits';
 import { useLimitEditor, Icon, ROW } from '../components/Limits';
@@ -60,7 +61,7 @@ function useToday() {
 
 export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
-  const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => { set({ question: 0 }); goTo(11); });
+  const signUp = () => goTo(18);
   const logIn = () => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } };
   return (
     <Page clouds plain scroll={false} footerStyle={look.welcomeFooter} footer={<>
@@ -187,42 +188,42 @@ export const Screen3Limits: React.FC = () => {
 };
 
 export const Screen4Referee: React.FC = () => {
-  const { state, setRefereeEmail, setRelationship, goTo, showToast, cheer } = useMomi();
-  const required = state.selectedMode === 'referee';
-  const to = state.refereeEmail.trim();
-  const valid = /^\S+@\S+\.\S+$/.test(to);
-  const ok = valid || (!required && !to);
-  const invite = async () => {
-    if (!ok) return showToast(to ? 'That email doesn’t look right' : 'Add your referee’s email to continue');
-    if (to) await email(to, 'Be my MOMI referee', `Hi! I'm keeping my screen time under ${fmtMins(state.dailyLimitMinutes)} a day. Will you keep me honest?`).catch(() => showToast('No email app found'));
+  const { state, set, setRelationship, goTo, showToast, cheer } = useMomi();
+  const [busy, setBusy] = useState(false);
+  const required = state.selectedMode !== 'own';
+  const partner = state.selectedMode === 'together';
+  const ok = state.invited || !required;
+  const share = async () => {
+    setBusy(true);
+    try {
+      if (await shareInvite(partner ? 'partner' : 'referee', String(state.answers.name || ''))) set({ invited: true });
+    } catch (e) {
+      showToast((e as Error).message || 'Could not open sharing');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const next = () => {
     if (state.onboarded) return goTo(5);
-    cheer(to ? `Backup is on the way, ${state.answers.name}!` : `Just us then, ${state.answers.name}. I'll keep watch.`, 'refereeBear', () => goTo(14));
+    cheer(state.invited ? `Backup is on the way, ${state.answers.name}!` : `Just us then, ${state.answers.name}. I'll keep watch.`, 'refereeBear', () => goTo(14));
   };
   const rels: RelationshipType[] = ['Friend', 'Parent', 'Partner', 'Other'];
 
   const icons = { Friend: 'people', Parent: 'person', Partner: 'heart', Other: 'ellipsis-horizontal' } as const;
 
   return (
-    <Page clouds plain footerStyle={look.footer} footer={<TealButton big label={to || required ? 'Send Invitation →' : 'Continue without one →'} disabled={!ok} onPress={invite} />}
+    <Page clouds plain footerStyle={look.footer} footer={<>
+      {ok
+        ? <TealButton big label={state.invited ? 'Continue →' : 'Continue without one →'} onPress={next} />
+        : <TealButton big label="Share invite link →" disabled={busy} onPress={share} />}
+      {state.invited && <OutlineButton label="Share with someone else" onPress={share} />}
+    </>}
       top={<View style={[styles.topRow, look.topRow]}><BackButton fallback={3} /><SplashDrops /></View>}>
       <Rise>
         <Text style={[look.title, { fontSize: 30 }]}>{'A little backup\nhelps'}</Text>
-        <Text style={look.sub}>{'Invite a friend, parent or anyone\nyou trust to be your referee.'}</Text>
+        <Text style={look.sub}>{partner ? 'Invite the person you want\nto do this with.' : 'Invite a friend, parent or anyone\nyou trust to be your referee.'}</Text>
       </Rise>
-      <Rise delay={90} style={look.email}>
-        <Ionicons name="mail-outline" size={24} color={SOFT} />
-        <TextInput
-          value={state.refereeEmail}
-          onChangeText={setRefereeEmail}
-          placeholder="Enter their email address"
-          placeholderTextColor="#7C89A8"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          returnKeyType="go"
-          onSubmitEditing={invite}
-          style={look.emailInput}
-        />
-      </Rise>
+      <Rise delay={90} style={{ alignItems: 'center' }}><Momi mood={state.invited ? 'happy' : 'clap'} size={150} /></Rise>
       <Rise delay={180}>
         <Text style={look.relLabel}>Relationship</Text>
         <View style={look.rels}>
@@ -237,10 +238,10 @@ export const Screen4Referee: React.FC = () => {
           })}
         </View>
       </Rise>
-      {required && !valid && <Text style={look.hint}>A referee needs an email address so your reports can reach them.</Text>}
+      {!ok && <Text style={look.hint}>Share the link to continue.</Text>}
       <Rise delay={320} style={look.note}>
         <Ionicons name="shield-checkmark" size={30} color="#3B8FC4" />
-        <Text style={look.noteText}>{'They’ll get a simple invite\nto join Momi.'}</Text>
+        <Text style={look.noteText}>{'Send it on WhatsApp, Signal or\nany app. It works for one person.'}</Text>
       </Rise>
     </Page>
   );

@@ -7,7 +7,8 @@ import { linkRoutes } from './routes/links.ts';
 
 /** Builds the server without opening a port, so tests can call it directly. */
 export function buildApp({ db, logger = false }: { db?: Db; logger?: boolean } = {}) {
-  const app = Fastify({ logger });
+  // One proxy sits in front of the server when hosted; this gives the caller's real address and https
+  const app = Fastify({ logger, trustProxy: (_address: string, hop: number) => hop < 1 });
   handleErrors(app);
   app.get('/health', async (_request, reply) => {
     const up = db ? await ping(db) : false;

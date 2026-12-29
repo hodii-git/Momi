@@ -151,7 +151,7 @@ export const Screen9Progress: React.FC = () => {
       </View>
       <HabitTracker app={one?.pkg ?? null} />
 
-      {(!!state.refereeEmail || state.selectedMode === 'referee') && <TealButton label="See what your referee sees →" onPress={() => goTo(8)} />}
+      {(state.invited || state.selectedMode === 'referee') && <TealButton label="See what your referee sees →" onPress={() => goTo(8)} />}
     </RefreshScroll>
   );
 };

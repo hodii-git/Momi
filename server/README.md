@@ -11,3 +11,5 @@ npm test                 # database tests run only when MONGODB_URI is set
 ```
 
 The database tests create a database with a random name and drop it at the end.
+
+The app finds the server through `EXPO_PUBLIC_API_URL`, set when the APK is built. Without it, the app sends nothing and invites are shared without a link.

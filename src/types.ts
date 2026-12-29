@@ -1,5 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17;
+export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21;
 export type ModeId = 'own' | 'together' | 'referee';
 export type AppId = 'tiktok' | 'instagram' | 'youtube';
 export type RelationshipType = 'Friend' | 'Parent' | 'Partner' | 'Other';
@@ -17,7 +17,12 @@ export interface AppState {
   selectedMode: ModeId;
   selectedApps: Record<AppId, boolean>;
   dailyLimitMinutes: number;
-  refereeEmail: string;
+  role: 'user' | 'referee';
+  /** An invite link has been shared */
+  invited: boolean;
+  /** The token of an opened invite link, waiting to be accepted */
+  pendingInvite: string;
+  refereeDone: boolean;
   relationship: RelationshipType;
   featuredCrewId: string;
   answers: Record<string, any>;

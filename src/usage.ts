@@ -62,6 +62,3 @@ export function usePermissions() {
   };
   return { perms, ask };
 }
-
-export const email = (to: string, subject: string, body: string) =>
-  Linking.openURL(`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);

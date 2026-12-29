@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
-import { View, StyleSheet, BackHandler } from 'react-native';
+import { View, StyleSheet, BackHandler, Linking } from 'react-native';
 import { Text } from './src/components/Text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -14,6 +14,8 @@ import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall } from './
 import { ScreenPermissions } from './src/screens/Permissions';
 import { Notifications } from './src/screens/Notifications';
 import { usePush } from './src/push';
+import { inviteIn } from './src/api';
+import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from './src/screens/RefereeFlow';
 import { StatusBar } from 'expo-status-bar';
 import { MomiProvider, useMomi } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
@@ -32,12 +34,28 @@ import { Screen8RefereeAlert, Screen9Progress } from './src/screens/Progress';
 const Push = () => { usePush(); return null; };
 
 const Router: React.FC = () => {
-  const { state, toastMessage, speech, locked, ready, back, leaving, setLeaving, guard } = useMomi();
+  const { state, set, goTo, toastMessage, speech, locked, ready, back, leaving, setLeaving, guard } = useMomi();
 
   React.useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', back);
     return () => sub.remove();
   }, [back]);
+
+  // A tapped invite link: someone new signs up as a referee, someone already set up goes straight to the invite
+  const open = React.useRef((_url: string | null) => {});
+  open.current = (url) => {
+    const token = inviteIn(url);
+    if (!token) return;
+    const known = state.onboarded || state.refereeDone || !!state.answers.name;
+    set(known ? { pendingInvite: token } : { pendingInvite: token, role: 'referee' });
+    goTo(known ? 20 : 19);
+  };
+  React.useEffect(() => {
+    if (!ready) return;
+    Linking.getInitialURL().then((url) => open.current(url ?? null)).catch(() => {});
+    const sub = Linking.addEventListener('url', (e) => open.current(e.url));
+    return () => sub.remove();
+  }, [ready]);
 
   const leave = (keep: boolean) => {
     const go = leaving;
@@ -83,6 +101,14 @@ const Router: React.FC = () => {
         return <Settings />;
       case 17:
         return <Notifications />;
+      case 18:
+        return <ScreenRole />;
+      case 19:
+        return <ScreenRefereeName />;
+      case 20:
+        return <ScreenInvite />;
+      case 21:
+        return <ScreenRefereeHome />;
     }
   };
 

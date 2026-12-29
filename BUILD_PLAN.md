@@ -113,17 +113,17 @@ No emails, codes or passwords (owner, 29 December). The phone gets an account by
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P1-11 | [ ] | `POST /accounts`: make an account for this phone, return a token; store only its hash | server/src/routes/accounts.ts | Tests pass | P1-06, P1-07 |
+| P1-11 | [~] | `POST /accounts`: make an account for this phone, return a token; store only its hash | server/src/routes/accounts.ts | Tests pass | P1-06, P1-07 |
 | P1-12 | [-] | Dropped: verifying email codes | server/src/routes/auth.ts | Tests: right, wrong, expired, reused | P1-11 |
-| P1-13 | [ ] | Limit how fast one address can create accounts and try invite links | server/src/limit.ts | Too many tries are refused | P1-11 |
-| P1-14 | [ ] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-11 |
-| P1-15 | [ ] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
-| P1-16 | [ ] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-11 |
+| P1-13 | [~] | Limit how fast one address can create accounts and try invite links | server/src/limit.ts | Too many tries are refused | P1-11 |
+| P1-14 | [~] | Auth middleware, `GET /me`, `PATCH /me` (name, avatar, answers, role, time zone) | server/src/routes/me.ts | Tests cover no token, bad token, update | P1-11 |
+| P1-15 | [~] | `DELETE /me`: remove the account and everything linked to it | server/src/routes/me.ts | Test finds no leftover documents. Extend it with every new collection | P1-14 |
+| P1-16 | [~] | App API client: base URL, token kept in secure storage, timeouts, offline errors | src/api/client.ts | Calls /health from the app | P1-11 |
 | P1-17 | [-] | Dropped: sign-in screen | src/screens/Account.tsx, App.tsx | Works on a real phone | P1-12, P1-16 |
-| P1-18 | [ ] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-16 |
+| P1-18 | [~] | Keep `userId` in app state; keep working offline when signed in | src/context/MomiContext.tsx, src/types.ts | Survives restart and airplane mode | P1-16 |
 | P1-19 | [ ] | Existing installs get an account silently, keeping all local history and the trial dates | MomiContext.tsx, store.ts | Upgrade over the old APK loses nothing | P1-18 |
 | P1-20 | [-] | Dropped: "Log in" keeps opening what is on the phone (see D-9) | src/screens/Screens.tsx | A new phone gets the profile back | P1-18 |
-| P1-21 | [ ] | Log out clears the token; "Erase everything" also calls `DELETE /me` after confirming | src/screens/Settings.tsx | Server account is gone | P1-15, P1-18 |
+| P1-21 | [~] | Log out clears the token; "Erase everything" also calls `DELETE /me` after confirming | src/screens/Settings.tsx | Server account is gone | P1-15, P1-18 |
 
 ### Phase 1C: Sync
 
@@ -144,10 +144,10 @@ The phone stays the source of the measurements. The server keeps a copy.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-01 | [ ] | Add `role` (`user` or `referee`) to app state (existing installs are `user`) | src/types.ts, MomiContext.tsx | Type check passes | P1-18 |
-| P2-02 | [ ] | New screen after "Sign up": "I'm here for my own screen time" or "I'm a referee" | src/screens/Role.tsx, App.tsx | Choice is saved and sent to the server | P2-01 |
-| P2-03 | [ ] | Teach Back about the new screens (the order is written twice: `turnBack` and `goBack`) | MomiContext.tsx | Hardware Back walks both flows correctly | P2-02 |
-| P2-04 | [ ] | Also offer "I'm a referee" on the log-in screen | Account.tsx | Reaches the referee flow | P2-02 |
+| P2-01 | [~] | Add `role` (`user` or `referee`) to app state (existing installs are `user`) | src/types.ts, MomiContext.tsx | Type check passes | P1-18 |
+| P2-02 | [~] | New screen after "Sign up": "I'm here for my own screen time" or "I'm a referee" | src/screens/Role.tsx, App.tsx | Choice is saved and sent to the server | P2-01 |
+| P2-03 | [~] | Teach Back about the new screens (the order is written twice: `turnBack` and `goBack`) | MomiContext.tsx | Hardware Back walks both flows correctly | P2-02 |
+| P2-04 | [-] | Also offer "I'm a referee" on the log-in screen | Account.tsx | Reaches the referee flow | P2-02 |
 
 ### Phase 2B: Normal user onboarding
 
@@ -156,9 +156,9 @@ Keep today's flow. Only add what is listed.
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
 | P2-05 | [-] | Dropped: sign-in step | Screens.tsx, MomiContext.tsx | A new user ends signed in | P1-17, P2-02 |
-| P2-06 | [ ] | **Together** and **With a referee** show an invite button; Continue stays off until the link has been shared. On my own has none | Screens.tsx (Screen4Referee, ScreenPlan) | Cannot pass without sharing | P2-09 |
-| P2-07 | [ ] | Word the invite screen and message for each choice (partner or referee) | Screens.tsx | Both read correctly | P2-06 |
-| P2-08 | [ ] | Same invite button in Settings | Settings.tsx | Invite, see who joined, remove | P2-06 |
+| P2-06 | [~] | **Together** and **With a referee** show an invite button; Continue stays off until the link has been shared. On my own has none | Screens.tsx (Screen4Referee, ScreenPlan) | Cannot pass without sharing | P2-09 |
+| P2-07 | [~] | Word the invite screen and message for each choice (partner or referee) | Screens.tsx | Both read correctly | P2-06 |
+| P2-08 | [~] | Same invite button in Settings | Settings.tsx | Invite, see who joined, remove | P2-06 |
 
 ### Phase 2C: Links and invites
 
@@ -166,11 +166,11 @@ Invites are links the person shares themselves (WhatsApp, Signal and so on) thro
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-09 | [ ] | `POST /invites`: a single-use link that expires after 7 days | server/src/routes/links.ts | Tests pass | P1-14 |
-| P2-10 | [ ] | Accept and remove; a link already used, expired or your own is refused | links.ts | Tests cover each refusal | P2-09 |
-| P2-11 | [ ] | `GET /i/:token`: web page that opens the app, or says to install it first | server/src/routes/links.ts | Opens the app on a phone | P2-09 |
-| P2-12 | [ ] | App: share the link with the phone's share sheet; open `momi://invite/<token>` links | src/api, Screens.tsx, app.json | Arrives in WhatsApp and opens the app | P2-09, P1-16 |
-| P2-13 | [ ] | Show who has joined; remove them | Settings.tsx | Matches the server | P2-10, P2-12 |
+| P2-09 | [~] | `POST /invites`: a single-use link that expires after 7 days | server/src/routes/links.ts | Tests pass | P1-14 |
+| P2-10 | [~] | Accept and remove; a link already used, expired or your own is refused | links.ts | Tests cover each refusal | P2-09 |
+| P2-11 | [~] | `GET /i/:token`: web page that opens the app, or says to install it first | server/src/routes/links.ts | Opens the app on a phone | P2-09 |
+| P2-12 | [~] | App: share the link with the phone's share sheet; open `momi://invite/<token>` links | src/api, Screens.tsx, app.json | Arrives in WhatsApp and opens the app | P2-09, P1-16 |
+| P2-13 | [~] | Show who has joined; remove them | Settings.tsx | Matches the server | P2-10, P2-12 |
 | P2-14 | [ ] | Allow several referees | types.ts, Settings.tsx | Add and remove two | P2-13 |
 
 ### Phase 2D: Referee onboarding and screens
@@ -179,8 +179,8 @@ Short: email, name, accept invite, allow notifications. No usage permissions, no
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P2-15 | [ ] | Referee flow: name, then notifications | src/screens/RefereeFlow.tsx | No mode, limit, permission or paywall screen appears | P2-02 |
-| P2-16 | [ ] | Invite step: opening a link shows who sent it; accept it. Without a link, say to open it | RefereeFlow.tsx | Accepting opens referee home | P2-12, P2-15 |
+| P2-15 | [~] | Referee flow: name, then notifications | src/screens/RefereeFlow.tsx | No mode, limit, permission or paywall screen appears | P2-02 |
+| P2-16 | [~] | Invite step: opening a link shows who sent it; accept it. Without a link, say to open it | RefereeFlow.tsx | Accepting opens referee home | P2-12, P2-15 |
 | P2-17 | [ ] | `GET /people/:id/week`, allowed only with an accepted link | server/src/routes/people.ts | Tests cover refusal | P2-10, P1-22 |
 | P2-18 | [ ] | App: build a `Subject` from that route (type is in Progress.tsx) | src/api/subject.ts | Returns seven days per app | P2-17 |
 | P2-19 | [ ] | Referee home: pass the Subject to `PersonProgress` | Progress.tsx, App.tsx | Shows the other person's real data | P2-18 |
@@ -346,3 +346,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-29 | PLAN | Version 2: moved to `BUILD_PLAN.md`; removed Bet, Smart Help (with its friction options) and Guardian/kid; every user pays except referee-only; email required for Together and referee; Wall of Shame is opt-in give-and-get (old: referee required, joined automatically); added awards and daily/weekly/annual challenges; MongoDB first; split into small tasks. Owner's words moved to `docs/OWNER_BRIEFS.md`. Pointer comments added to source files | Documents and comments only; type check |
 | 2026-12-29 | P1-01 to P1-09 | Server skeleton in `server/`; CI green (type check, tests on MongoDB 8, health check) and APK built. P1-04 waits for Atlas | CI |
 | 2026-12-29 | PLAN | Owner: no emails or codes. Invites are shared links, one person each. Old: email sign-in codes and a required referee email | Document only |
+| 2026-12-29 | P1-11 to P1-21 (part), P2-01 to P2-16 (part) | Role choice, referee sign-up and simple referee home (`RefereeFlow.tsx`), shared invite links instead of email, `momi://invite/` links, accounts without email (`src/api.ts`), server routes. The app uses the server only when `MOMI_API_URL` is set; until then invites share text with no link. P2-04 dropped: there is no log-in screen | Type checks, web screenshots, Android bundle. Not run on a device or against a live server |

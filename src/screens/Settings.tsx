@@ -13,13 +13,13 @@ import { RefreshScroll } from '../components/Refresh';
 import { FormPage, useDraft } from '../components/Form';
 import { Header, Bell } from '../components/Header';
 import { Confirm, Ask } from '../components/Confirm';
-import { PERMS, usePermissions, email } from '../usage';
+import { PERMS, usePermissions } from '../usage';
 import { DAY, trialEnd } from '../store';
+import { Person, people, removePerson, shareInvite } from '../api';
 import { AppList, QUESTIONS } from './Flow';
 import { styles, useStreak } from './Screens';
 import { StreakCard } from '../components/StreakCard';
 import { useLimitEditor } from '../components/Limits';
-import { RelationshipType } from '../types';
 
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -68,7 +68,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       </Group>
       <Group title="Account" delay={160}>
         <Row icon="💎" title="Subscription" value={`${state.plan} plan selected`} onPress={() => open('plan')} />
-        <Row icon="🤝" title="Referee" value={state.refereeEmail || 'No one yet'} onPress={() => open('referee')} />
+        <Row icon="🤝" title="Referee" value={state.invited ? 'Invite shared' : 'No one yet'} onPress={() => open('referee')} />
         <Row icon="🎯" title="My habits and goals" value="Your answers from sign up" onPress={() => open('habits')} />
       </Group>
       <Group title="App" delay={240}>
@@ -110,7 +110,6 @@ const Toggle: React.FC<{ label: string; value: boolean; onChange: (v: boolean) =
 );
 
 const wrap = (t: number) => (t + 1440) % 1440;
-const EMAIL = /^\S+@\S+\.\S+$/;
 
 function Questions({ keys, answers, change }: { keys: string[]; answers: Record<string, any>; change: (a: Record<string, any>) => void }) {
   return (
@@ -279,30 +278,30 @@ function Plan() {
 
 function Referee() {
   const { state, set, showToast } = useMomi();
-  const [d, setD, dirty] = useDraft({ email: state.refereeEmail, relationship: state.relationship });
-  const to = d.email.trim();
-  const [removing, setRemoving] = React.useState(false);
-  const save = () => {
-    set({ refereeEmail: to, relationship: d.relationship, selectedMode: to ? 'referee' : 'own' });
-    setD({ ...d, email: to });
-    showToast('Saved ✓');
+  const [list, setList] = React.useState<Person[]>([]);
+  const [removing, setRemoving] = React.useState<Person | null>(null);
+  const load = React.useCallback(() => { people().then((all) => setList(all.filter((p) => p.side === 'watcher'))).catch((e: Error) => showToast(e.message)); }, [showToast]);
+  React.useEffect(load, [load]);
+  const share = async () => {
+    try {
+      if (await shareInvite('referee', String(state.answers.name || ''))) set({ invited: true, selectedMode: 'referee' });
+    } catch (e) {
+      showToast((e as Error).message || 'Could not open sharing');
+    }
   };
+  const remove = (p: Person) => removePerson(p.id).then(load).then(() => showToast('Removed.')).catch((e: Error) => showToast(e.message));
   return (
-    <FormPage title="Referee" dirty={dirty} valid={!to || EMAIL.test(to)} onSave={save}>
-      <TextInput value={d.email} onChangeText={(value) => setD({ ...d, email: value })} placeholder="Their email address" placeholderTextColor="#94A3B8"
-        keyboardType="email-address" autoCapitalize="none" style={[styles.input, { marginTop: 0 }]} />
-      <Chips options={['Friend', 'Parent', 'Partner', 'Other']} on={(o) => d.relationship === o} pick={(o) => setD({ ...d, relationship: o as RelationshipType })} />
-      {!dirty && !!state.refereeEmail && (
-        <>
-          <OutlineButton label="Send invitation →" onPress={() => email(state.refereeEmail, 'Be my MOMI referee', `Will you keep me honest? My limit is ${fmtMins(state.dailyLimitMinutes)} a day.`).catch(() => showToast('No email app found'))} />
-          <OutlineButton label="Remove referee" onPress={() => setRemoving(true)} />
-          {removing && <Confirm onClose={() => setRemoving(false)} ask={{
-            title: 'Remove your referee?', body: `${state.refereeEmail} will no longer be your referee.`, action: 'Continue',
-            then: { title: 'Are you sure?', body: 'You will be keeping yourself honest on your own.', action: 'Remove referee', run: () => { set({ refereeEmail: '', selectedMode: 'own' }); setD({ ...d, email: '' }); showToast('Referee removed.'); } },
-          }} />}
-        </>
-      )}
-    </FormPage>
+    <Info title="Referee">
+      <TealButton label="Share invite link →" onPress={share} />
+      {list.map((p) => (
+        <View key={p.id} style={local.card}>
+          <Text style={styles.cardTitle}>{p.name || 'Your referee'}</Text>
+          <OutlineButton label="Remove" onPress={() => setRemoving(p)} />
+        </View>
+      ))}
+      {!list.length && <Text style={styles.subtitle}>No one has joined yet. Each link works for one person.</Text>}
+      {removing && <Confirm onClose={() => setRemoving(null)} ask={{ title: `Remove ${removing.name || 'your referee'}?`, body: 'They will no longer see your progress.', action: 'Remove', run: () => remove(removing) }} />}
+    </Info>
   );
 }
 
@@ -347,13 +346,13 @@ export const Settings: React.FC = () => {
     );
     case 'privacy': return (
       <Info title="Privacy and data">
-        <View style={local.card}><Text style={styles.cardDesc}>Everything stays on this phone. Nothing is uploaded.</Text></View>
-        <TealButton label="Export my data" onPress={() => Share.share({ message: JSON.stringify({ answers: state.answers, apps: state.apps.map((a) => a.label), dailyLimitMinutes: state.dailyLimitMinutes, refereeEmail: state.refereeEmail }, null, 2) })} />
+        <View style={local.card}><Text style={styles.cardDesc}>Your screen time stays on this phone. If you invite someone or accept an invite, your name is saved on MOMI’s server. Erase everything removes it.</Text></View>
+        <TealButton label="Export my data" onPress={() => Share.share({ message: JSON.stringify({ answers: state.answers, apps: state.apps.map((a) => a.label), dailyLimitMinutes: state.dailyLimitMinutes, role: state.role }, null, 2) })} />
       </Info>
     );
     default: return (
       <Info title="How MOMI works">
-        {[['Limits', 'Time in your limited apps is added up. At your limit, a stop screen covers them.'], ['Streaks', 'Each finished day under your limit adds one.'], ['Referee', 'Reports open in your email app, and you press send.']].map(([t, d]) => (
+        {[['Limits', 'Time in your limited apps is added up. At your limit, a stop screen covers them.'], ['Streaks', 'Each finished day under your limit adds one.'], ['Referee', 'Share an invite link with someone you trust. Each link works for one person.']].map(([t, d]) => (
           <View key={t} style={local.card}><Text style={styles.cardTitle}>{t}</Text><Text style={styles.cardDesc}>{d}</Text></View>
         ))}
       </Info>

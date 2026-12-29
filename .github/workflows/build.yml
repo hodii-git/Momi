@@ -15,6 +15,9 @@ jobs:
       - run: npm ci
       - run: npx expo prebuild --platform android --no-install
       - name: Build
+        env:
+          # Set this repository variable once the server is live
+          EXPO_PUBLIC_API_URL: ${{ vars.MOMI_API_URL }}
         run: |
           set -o pipefail
           cd android

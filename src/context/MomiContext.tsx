@@ -6,6 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { KNOWN, knownId, allGranted, usePermissions, useUsage, minutesOf } from '../usage';
 import { keyAgo } from '../history';
+import { deleteAccount } from '../api';
 import type { CharacterType } from '../components/CharacterAvatar';
 import { AppState, ScreenId, ModeId, AppId, RelationshipType } from '../types';
 
@@ -21,7 +22,6 @@ interface MomiContextValue {
   toggleApp: (app: AppId) => void;
   stepDailyLimit: (delta: number) => void;
   setDailyLimitMinutes: (mins: number) => void;
-  setRefereeEmail: (email: string) => void;
   setRelationship: (rel: RelationshipType) => void;
   setFeaturedCrewId: (id: string) => void;
   set: (patch: Partial<AppState>) => void;
@@ -45,7 +45,10 @@ const initialState: AppState = {
   selectedMode: 'referee',
   selectedApps: { tiktok: true, instagram: true, youtube: true },
   dailyLimitMinutes: 120,
-  refereeEmail: '',
+  role: 'user',
+  invited: false,
+  pendingInvite: '',
+  refereeDone: false,
   relationship: 'Friend',
   featuredCrewId: 'idle',
   answers: {},
@@ -91,7 +94,10 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Reopened within five minutes is the same session: stay put, with Back intact. Later, start at the top.
         const same = Date.now() - (saved.lastActive || 0) < 5 * 60000;
         const next = { ...prev, ...saved, history: same ? saved.history || [] : [] };
+        // Installs from before invite links had a referee's email instead
+        next.invited = saved.invited ?? !!saved.refereeEmail;
         if (next.onboarded && !same) next.screen = 5;
+        else if (next.refereeDone && !same) next.screen = 21;
         return next;
       });
       setReady(true);
@@ -144,6 +150,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const reset = useCallback(async () => {
     await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+    await deleteAccount().catch(() => {});
     // The trial dates stay, so erasing does not start a new free week
     setState((p) => ({ ...initialState, trialStart: p.trialStart, lastSeen: p.lastSeen }));
   }, []);
@@ -185,7 +192,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // During sign-up, Back always means the page before this one, even after the app was closed
       if (!prev.onboarded && prev.screen !== 1) {
         if (prev.screen === 11 && prev.question > 0) return { ...prev, history: [], question: prev.question - 1 };
-        const before: Partial<Record<ScreenId, ScreenId>> = { 11: 1, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: prev.selectedMode === 'own' ? 15 : 4, 13: 14 };
+        const before: Partial<Record<ScreenId, ScreenId>> = { 11: 18, 18: 1, 19: 18, 20: 19, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: prev.selectedMode === 'own' ? 15 : 4, 13: 14 };
         const screen = before[prev.screen];
         if (screen) return { ...prev, history: [], screen, question: screen === 11 ? 9 : prev.question };
       }
@@ -196,7 +203,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }), [move]);
 
   const goBack = useCallback((fallback: ScreenId = 1) => {
-    const before: Partial<Record<ScreenId, ScreenId>> = { 11: 1, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: state.selectedMode === 'own' ? 15 : 4, 13: 14 };
+    const before: Partial<Record<ScreenId, ScreenId>> = { 11: 18, 18: 1, 19: 18, 20: 19, 12: 11, 2: 12, 3: 2, 15: 3, 4: 15, 14: state.selectedMode === 'own' ? 15 : 4, 13: 14 };
     const first = state.screen === 11 && state.question > 0;
     const screen = first ? 11 : before[state.screen];
     const said = !state.onboarded && screen ? state.said[keyOf(screen, first ? state.question - 1 : 9)] : undefined;
@@ -209,6 +216,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const back = useCallback(() => {
     if (leaving) { setLeaving(null); return true; }
     if (speech) { if (speech.goBack) speech.goBack(); else setSpeech(null); return true; }
+    if (state.screen === 21) return false;
     if (state.history.length || (!state.onboarded && state.screen !== 1)) { goBack(); return true; }
     if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
     return false;
@@ -238,10 +246,6 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setState((prev) => ({ ...prev, dailyLimitMinutes: Math.max(30, Math.min(300, mins)) }));
   }, []);
 
-  const setRefereeEmail = useCallback((refereeEmail: string) => {
-    setState((prev) => ({ ...prev, refereeEmail }));
-  }, []);
-
   const setRelationship = useCallback((relationship: RelationshipType) => {
     setState((prev) => ({ ...prev, relationship }));
   }, []);
@@ -262,7 +266,6 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         toggleApp,
         stepDailyLimit,
         setDailyLimitMinutes,
-        setRefereeEmail,
         setRelationship,
         setFeaturedCrewId,
         set,

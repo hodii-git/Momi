@@ -1,0 +1,69 @@
+// Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+/** MOMI's server. No emails or passwords: the phone makes itself an account and keeps the token. */
+import { Platform, Share } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as SecureStore from 'expo-secure-store';
+
+/** Set when the app is built. Empty until the server is live, and then nothing is sent anywhere. */
+export const API = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/$/, '');
+
+const KEY = 'momi.token';
+const web = Platform.OS === 'web';
+const readToken = () => (web ? AsyncStorage.getItem(KEY) : SecureStore.getItemAsync(KEY));
+const saveToken = (token: string) => (web ? AsyncStorage.setItem(KEY, token) : SecureStore.setItemAsync(KEY, token));
+const dropToken = () => (web ? AsyncStorage.removeItem(KEY) : SecureStore.deleteItemAsync(KEY));
+
+export type Role = 'user' | 'referee';
+export type InviteType = 'referee' | 'partner';
+export type Person = { id: string; type: InviteType; side: 'watcher' | 'watching'; userId: string; name: string };
+
+async function call<T>(method: string, path: string, body?: object): Promise<T> {
+  if (!API) throw new Error('MOMI’s server is not live yet.');
+  const token = await readToken();
+  const stop = new AbortController();
+  const timer = setTimeout(() => stop.abort(), 15000);
+  try {
+    const res = await fetch(API + path, {
+      method, signal: stop.signal, body: body && JSON.stringify(body),
+      headers: { ...(body && { 'content-type': 'application/json' }), ...(token && { authorization: `Bearer ${token}` }) },
+    }).catch(() => { throw new Error('No connection. Please try again.'); });
+    const data = res.status === 204 ? undefined : await res.json().catch(() => undefined);
+    if (!res.ok) throw new Error(data?.error?.message || 'Something went wrong. Please try again.');
+    return data as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Makes the account the first time; afterwards keeps the name and role up to date. */
+export async function ensureAccount(name: string, role: Role) {
+  const profile = { name: name.trim().slice(0, 30), role };
+  if (await readToken()) return void (await call('PATCH', '/me', profile));
+  const { token } = await call<{ token: string }>('POST', '/accounts', profile);
+  await saveToken(token);
+}
+
+export const readInvite = (token: string) => call<{ type: InviteType; from: string }>('GET', `/invites/${token}`);
+export const acceptInvite = (token: string) => call<{ type: InviteType; from: string }>('POST', `/invites/${token}/accept`);
+export const people = async () => (API && (await readToken()) ? call<Person[]>('GET', '/links') : []);
+export const removePerson = (id: string) => call<void>('DELETE', `/links/${id}`);
+
+export async function deleteAccount() {
+  if (API && (await readToken())) await call('DELETE', '/me');
+  await dropToken();
+}
+
+/** momi://invite/<token> */
+export const inviteIn = (url: string | null) => /^momi:\/\/invite\/([\w-]{20,64})/.exec(url || '')?.[1] || '';
+
+/** Opens the phone's share sheet (WhatsApp, Signal and the rest) with a one-person invite. */
+export async function shareInvite(type: InviteType, name: string) {
+  let link = '';
+  if (API) {
+    await ensureAccount(name, 'user');
+    link = (await call<{ url: string }>('POST', '/invites', { type })).url;
+  }
+  const ask = type === 'partner' ? 'Join me on MOMI so we can keep each other off our phones.' : 'Be my MOMI referee and keep me honest about my screen time.';
+  const result = await Share.share({ message: link ? `${ask}\n${link}` : ask });
+  return result?.action !== Share.dismissedAction;
+}
