@@ -5,12 +5,8 @@ import * as Notifications from 'expo-notifications';
 import Usage from '../modules/momi-usage';
 
 export type Picked = { pkg: string; label: string; icon?: string };
-export const KNOWN: Record<string, string[]> = {
-  tiktok: ['com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'],
-  instagram: ['com.instagram.android'],
-  youtube: ['com.google.android.youtube'],
-};
-export const knownId = (pkg: string) => Object.keys(KNOWN).find((k) => KNOWN[k].includes(pkg)) as 'tiktok' | 'instagram' | 'youtube' | undefined;
+export { KNOWN, knownId } from './apps';
+import { KNOWN, knownId } from './apps';
 
 const readers = new Set<() => Promise<unknown>>();
 /** Reads every screen's numbers from the phone again. */

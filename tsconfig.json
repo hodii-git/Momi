@@ -9,5 +9,5 @@
     "esModuleInterop": true,
     "skipLibCheck": true
   },
-  "exclude": ["node_modules", "server"]
+  "exclude": ["node_modules", "server", "test"]
 }
