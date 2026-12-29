@@ -1,7 +1,7 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { View, Image, StyleSheet, BackHandler, Linking } from 'react-native';
+import { View, Image, StyleSheet, BackHandler, Linking, Platform } from 'react-native';
 import { Text } from './src/components/Text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -36,6 +36,9 @@ import { Screen8RefereeAlert, Screen9Progress } from './src/screens/Progress';
 /** Only once signed up, so nothing is pushed during onboarding. */
 const Push = () => { usePush(); return null; };
 
+// A browser has no last notification and the real hook throws there, which left the web preview blank
+const useTapped = Platform.OS === 'web' ? () => null : ExpoNotifications.useLastNotificationResponse;
+
 const Router: React.FC = () => {
   const { state, set, goTo, toastMessage, speech, locked, ready, back, leaving, setLeaving, guard } = useMomi();
 
@@ -69,7 +72,7 @@ const Router: React.FC = () => {
   }, [ready]);
 
   // The last tap on a notification, whether the app was open, in the background or closed
-  const tapped = ExpoNotifications.useLastNotificationResponse();
+  const tapped = useTapped();
   const handled = React.useRef('');
   React.useEffect(() => {
     if (!ready || !tapped) return;

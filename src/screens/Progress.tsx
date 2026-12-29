@@ -138,7 +138,7 @@ export const Screen9Progress: React.FC = () => {
   const lastSaved = sum(before.slice(0, count).map((t) => Math.max(0, usual - t)));
   const difference = !count ? null : one ? sum(recordedTotals.slice(0, count)) - sum(before.slice(0, count)) : sum(recordedTotals.slice(0, count).map((t) => Math.max(0, usual - t))) - lastSaved;
   const was = PERIOD[range.mode];
-  const compared = difference === null ? `No ${was === 'yesterday' ? 'day before' : was} to compare yet`
+  const compared = difference === null ? `No ${{ yesterday: 'day before', 'the period before': 'earlier period' }[was] ?? was} to compare yet`
     : difference === 0 ? `Same as ${was}`
     : one ? `${short(Math.abs(difference))} ${difference > 0 ? 'more' : 'less'} than ${was}`
     : `${difference > 0 ? '+' : '−'}${short(Math.abs(difference))} vs ${was}`;
