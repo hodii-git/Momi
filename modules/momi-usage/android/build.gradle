@@ -8,7 +8,10 @@ version = '1.0.0'
 android {
   namespace "expo.modules.momiusage"
   defaultConfig {
-    consumerProguardFiles "proguard-rules.pro" versionCode 1; versionName "1.0" }
+    versionCode 1
+    versionName "1.0"
+    consumerProguardFiles "proguard-rules.pro"
+  }
 }
 
 dependencies {
