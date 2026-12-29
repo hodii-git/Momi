@@ -147,7 +147,7 @@ const styles = StyleSheet.create({
   backBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   btnTealWrap: { borderRadius: 999, boxShadow: '0px 10px 20px rgba(0,184,184,0.28)' },
   btnTeal: { borderRadius: 999, paddingVertical: 15, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
-  btnTealText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  btnTealText: { textAlign: 'center', paddingHorizontal: 12, color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
   btnOutline: { backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1.5, borderColor: '#DCECEF', borderRadius: 999, paddingVertical: 14, paddingHorizontal: 22, alignItems: 'center', justifyContent: 'center' },
   btnOutlineText: { color: COLORS.navy, fontWeight: '800', fontSize: 16 },
   btnBig: { height: 68, paddingVertical: 0, overflow: 'hidden' },
