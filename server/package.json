@@ -17,6 +17,7 @@
     "@netlify/functions": "^7.1.1",
     "hono": "^5.0.6",
     "mongodb": "^8.0.0",
+    "obscenity": "0.4.6",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   },

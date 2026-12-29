@@ -4,6 +4,7 @@ import type { Db } from 'mongodb';
 import { ping } from './db.ts';
 import { handleErrors } from './http.ts';
 import { accountRoutes } from './routes/accounts.ts';
+import { consentRoutes } from './routes/consent.ts';
 import { linkRoutes } from './routes/links.ts';
 import { peopleRoutes } from './routes/people.ts';
 import { statsRoutes } from './routes/stats.ts';
@@ -19,6 +20,7 @@ export function buildApp(db: GetDb) {
     return c.json({ ok: up, database: up ? 'up' : 'down' }, up ? 200 : 503);
   });
   accountRoutes(app, db);
+  consentRoutes(app, db);
   linkRoutes(app, db);
   statsRoutes(app, db);
   peopleRoutes(app, db);

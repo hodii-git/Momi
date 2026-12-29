@@ -244,8 +244,8 @@ Build this before anything public.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P4-01 | [ ] | Consent record: wall on/off, leaderboards on/off, time, text version | server/src/routes/consent.ts | Every change is kept | P1-14 |
-| P4-02 | [ ] | Public profile: display name and avatar only; name filter | me.ts | No email or real name leaves the server | P1-14 |
+| P4-01 | [x] | Consent record: wall on/off, leaderboards on/off, time, text version | server/src/routes/consent.ts | Every change is kept | P1-14 |
+| P4-02 | [x] | Public profile: display name and avatar only; name filter | me.ts | No email or real name leaves the server | P1-14 |
 | P4-03 | [ ] | Opt-in screen listing exactly what others will see | src/screens/Consent.tsx | Nothing is pre-ticked | P4-01 |
 | P4-04 | [ ] | Opt out: remove their wall entries at once and close the wall to them | consent.ts, Settings.tsx | Disappears immediately | P4-03 |
 | P4-05 | [ ] | Community data (country, region) asked once, optional, editable | Consent.tsx, me.ts | Saved | P4-02 |
@@ -360,6 +360,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-30 | P4-01, P4-02 | `GET/PUT /me/consent` (append only, both off by default, removed with the account), `GET /profiles/:id` (display name and avatar only; self, linked or opted in), display name filter with `obscenity`. Files: server/src/routes/consent.ts, names.ts, accounts.ts, app.ts, test/consent.test.ts. The boards opt-in is stored separately as the task says; D-3 is still the owner's | 15 server tests on a local MongoDB, 25 app tests, type checks, Android bundle. No screen calls these yet (P4-03); not run on a phone |
 | 2026-12-27 | all | First draft of this plan. No code changed | n/a |
 | 2026-12-28 | UI fix | Years card: unit centred on number, tighter spacing. Home: title back to "Who’s stealing your time today", clouds and mist removed. Outline bell. Files: Flow.tsx, Screens.tsx, Header.tsx | Type check only; not run on a device |
 | 2026-12-28 | AVATARS | 12 animated friends (deer, hippo, lion, bear, peacock, octopus, panda, monkey, polar bear, owl, fox, locked) from the owner's sheets, on Momi's rig and moods. Library: `src/components/avatars.ts`, use `<Momi mood="fox.happy">`. One drawing + rig per file in `friends/` (two copies: `public/`, Android assets), engine in `momi.html`. Edit profile has a Momi / Friends switch; `locked` is in the library but not pickable. Other screens unchanged | Type check, web preview, browser frame checks; not run on a device. Left: sharper source art, device performance check |

@@ -5,10 +5,14 @@ import { hash, newToken, userOf } from '../auth.ts';
 import { ApiError, parse, readBody } from '../http.ts';
 import { limit } from '../limit.ts';
 import { collection } from '../models.ts';
+import { DisplayName } from '../names.ts';
+import { consentOf } from './consent.ts';
 
 const Profile = z.object({
-  name: z.string().trim().max(30), avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60),
+  name: z.string().trim().max(30), displayName: DisplayName, avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60),
 }).partial().strict();
+
+const Id = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/) });
 
 export function accountRoutes(app: App, db: GetDb) {
   app.post('/accounts', async (c) => {
@@ -34,11 +38,30 @@ export function accountRoutes(app: App, db: GetDb) {
     return c.json(await me(d, userId));
   });
 
+  // What others may see: the display name and avatar, never the real name or anything else.
+  // Only for the person, someone linked to them, or anyone once they have opted in.
+  app.get('/profiles/:id', async (c) => {
+    const d = await db(), viewer = await userOf(d, c);
+    const { id } = parse(Id, c.req.param());
+    const _id = new ObjectId(id);
+    const user = await collection(d, 'users').findOne({ _id });
+    let allowed = !!user && viewer.equals(_id);
+    if (user && !allowed) {
+      const shared = await consentOf(d, _id);
+      allowed = shared.wall || shared.boards || !!(await collection(d, 'links').findOne({
+        status: 'accepted', $or: [{ fromUserId: viewer, toUserId: _id }, { fromUserId: _id, toUserId: viewer }],
+      }));
+    }
+    if (!allowed) throw new ApiError(404, 'not_found', 'No such person.');
+    return c.json({ userId: _id, displayName: user!.displayName ?? '', avatar: user!.avatar ?? '' });
+  });
+
   // Add every new collection here, so deleting an account leaves nothing behind
   app.delete('/me', async (c) => {
     const d = await db(), userId = await userOf(d, c);
     await collection(d, 'links').deleteMany({ $or: [{ fromUserId: userId }, { toUserId: userId }] });
     await collection(d, 'days').deleteMany({ userId });
+    await collection(d, 'consents').deleteMany({ userId });
     await collection(d, 'sessions').deleteMany({ userId });
     await collection(d, 'users').deleteOne({ _id: userId });
     return c.body(null, 204);
