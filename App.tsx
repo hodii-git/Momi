@@ -1,7 +1,7 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { View, StyleSheet, BackHandler, Linking } from 'react-native';
+import { View, Image, StyleSheet, BackHandler, Linking } from 'react-native';
 import { Text } from './src/components/Text';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -10,7 +10,7 @@ import { TealButton, OutlineButton } from './src/components/Common';
 import { Settings } from './src/screens/Settings';
 import { Frame } from './src/components/Frame';
 import { Loader } from './src/components/Loader';
-import { Cheer, Slide } from './src/components/Motion';
+import { Cheer, Press, Rise, Slide } from './src/components/Motion';
 import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall } from './src/screens/Flow';
 import { ScreenPermissions } from './src/screens/Permissions';
 import { Notifications } from './src/screens/Notifications';
@@ -79,6 +79,18 @@ const Router: React.FC = () => {
     arrive.current(targetOf(tapped.notification.request.content.data));
     try { ExpoNotifications.clearLastNotificationResponse(); } catch { /* an older build keeps it; the id above stops a repeat */ }
   }, [ready, tapped]);
+
+  // A notice that arrives while MOMI is open is drawn here in the app's own style (src/push.ts keeps the system pop-up away)
+  const [banner, setBanner] = React.useState<ExpoNotifications.Notification | null>(null);
+  React.useEffect(() => {
+    const sub = ExpoNotifications.addNotificationReceivedListener(setBanner);
+    return () => sub.remove();
+  }, []);
+  React.useEffect(() => {
+    if (!banner) return;
+    const t = setTimeout(() => setBanner(null), 4500);
+    return () => clearTimeout(t);
+  }, [banner]);
 
   const leave = (keep: boolean) => {
     const go = leaving;
@@ -150,9 +162,20 @@ const Router: React.FC = () => {
           <OutlineButton label="Discard" onPress={() => leave(false)} />
         </Popup>
       )}
+      {banner && (
+        <Rise key={banner.request.identifier} style={styles.banner}>
+          <Press accessibilityRole="button" style={styles.card} onPress={() => { const data = banner.request.content.data; setBanner(null); arrive.current(targetOf(data)); }}>
+            <Image source={require('./assets/icon.png')} style={styles.bannerIcon} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.toastTitle}>{banner.request.content.title}</Text>
+              <Text style={styles.bannerBody}>{banner.request.content.body}</Text>
+            </View>
+          </Press>
+        </Rise>
+      )}
       {toastMessage && (
         <View style={styles.toast} pointerEvents="none">
-          <View style={styles.toastDot}><Ionicons name={/could not|no |first|keep |locked|not /i.test(toastMessage) ? 'information' : 'checkmark'} size={18} color="#FFFFFF" /></View>
+          <View style={styles.toastDot}><Ionicons name={/saved|removed|paused|back on/i.test(toastMessage) ? 'checkmark' : 'information'} size={18} color="#FFFFFF" /></View>
           <Text style={styles.toastText}>{toastMessage}</Text>
         </View>
       )}
@@ -175,6 +198,16 @@ export default function App() {
 const styles = StyleSheet.create({
   shell: { flex: 1, backgroundColor: '#FAFEFF' },
   body: { flex: 1 },
+  banner: { position: 'absolute', top: 10, left: 16, right: 16, zIndex: 5 },
+  card: {
+    flexDirection: 'row', alignItems: 'center', gap: 12,
+    backgroundColor: '#FFFFFF', paddingHorizontal: 14, paddingVertical: 12,
+    borderRadius: 22, borderWidth: 2, borderColor: '#E8F3F5',
+    boxShadow: '0px 10px 26px rgba(20,150,170,0.18)',
+  },
+  bannerIcon: { width: 42, height: 42, borderRadius: 21 },
+  toastTitle: { color: '#0C1A4B', fontWeight: '900', fontSize: 14.5 },
+  bannerBody: { color: '#35436C', fontWeight: '600', fontSize: 13, marginTop: 2 },
   toast: {
     position: 'absolute', bottom: 92, left: 20, right: 20,
     flexDirection: 'row', alignItems: 'center', gap: 12,
