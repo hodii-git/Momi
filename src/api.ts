@@ -50,6 +50,10 @@ export async function putDays(days: object[]) {
   for (let i = 0; i < days.length; i += 31) await call('PUT', '/stats/days', { days: days.slice(i, i + 31) });
 }
 
+/** Totals per app per day of someone you watch (never their sessions). Up to a year at a time. */
+export const personDays = (userId: string, from: string, to: string) =>
+  call<import('./subject').PersonResponse>('GET', `/people/${userId}/days?from=${from}&to=${to}`);
+
 export const readInvite = (token: string) => call<{ type: InviteType; from: string }>('GET', `/invites/${token}`);
 export const acceptInvite = (token: string) => call<{ type: InviteType; from: string }>('POST', `/invites/${token}/accept`);
 export const people = async () => (API && (await readToken()) ? call<Person[]>('GET', '/links') : []);
