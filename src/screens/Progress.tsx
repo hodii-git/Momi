@@ -22,6 +22,8 @@ import { byDay } from '../insights';
 import { trackedPackages } from '../syncDays';
 import { dayKey, keyAgo, won } from '../history';
 import { DAY } from '../store';
+import { personDays } from '../api';
+import { keyBefore, subjectFrom, type PersonResponse } from '../subject';
 import { Calendar as RangeCalendar } from '../components/Calendar';
 import { buckets, rangeFor, dateOf, daysIn, keyOf, label, step as step_, type Mode, type Range } from '../ranges';
 
@@ -268,7 +270,7 @@ function Calendar({ end, onPick, onClose }: { end: number; onPick: (ago: number)
 }
 
 /** What a referee or partner sees about the person they are watching. Reports go out by themselves, so there is nothing to send. */
-export function PersonProgress({ who, end, onPick }: { who: Subject; end: number; onPick: (ago: number) => void }) {
+export function PersonProgress({ who, end, onPick, left }: { who: Subject; end: number; onPick: (ago: number) => void; left?: React.ReactNode }) {
   const [picking, setPicking] = useState(false);
   const totals = WEEK.map((i) => sum(who.apps.map((a) => a.days[i])));
   const used = totals[0];
@@ -276,7 +278,7 @@ export function PersonProgress({ who, end, onPick }: { who: Subject; end: number
   const name = who.name || 'Your person';
   const apps = [...who.apps].sort((a, b) => b.days[0] - a.days[0]);
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} right={
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 5} left={left} right={
       <Press accessibilityLabel="Choose a day" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
       <View style={s.person}>
         <View style={s.avatar}><Momi mood={who.picture} size={86} /></View>
@@ -321,6 +323,22 @@ export function PersonProgress({ who, end, onPick }: { who: Subject; end: number
       {picking && <Calendar end={end} onPick={(ago) => { setPicking(false); onPick(ago); }} onClose={() => setPicking(false)} />}
     </RefreshScroll>
   );
+}
+
+/** A person you watch: their week comes from the server, and only if they linked to you. Totals only, never their sessions. */
+export function WatchedProgress({ person, onBack }: { person: { userId: string; name: string }; onBack: () => void }) {
+  const { showToast } = useMomi();
+  const [end, setEnd] = useState(0);
+  const [data, setData] = useState<PersonResponse>({ name: person.name, avatar: '', days: [] });
+  useEffect(() => {
+    const today = keyOf(new Date());
+    personDays(person.userId, keyBefore(today, end + 6), keyBefore(today, end))
+      .then(setData).catch((e: Error) => showToast(e.message));
+  }, [person.userId, end]);
+  const made = subjectFrom(data, end, keyOf(new Date()));
+  const who: Subject = { name: data.name || person.name, picture: picture(made.avatar), limit: made.limit, apps: made.apps };
+  const back = <Press accessibilityLabel="Back" onPress={onBack} style={s.arrow}><Ionicons name="chevron-back" size={28} color={INK} /></Press>;
+  return <PersonProgress who={who} end={end} onPick={setEnd} left={back} />;
 }
 
 /**

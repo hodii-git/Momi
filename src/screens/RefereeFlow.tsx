@@ -12,6 +12,7 @@ import { useMomi } from '../context/MomiContext';
 import { API, Person, acceptInvite, ensureAccount, people, readInvite } from '../api';
 import { ScreenId } from '../types';
 import { styles } from './Screens';
+import { WatchedProgress } from './Progress';
 
 const top = (back: ScreenId) => <View style={local.top}><BackButton fallback={back} /><SplashDrops /></View>;
 const Head = ({ title, sub }: { title: string; sub: string }) => (
@@ -101,15 +102,17 @@ export const ScreenRefereeHome: React.FC = () => {
     people().then((all) => setList(all.filter((p) => p.side === 'watching'))).catch((e: Error) => { setList([]); showToast(e.message); });
   }, [showToast]);
   useEffect(load, [load]);
+  const [open, setOpen] = useState<Person | null>(null);
   const track = () => { set({ role: 'user', refereeDone: false, question: 0 }); goTo(11); };
+  if (open) return <WatchedProgress person={open} onBack={() => setOpen(null)} />;
   return (
     <Page clouds plain top={<View style={{ height: 36 }} />} footer={<OutlineButton label="Track my own screen time" onPress={track} />}>
       <Head title={`Hi ${state.answers.name || 'there'}`} sub="The people you are watching out for." />
       {list?.map((p) => (
-        <View key={p.id} style={[styles.modeCard, { marginTop: 12 }]}>
+        <Press key={p.id} accessibilityRole="button" onPress={() => setOpen(p)} style={[styles.modeCard, { marginTop: 12 }]}>
           <Momi mood="hi" size={70} />
-          <View style={{ flex: 1 }}><Text style={styles.cardTitle}>{p.name || 'Your person'}</Text><Text style={styles.cardDesc}>Their progress will show here soon.</Text></View>
-        </View>
+          <View style={{ flex: 1 }}><Text style={styles.cardTitle}>{p.name || 'Your person'}</Text><Text style={styles.cardDesc}>Tap to see how their week is going.</Text></View>
+        </Press>
       ))}
       {list && !list.length && (
         <View style={{ alignItems: 'center', marginTop: 20 }}>
