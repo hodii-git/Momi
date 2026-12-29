@@ -254,8 +254,8 @@ Build this before anything public.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P4-06 | [ ] | Friend invite, accept, remove (link type `friend`) | links.ts | Tests pass | P2-10 |
-| P4-07 | [ ] | Score functions: least time, most improved against own 14-day average, streak | server/src/score.ts | Unit tests including missing days | P1-22 |
+| P4-06 | [x] | Friend invite, accept, remove (link type `friend`) | links.ts | Tests pass | P2-10 |
+| P4-07 | [x] | Score functions: least time, most improved against own 14-day average, streak | server/src/score.ts | Unit tests including missing days | P1-22 |
 | P4-08 | [ ] | Daily job that builds boards for day, week, year; a day closes 48 hours late | server/src/jobs/boards.ts | Same input gives same board | P4-07, P4-01 |
 | P4-09 | [ ] | `GET /boards` for friends, region, country, worldwide, paged, with "my rank" | server/src/routes/boards.ts | Only opted-in people appear | P4-08 |
 | P4-10 | [ ] | Leaderboard screen with scope and period tabs | Community.tsx (Screen7Leaderboard) | Real data; placeholders gone | P4-09 |
@@ -360,6 +360,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-30 | P4-06, P4-07 | Friend invites (`type: friend`, `GET /friends`, remove with `DELETE /links/:id`; friends are not in `/links` and see no usage) and score functions (`server/src/score.ts`; most improved needs 7 of the 14 earlier days; off days keep a streak, as in the app). Skipped P4-03 (waits on D-7) and P4-05 (same screen) | Server tests on a local MongoDB, type check. No screen uses these yet; not run on a phone |
 | 2026-12-30 | P4-01, P4-02 | `GET/PUT /me/consent` (append only, both off by default, removed with the account), `GET /profiles/:id` (display name and avatar only; self, linked or opted in), display name filter with `obscenity`. Files: server/src/routes/consent.ts, names.ts, accounts.ts, app.ts, test/consent.test.ts. The boards opt-in is stored separately as the task says; D-3 is still the owner's | 15 server tests on a local MongoDB, 25 app tests, type checks, Android bundle. No screen calls these yet (P4-03); not run on a phone |
 | 2026-12-27 | all | First draft of this plan. No code changed | n/a |
 | 2026-12-28 | UI fix | Years card: unit centred on number, tighter spacing. Home: title back to "Who’s stealing your time today", clouds and mist removed. Outline bell. Files: Flow.tsx, Screens.tsx, Header.tsx | Type check only; not run on a device |

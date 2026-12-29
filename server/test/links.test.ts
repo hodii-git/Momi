@@ -81,6 +81,21 @@ test('accounts and invite links', { skip: !uri && 'set MONGODB_URI to run' }, as
   assert.equal((await send('GET', `/people/${alexId}/days?from=2026-12-01&to=2026-12-31`)).statusCode, 401);
   assert.equal((await james('GET', `/people/${alexId}/days?from=2020-01-01&to=2026-12-31`)).statusCode, 400);
 
+  // Friends: listed apart from referees, work both ways, and see no usage
+  const invite = async (who: typeof alex) => (await who('POST', '/invites', { type: 'friend' })).json().token;
+  assert.equal((await sam('POST', `/invites/${await invite(alex)}/accept`)).statusCode, 200);
+  assert.equal((await alex('POST', `/invites/${await invite(sam)}/accept`)).statusCode, 409);
+  const samId = (await sam('GET', '/me')).json().userId;
+  const [friend] = (await alex('GET', '/friends')).json();
+  assert.equal(friend.userId, samId);
+  assert.equal('name' in friend, false);
+  assert.equal((await sam('GET', '/friends')).json()[0].userId, alexId);
+  assert.equal((await alex('GET', '/links')).json().length, 1);
+  assert.deepEqual((await sam('GET', '/links')).json(), []);
+  assert.equal((await sam('GET', `/people/${alexId}/days?from=2026-12-01&to=2026-12-31`)).statusCode, 404);
+  assert.equal((await sam('DELETE', `/links/${friend.id}`)).statusCode, 204);
+  assert.deepEqual((await alex('GET', '/friends')).json(), []);
+
   assert.equal((await james('DELETE', '/me')).statusCode, 204);
   assert.equal((await james('GET', '/me')).statusCode, 401);
   assert.deepEqual((await alex('GET', '/links')).json(), []);

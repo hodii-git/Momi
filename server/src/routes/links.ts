@@ -9,7 +9,7 @@ import { collection, type Link } from '../models.ts';
 
 const WEEK = 7 * 86_400_000;
 const Token = z.object({ token: z.string().regex(/^[\w-]{20,64}$/) });
-const Invite = z.object({ type: z.enum(['referee', 'partner']) }).strict();
+const Invite = z.object({ type: z.enum(['referee', 'partner', 'friend']) }).strict();
 const Id = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/) });
 
 export function linkRoutes(app: App, db: GetDb) {
@@ -42,7 +42,9 @@ export function linkRoutes(app: App, db: GetDb) {
     const d = await db(), toUserId = await userOf(d, c), links = collection(d, 'links');
     const link = await open(d, parse(Token, c.req.param()).token);
     if (link.fromUserId.equals(toUserId)) throw new ApiError(400, 'own_invite', 'This is your own invite. Send it to someone else.');
-    if (await links.findOne({ fromUserId: link.fromUserId, toUserId, type: link.type })) throw new ApiError(409, 'already', 'You are already connected.');
+    // A friendship works both ways, so it counts whichever of the two sent it
+    const pair = { fromUserId: link.fromUserId, toUserId, type: link.type };
+    if (await links.findOne(link.type === 'friend' ? { type: 'friend', $or: [pair, { fromUserId: toUserId, toUserId: link.fromUserId }] } : pair)) throw new ApiError(409, 'already', 'You are already connected.');
     // The filter on status means two people tapping at once cannot both get it
     const won = await links.updateOne({ _id: link._id, status: 'pending' }, { $set: { status: 'accepted', toUserId }, $unset: { expiresAt: '' } });
     if (!won.modifiedCount) throw new ApiError(409, 'used', 'This invite link has already been used.');
@@ -51,12 +53,23 @@ export function linkRoutes(app: App, db: GetDb) {
 
   app.get('/links', async (c) => {
     const d = await db(), userId = await userOf(d, c);
-    const found = await collection(d, 'links').find({ status: 'accepted', $or: [{ fromUserId: userId }, { toUserId: userId }] }).toArray();
+    const found = await collection(d, 'links').find({ status: 'accepted', type: { $in: ['referee', 'partner'] }, $or: [{ fromUserId: userId }, { toUserId: userId }] }).toArray();
     return c.json(await Promise.all(found.map(async (l) => {
       const mine = l.fromUserId.equals(userId);
       const other = mine ? l.toUserId! : l.fromUserId;
       // watching = I see their stats; watcher = they see mine
       return { id: l._id, type: l.type, side: mine ? 'watcher' : 'watching', userId: other, name: await nameOf(d, other) };
+    })));
+  });
+
+  // Friends are listed apart: they compare scores and never see each other's usage
+  app.get('/friends', async (c) => {
+    const d = await db(), userId = await userOf(d, c);
+    const found = await collection(d, 'links').find({ status: 'accepted', type: 'friend', $or: [{ fromUserId: userId }, { toUserId: userId }] }).toArray();
+    return c.json(await Promise.all(found.map(async (l) => {
+      const other = l.fromUserId.equals(userId) ? l.toUserId! : l.fromUserId;
+      const user = await collection(d, 'users').findOne({ _id: other });
+      return { id: l._id, userId: other, displayName: user?.displayName ?? '', avatar: user?.avatar ?? '' };
     })));
   });
 
