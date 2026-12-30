@@ -23,6 +23,8 @@ class MomiUsageModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("MomiUsage")
 
+    // Stays the same when the app is reinstalled; only a hash of it is stored
+    Function("deviceId") { Settings.Secure.getString(context.contentResolver, Settings.Secure.ANDROID_ID) ?: "" }
     Function("random") { bytes: Int -> Mongo.random(bytes) }
     AsyncFunction("mongo") { uri: String, db: String, command: String -> Mongo.run(uri, db, command) }
 

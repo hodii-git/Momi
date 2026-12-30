@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** MOMI's server. No emails or passwords: the phone makes itself an account and keeps the token. */
+import Usage from '../modules/momi-usage';
 import { Platform, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as SecureStore from 'expo-secure-store';
@@ -50,6 +51,10 @@ export async function ensureAccount(name: string, role: Role) {
   const { token } = await call<{ token: string }>('POST', '/accounts', profile);
   await saveToken(token);
 }
+
+/** Tells the database when the trial started and gets back the earliest date it knows for this account or phone. */
+export const claimTrial = async (startedAt: number) =>
+  (await call<{ startedAt: number }>('POST', '/me/trial', { startedAt, device: Usage.deviceId() })).startedAt;
 
 /** True when the server is live and this phone has an account. */
 export const signedIn = async () => !!API && !!(await readToken());

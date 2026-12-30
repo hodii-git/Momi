@@ -48,13 +48,16 @@ export type Message = { userId: ObjectId; text: string; createdAt: Date };
 export type Feedback = { userId: ObjectId; from: 'user' | 'owner'; text: string; createdAt: Date };
 export type Subscription = { userId: ObjectId; plan: 'Monthly' | 'Yearly'; state: 'trial' | 'active' | 'expired'; expiresAt: Date; updatedAt: Date };
 
+/** When the free trial first started, by account or by phone (a hashed Android id). Outlives the account on purpose. */
+export type Trial = { _id: string; startedAt: Date };
+
 /** Request counts, shared by all functions. Deleted when the window ends. */
 export type Rate = { key: string; count: number; expiresAt: Date };
 
 export type Collections = {
   users: User; sessions: Session; links: Link; days: DayStats; devices: Device;
   consents: Consent; boards: Board; challenges: Challenge; entries: Entry; awards: Award;
-  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription; rates: Rate;
+  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription; rates: Rate; trials: Trial;
 };
 
 export const collection = <K extends keyof Collections>(db: Db, name: K): Collection<Collections[K]> =>

@@ -418,7 +418,7 @@ export const Settings: React.FC = () => {
     );
     default: return (
       <Info title="How MOMI works">
-        {[['Limits', 'Time in your limited apps is added up. At your limit, a stop screen covers them.'], ['Streaks', 'Each finished day under your limit adds one.'], ['Referee', 'Share an invite link with someone you trust. Each link works for one person.']].map(([t, d]) => (
+        {[['Limits', 'Time in your limited apps is added up. At your limit, a stop screen covers them.'], ['Streaks', 'Each finished day under your limit adds one.'], ['Referee', 'Share an invite link with someone you trust. Each link works for one person. They see your daily totals and are told on their own phone.']].map(([t, d]) => (
           <View key={t} style={local.card}><Text style={styles.cardTitle}>{t}</Text><Text style={styles.cardDesc}>{d}</Text></View>
         ))}
       </Info>

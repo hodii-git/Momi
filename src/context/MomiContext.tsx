@@ -6,7 +6,7 @@ import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { useSync } from '../sync';
 import { clearDays } from '../storedDays';
-import { API, ensureAccount, signedIn } from '../api';
+import { API, ensureAccount, signedIn, claimTrial } from '../api';
 import { mergeUsage } from '../merge';
 import { KNOWN, knownId, allGranted, usePermissions, useUsage } from '../usage';
 import { deleteAccount } from '../api';
@@ -132,8 +132,18 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Installs from before accounts get one quietly; their history and trial dates stay as they are
   useEffect(() => {
     if (!ready || !state.onboarded || !API) return;
-    signedIn().then((yes) => yes || ensureAccount(String(state.answers.name || ''), state.role)).catch(() => {});
-  }, [ready, state.onboarded]);
+    (async () => {
+      if (!(await signedIn())) await ensureAccount(String(state.answers.name || ''), state.role);
+      if (!state.trialStart) return;
+      // After a reinstall the database may know an earlier start than this phone does
+      const first = await claimTrial(state.trialStart);
+      if (first < state.trialStart) {
+        setState((p) => ({ ...p, trialStart: first }));
+        await Promise.all(['trial6', 'trial7'].map((id) => Notifications.cancelScheduledNotificationAsync(id)));
+        await remindTrial(first);
+      }
+    })().catch(() => {});
+  }, [ready, state.onboarded, state.trialStart]);
   useSync(state.log, state.apps, ready && state.onboarded);
 
   const locked = expired(state.trialStart, state.lastSeen);

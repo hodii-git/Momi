@@ -13,6 +13,9 @@ const Profile = z.object({
   name: z.string().trim().max(30), displayName: DisplayName, avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60), country: Place, region: Place, gender: z.string().max(20),
 }).partial().strict();
 
+// No phone code on the web preview, where there is nothing to reinstall
+const Trial = z.object({ startedAt: z.number().int().positive(), device: z.string().max(64) }).strict();
+
 const Id = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/) });
 
 export function accountRoutes(app: App, db: GetDb) {
@@ -37,6 +40,21 @@ export function accountRoutes(app: App, db: GetDb) {
     const profile = parse(Profile, await readBody(c));
     if (Object.keys(profile).length) await collection(d, 'users').updateOne({ _id: userId }, { $set: profile });
     return c.json(await me(d, userId));
+  });
+
+  // The earliest date wins, so a reinstall or a new account on the same phone does not start a new trial
+  app.post('/me/trial', async (c) => {
+    const d = await db(), userId = await userOf(d, c);
+    const { startedAt, device } = parse(Trial, await readBody(c));
+    let first = new Date(Math.min(startedAt, Date.now()));
+    const user = await collection(d, 'users').findOne({ _id: userId });
+    if (user?.trialStartedAt && user.trialStartedAt < first) first = user.trialStartedAt;
+    if (device) {
+      const kept = await collection(d, 'trials').findOneAndUpdate({ _id: hash(`device:${device}`) }, { $min: { startedAt: first } }, { upsert: true, returnDocument: 'after' });
+      if (kept) first = kept.startedAt;
+    }
+    await collection(d, 'users').updateOne({ _id: userId }, { $set: { trialStartedAt: first } });
+    return c.json({ startedAt: first.getTime() });
   });
 
   // What others may see: the display name and avatar, never the real name or anything else.

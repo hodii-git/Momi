@@ -220,7 +220,7 @@ Short: email, name, accept invite, allow notifications. No usage permissions, no
 | P2-28 | [ ] | Summary to referees once a day: one Netlify scheduled function that runs every hour and sends at 20:00 in the referee's own time zone (a second at 08:00 if they choose); late runs still send within 3 hours, never at night; sent slots kept in MongoDB. Rules: `summaryDue`, `summaryText` | server/netlify/functions/summary.ts, server/src/jobs/summary.ts | Sent once per slot (rules tested in `alerts.test.ts`) | P2-26, D-13 |
 | P2-29 | [~] | Tapping a push opens the referee view of that person, whatever view was last open (built in src/background.ts; unit tests pass, not tried on a phone) | src/push.ts, App.tsx | Works with the app closed. The tap handling exists (P2-32): send `data: { url: 'momi://watch/<userId>?name=<name>' }` | P2-27, P2-19 |
 | P2-30 | [~] | Silent for 3 days: tell the referee the person has stopped reporting (built in src/background.ts; unit tests pass, not tried on a phone) | server/src/jobs/silent.ts | Says "stopped reporting", not "deleted" | P2-26 |
-| P2-31 | [ ] | Update "How MOMI works" and notices that still mention the email app | Settings.tsx, notices.ts | No mention left | P2-27 |
+| P2-31 | [x] | Update "How MOMI works" and notices that still mention the email app | Settings.tsx, notices.ts | No mention left | P2-27 |
 | P2-32 | [~] | A tap on a notification or link opens its own screen, also from a closed or long-idle app (it used to land on home) | App.tsx, src/links.ts, src/push.ts, RefereeFlow.tsx, Alerts.kt | 4 unit tests and `tsc` pass; the native alerts and a real cold start are untested (need the APK) | P2-19 |
 
 ### Phase 3: Subscription
@@ -236,7 +236,7 @@ Everyone who tracks their own screen time pays. Referee-only accounts never see 
 | P3-05 | [ ] | Restore purchases and manage subscription | Settings.tsx | Restore works after reinstall | P3-03 |
 | P3-06 | [ ] | RevenueCat webhook keeps subscription state on the server | server/src/routes/billing.ts | Signature checked; state updates | P3-01 |
 | P3-07 | [ ] | Skip every paywall and trial notice for referee-only accounts | MomiContext.tsx, notices.ts, store.ts | Referee never sees one | P2-15, P3-04 |
-| P3-08 | [ ] | The trial cannot be restarted by reinstalling or signing in again | server/src/routes/me.ts | Server keeps the first trial date | P1-19 |
+| P3-08 | [~] | The trial cannot be restarted by reinstalling or signing in again | server/src/routes/me.ts | Server keeps the first trial date | P1-19 |
 
 ### Phase 4A: Sharing consent
 
@@ -425,3 +425,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | App icon (owner) | Full icon without the wordmark; it changes with the day (under 80% happy, to the limit surprised, over crying) when MOMI is left and on the background check. Fixed: background check called a missing `Usage.days` and crashed before any alert. Left: try on a phone |
 | 2026-12-30 | App icon (owner) | New art for the three launcher icons on shiny gradients: green with Momi scrolling (default), orange with Momi bored (near the limit), red with Momi furious (over). The app's own icon is the green one. Rendered from the rig; thresholds unchanged | Looked at as images; not seen on a phone launcher |
 | 2026-12-30 | App icon (owner correction) | Default icon back on the original teal; orange and red in their own shades only, with no light streak | Looked at as images; not seen on a phone launcher |
+| 2026-12-30 | P2-31, P3-08 | No screen or notice mentions the email app; referee help line updated. Trial start kept by account and by hashed Android id (`POST /me/trial`, `trials` collection), past reminders skipped. Privacy wording extended (owner to approve). P2-28 skipped: owner will not use Netlify | `tsc` app and server, app tests, server tests in CI; reinstall not tried on a phone |

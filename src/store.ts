@@ -20,6 +20,7 @@ export const expired = (start: number, lastSeen: number) => start > 0 && Math.ma
 
 export async function remindTrial(start: number) {
   for (const [day, body] of [[6, 'Your free trial ends tomorrow.'], [7, 'Your free trial has ended. Open MOMI to continue.']] as const) {
+    if (start + day * DAY <= Date.now()) continue; // a trial found again after a reinstall may be long past
     await Notifications.scheduleNotificationAsync({
       identifier: `trial${day}`,
       content: { title: 'MOMI', body },
