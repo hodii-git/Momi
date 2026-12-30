@@ -9,19 +9,13 @@ import { userOf } from '../auth.ts';
 import { ApiError, parse } from '../http.ts';
 import { closedPeriods, optedIn } from '../jobs/boards.ts';
 import { collection } from '../models.ts';
+import { appKey, LABELS } from '../packages.ts';
 import { personStats } from '../person.ts';
 import { BASELINE_DAYS, leastTime, mostImproved, type Days } from '../score.ts';
 import { consentOf } from './consent.ts';
 
 export const TOP = 500;
 const DAY_MS = 86_400_000;
-/** The same names as src/apps.ts in the app. Other apps have no name the server can show, so they get no list. */
-const APPS: Record<string, string[]> = {
-  TikTok: ['com.zhiliaoapp.musically', 'com.ss.android.ugc.trill'],
-  Instagram: ['com.instagram.android'],
-  YouTube: ['com.google.android.youtube'],
-};
-
 type Person = { userId: string; name: string; avatar: string; days: Days };
 type Row = { userId: string; name: string; avatar: string; value: number };
 
@@ -32,7 +26,8 @@ const Id = z.object({ userId: z.string().regex(/^[a-f0-9]{24}$/) });
 /** The lists for one week. Someone with a missing day is left out, never counted as zero. */
 export function wallLists(people: Person[], from: string, to: string) {
   const time: Row[] = [], worse: Row[] = [];
-  const apps = Object.keys(APPS).map((app) => ({ app, rows: [] as Row[] }));
+  // One list for every app anyone here has time on. Its name is ours if we know the app, otherwise the one most phones report
+  const apps = new Map<string, { names: Map<string, number>; rows: Row[] }>();
   for (const { days, ...who } of people) {
     const average = leastTime(days, from, to);
     if (average === null) continue;
@@ -40,12 +35,27 @@ export function wallLists(people: Person[], from: string, to: string) {
     const saved = mostImproved(days, from, to);
     if (saved !== null && saved < 0) worse.push({ ...who, value: -saved });
     const week = Object.entries(days).filter(([date]) => date >= from && date <= to).map(([, day]) => day);
-    for (const { app, rows } of apps) {
-      const minutes = week.reduce((n, day) => n + APPS[app].reduce((m, pkg) => m + (day.apps[pkg] ?? 0), 0), 0) / week.length;
-      if (minutes > 0) rows.push({ ...who, value: minutes });
+    const mine = new Map<string, { minutes: number; name?: string }>();
+    for (const day of week) for (const [pkg, minutes] of Object.entries(day.apps)) {
+      const id = appKey(pkg);
+      const app = mine.get(id) ?? { minutes: 0 };
+      app.minutes += minutes;
+      app.name = LABELS[id] ?? (day as { names?: Record<string, string> }).names?.[pkg] ?? app.name;
+      mine.set(id, app);
+    }
+    for (const [id, { minutes, name }] of mine) {
+      if (!name || minutes <= 0) continue;
+      const list = apps.get(id) ?? { names: new Map<string, number>(), rows: [] };
+      list.names.set(name, (list.names.get(name) ?? 0) + 1);
+      list.rows.push({ ...who, value: minutes / week.length });
+      apps.set(id, list);
     }
   }
-  return { most: top(time), worse: top(worse), apps: apps.map(({ app, rows }) => ({ app, rows: top(rows) })).filter((a) => a.rows.length) };
+  // Apps the most people are on come first
+  const lists = [...apps.values()]
+    .map(({ names, rows }) => ({ app: [...names].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0], rows: top(rows) }))
+    .sort((a, b) => b.rows.length - a.rows.length || a.app.localeCompare(b.app));
+  return { most: top(time), worse: top(worse), apps: lists };
 }
 
 async function sharers(d: Db, from: string, to: string) {

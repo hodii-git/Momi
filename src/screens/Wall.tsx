@@ -83,11 +83,11 @@ export const ScreenWall: React.FC = () => {
           ))}
         </View>
         {tab === 'apps' && (
-          <View style={s.tabs}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={s.appBar} contentContainerStyle={s.appTabs}>
             {apps.map((a) => (
-              <Press key={a.app} onPress={() => setApp(a.app)} style={[s.tab, a.app === chosen?.app && s.tabOn]}><Text style={[s.tabText, a.app === chosen?.app && { color: '#FFFFFF' }]}>{a.app}</Text></Press>
+              <Press key={a.app} onPress={() => setApp(a.app)} style={[s.tab, s.appTab, a.app === chosen?.app && s.tabOn]}><Text style={[s.tabText, a.app === chosen?.app && { color: '#FFFFFF' }]}>{a.app}</Text></Press>
             ))}
-          </View>
+          </ScrollView>
         )}
         <Ranks key={tab + (tab === 'apps' ? chosen?.app : '')} title={tab === 'apps' && chosen ? chosen.app : TABS.find((t) => t[0] === tab)![1]} sub={SAYS[tab]} rows={rows} empty="Nobody is on this list yet." scroll={scroll} />
         <Press onPress={sharing}><Text style={s.more}>Change what you share</Text></Press>
@@ -166,6 +166,9 @@ const s = StyleSheet.create({
   stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 20, paddingVertical: 12, alignItems: 'center' },
   statNumber: { fontSize: 20, fontWeight: '900', color: INK },
   statLabel: { fontSize: 12, fontWeight: '700', color: SOFT },
+  appBar: { flexGrow: 0, borderRadius: 20, backgroundColor: '#EAF6F8' },
+  appTabs: { padding: 4, gap: 6, flexGrow: 1 },
+  appTab: { flex: 0, flexGrow: 1, paddingHorizontal: 16 },
   tabs: { flexDirection: 'row', gap: 6, backgroundColor: '#EAF6F8', borderRadius: 20, padding: 4 },
   tab: { flex: 1, paddingVertical: 8, borderRadius: 16, alignItems: 'center' },
   tabOn: { backgroundColor: '#01C3CC' },

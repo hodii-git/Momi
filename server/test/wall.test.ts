@@ -24,7 +24,18 @@ test('wall lists: most time, getting worse, worst per app; a missing day leaves 
   ], from, to);
   assert.deepEqual(lists.most.map((r) => [r.userId, r.value]), [['better', 100], ['worse', 90]]);
   assert.deepEqual(lists.worse.map((r) => [r.userId, r.value]), [['worse', 60]]);
-  assert.deepEqual(lists.apps.map((a) => [a.app, a.rows[0].userId, a.rows[0].value]), [['TikTok', 'worse', 90], ['Instagram', 'better', 100]]);
+  assert.deepEqual(lists.apps.map((a) => [a.app, a.rows[0].userId, a.rows[0].value]), [['Instagram', 'better', 100], ['TikTok', 'worse', 90]]);
+});
+
+test('every app anyone has gets a list, named as their phones report it', () => {
+  const from = '2026-12-21', to = '2026-12-27';
+  const who = (userId: string, apps: Record<string, number>, names: Record<string, string>) =>
+    ({ userId, name: userId, avatar: '', days: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [day(i, from), { apps, names, limit: 120 }])) });
+  const lists = wallLists([
+    who('a', { 'com.facebook.katana': 30, 'com.snapchat.android': 5, 'no.name': 9 }, { 'com.facebook.katana': 'Facebook', 'com.snapchat.android': 'Snapchat' }),
+    who('b', { 'com.facebook.katana': 50 }, { 'com.facebook.katana': 'Facebook' }),
+  ], from, to);
+  assert.deepEqual(lists.apps.map((a) => [a.app, a.rows.map((r) => r.userId)]), [['Facebook', ['b', 'a']], ['Snapchat', ['a']]]);
 });
 
 const uri = process.env.MONGODB_URI;
