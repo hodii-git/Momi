@@ -101,6 +101,18 @@ export type BoardPage = { rows: BoardRow[]; mine: BoardRow | null; total: number
 export const leaderboard = async (scope: BoardScope, period: BoardPeriod, page = 0) =>
   API && (await readToken()) ? call<BoardPage>('GET', `/boards?scope=${scope}&period=${period}&page=${page}`) : null;
 
+export type Challenge = { id: string; kind: 'daily' | 'weekly' | 'annual'; title: string; metric: 'leastTime' | 'mostImproved' | 'streak'; startsOn: string; endsOn: string; joined?: boolean };
+export type ChallengeDetail = Challenge & { joined: boolean; daysDone: number; daysTotal: number; rows: Omit<BoardRow, 'userId'>[]; mine: Omit<BoardRow, 'userId'> | null; total: number };
+
+/** null when this phone has no account yet. */
+export const challenges = async () => (API && (await readToken()) ? call<{ current: Challenge[]; next: Challenge[] }>('GET', '/challenges') : null);
+export const challengeDetail = (id: string) => call<ChallengeDetail>('GET', `/challenges/${id}`);
+export async function joinChallenge(id: string, who: { name: string; role: Role }) {
+  await ensureAccount(who.name, who.role);
+  await call('POST', `/challenges/${id}/join`);
+}
+export const leaveChallenge = (id: string) => call('DELETE', `/challenges/${id}/join`);
+
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');
   await dropToken();

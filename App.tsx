@@ -32,6 +32,7 @@ import {
   Screen6Crew,
 } from './src/screens/Screens';
 import { Screen7Leaderboard, Screen10Community } from './src/screens/Community';
+import { ScreenChallenge } from './src/screens/Challenge';
 import { Screen8RefereeAlert, Screen9Progress } from './src/screens/Progress';
 
 /** Only once signed up, so nothing is pushed during onboarding. */
@@ -154,6 +155,8 @@ const Router: React.FC = () => {
         return <ScreenInvite />;
       case 21:
         return <ScreenRefereeHome />;
+      case 22:
+        return <ScreenChallenge />;
     }
   };
 

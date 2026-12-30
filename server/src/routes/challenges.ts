@@ -13,13 +13,14 @@ import { collection } from '../models.ts';
 export function challengeRoutes(app: App, db: GetDb) {
   app.get('/challenges', async (c) => {
     const d = await db();
-    await userOf(d, c);
+    const userId = await userOf(d, c);
     const now = new Date();
     // Opened here too, so the list is never empty where no daily job runs (direct mode)
     await openChallenges(d, now);
     const today = now.toISOString().slice(0, 10);
     const found = await collection(d, 'challenges').find({ endsOn: { $gte: today } }).sort({ startsOn: 1 }).toArray();
-    const list = found.map(({ _id, closed, ...rest }) => ({ id: _id, ...rest }));
+    const mine = new Set((await collection(d, 'entries').find({ userId }).toArray()).map((e) => String(e.challengeId)));
+    const list = found.map(({ _id, closed, ...rest }) => ({ id: _id, ...rest, joined: mine.has(String(_id)) }));
     return c.json({ current: list.filter((x) => x.startsOn <= today), next: list.filter((x) => x.startsOn > today) });
   });
 }

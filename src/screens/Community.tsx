@@ -13,6 +13,7 @@ import { Avatar, picture } from '../components/avatars';
 import { Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
+import { Challenges } from '../components/Challenges';
 import { API, leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
 
 const INK = '#0C1A4B';
@@ -58,14 +59,7 @@ export const Screen10Community: React.FC = () => {
       </Press>
 
       <Text style={styles.head}>Community Challenges</Text>
-      <Press onPress={() => goTo(7)} style={styles.challenge}>
-        <View style={styles.star}><Ionicons name="star" size={24} color="#FFD54D" /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.name}>7-Day Focus</Text>
-          <Text style={styles.small}>{`Stay under ${fmtMins(state.dailyLimitMinutes)} daily`}</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={24} color="#6C4FD8" />
-      </Press>
+      <Challenges />
 
       <Press onPress={() => { set({ page: 'sharing' }); goTo(16); }} style={styles.share}>
         <Ionicons name="eye-outline" size={20} color="#00AFC4" />
@@ -202,8 +196,6 @@ const styles = StyleSheet.create({
   name: { fontSize: 16, fontWeight: '800', color: INK },
   small: { fontSize: 13.5, fontWeight: '600', color: SOFT },
   head: { fontSize: 17, fontWeight: '800', color: INK },
-  challenge: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 22, backgroundColor: '#E9E2FD' },
-  star: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#8B63E8', alignItems: 'center', justifyContent: 'center' },
   share: { ...card, flexDirection: 'row', alignItems: 'center', gap: 10 },
   trio: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', minHeight: 126, marginHorizontal: -8 },
   versus: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },

@@ -48,6 +48,9 @@ test('join needs opting in; ranking lists who joined; leaving removes', { skip: 
   await send('POST', `${url}/join`);
   await send('POST', `${url}/join`);
   assert.equal(await db.collection('entries').countDocuments({}), 1);
+  // The list says which ones are mine
+  const listed = (await send('GET', '/challenges')).json.current as { id: string; joined: boolean }[];
+  assert.deepEqual(listed.filter((c) => c.joined).map((c) => c.id), [weekly.id]);
   // A finished week with a day recorded for every date
   const { ObjectId } = await import('mongodb');
   await db.collection('challenges').updateOne({ _id: new ObjectId(weekly.id) }, { $set: { startsOn: '2026-01-05', endsOn: '2026-01-11' } });
