@@ -268,8 +268,8 @@ Build this before anything public.
 |---|---|---|---|---|---|
 | P4-13 | [~] | Challenge model: daily, weekly, annual; start, end, rule (built; database tests run in CI, no real database yet) | models.ts, server/src/routes/challenges.ts | List returns current ones | P4-07 |
 | P4-14 | [~] | Job that opens the next daily, weekly and annual challenges (built; database tests run in CI, no real database yet) | server/src/jobs/challenges.ts | Runs twice without duplicates | P4-13 |
-| P4-15 | [ ] | Join and leave (joining is always optional) | challenges.ts | Tests pass | P4-13, P4-01 |
-| P4-16 | [ ] | Progress and ranking inside a challenge | challenges.ts | Matches test data | P4-15 |
+| P4-15 | [~] | Join and leave (joining is always optional) (built; database tests run in CI) | challenges.ts | Tests pass | P4-13, P4-01 |
+| P4-16 | [~] | Progress and ranking inside a challenge (built; database tests run in CI) | challenges.ts | Matches test data | P4-15 |
 | P4-17 | [ ] | Challenge list and join button on Community | Community.tsx | Replaces the fixed "7-Day Focus" card | P4-16 |
 | P4-18 | [ ] | Challenge detail: rules, time left, my progress, top 3 | src/screens/Challenge.tsx | Real data | P4-17 |
 
@@ -408,3 +408,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P4-09, P4-10 | `GET /boards` (friends and partners, region, country, world; pages; my rank) and the leaderboard screen with scope and period tabs, placeholders removed. Tests in `server/test/boards.test.ts`; web preview screenshots. Left: metric choice (only least time), phone and real database |
 | 2026-12-30 | P4-11, P4-12 | `src/screens/Friends.tsx` (invite, ranked list, remove), friend invites accepted without becoming a referee, loading/empty/offline states with retry. Tested: type checks, unit tests, web preview screenshots. Left: two real phones |
 | 2026-12-30 | P4-13, P4-14 | Daily, weekly (streak) and yearly (most improved) challenges, `GET /challenges`, opened by the daily job and when listed; Friends now highlights the Community tab. Tests: `server/test/challenges.test.ts`. Left: join, ranking and screens (P4-15 to P4-18); owner to confirm titles and rules |
+| 2026-12-30 | P4-15, P4-16 | Join, leave and ranking inside a challenge (finished days only; needs leaderboards opted in). Names capped at 30 in Edit profile too (display name stays 20). Left: screens (P4-17, P4-18), real database |

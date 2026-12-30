@@ -129,7 +129,7 @@ function Questions({ keys, answers, change }: { keys: string[]; answers: Record<
               <Chips options={q.options} on={(o) => (q.multi ? value.includes(o) : value === o)}
                 pick={(o) => answer(q.multi ? (value.includes(o) ? value.filter((x: string) => x !== o) : [...value, o]) : o)} />
             ) : (
-              <TextInput value={value} onChangeText={(t) => answer(q.numeric ? t.replace(/\D/g, '') : t)} keyboardType={q.numeric ? 'number-pad' : 'default'}
+              <TextInput value={value} onChangeText={(t) => answer(q.numeric ? t.replace(/\D/g, '') : t)} keyboardType={q.numeric ? 'number-pad' : 'default'} maxLength={q.numeric ? 3 : 30}
                 placeholder={q.placeholder} placeholderTextColor="#94A3B8" style={[styles.input, { marginTop: 0 }]} />
             )}
           </View>
