@@ -10,12 +10,12 @@ type Of = 'all' | 'tiktok' | 'instagram' | 'youtube' | undefined;
 export function ChallengeIcon({ app, size = 46 }: { app: Of; size?: number }) {
   if (app === 'tiktok' || app === 'instagram' || app === 'youtube') return <AppIcon type={app} size={size} />;
   if (app === 'all') {
-    const small = Math.round(size * 0.62);
+    const small = Math.round(size * 0.42), at = (x: number, y: number) => ({ position: 'absolute' as const, left: size * x, top: size * y });
     return (
-      <View style={{ width: size, height: size }} accessibilityLabel="Social apps">
-        <View style={{ position: 'absolute', left: 0, top: 0 }}><AppIcon type="tiktok" size={small} /></View>
-        <View style={{ position: 'absolute', right: 0, top: size * 0.1 }}><AppIcon type="instagram" size={small} /></View>
-        <View style={{ position: 'absolute', left: size * 0.19, bottom: 0 }}><AppIcon type="youtube" size={small} /></View>
+      <View style={{ width: size, height: size, borderRadius: Math.round(size * 0.29), backgroundColor: '#E6F8FA' }} accessibilityLabel="Social apps">
+        <View style={at(0.08, 0.08)}><AppIcon type="tiktok" size={small} /></View>
+        <View style={at(0.5, 0.08)}><AppIcon type="instagram" size={small} /></View>
+        <View style={at(0.29, 0.5)}><AppIcon type="youtube" size={small} /></View>
       </View>
     );
   }

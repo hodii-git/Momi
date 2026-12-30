@@ -69,8 +69,8 @@ export const Screen10Community: React.FC = () => {
       <Door title="Challenges" sub="Right now, today, this week and beyond" color="#E6F8FA" onPress={() => goTo(24)} scene={<ChallengesScene />} />
       <Door title="Wall of Shame" sub="Who is scrolling the most. Share to see" color="#2A2F42" cloud={false} onPress={() => goTo(25)} scene={<>
         <WallScene />
-        <View style={{ position: 'absolute', left: 24, bottom: -4 }}><Momi mood="octopus.happy" size={112} /></View>
-        <View style={{ position: 'absolute', right: 24, bottom: -6 }}><Momi mood="sad" size={126} /></View>
+        <View style={{ position: 'absolute', left: 24, bottom: -16 }}><Momi mood="octopus.happy" size={100} /></View>
+        <View style={{ position: 'absolute', right: 24, bottom: -18 }}><Momi mood="sad" size={112} /></View>
       </>} />
     </RefreshScroll>
   );

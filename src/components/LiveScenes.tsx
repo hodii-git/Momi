@@ -76,8 +76,8 @@ export function ChallengesScene() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       {confetti.map((c, i) => <Confetti key={i} x={20 + i * 40} delay={i * 330} color={c} w={i % 2 ? 6 : 8} />)}
-      <Animated.View style={{ position: 'absolute', alignSelf: 'center', top: 14, transform: [{ rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) }, { scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }] }}>
-        <Trophy size={92} gold />
+      <Animated.View style={{ position: 'absolute', alignSelf: 'center', top: 4, transform: [{ rotate: shake.interpolate({ inputRange: [-1, 1], outputRange: ['-9deg', '9deg'] }) }, { scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }] }}>
+        <Trophy size={84} gold />
       </Animated.View>
       <Glitter x={92} y={20} size={20} delay={0} color="#FFC21A" />
       <Glitter x={238} y={30} size={16} delay={250} color="#FF5C93" />
@@ -106,17 +106,17 @@ function Spray({ word, size, color, angle, style }: { word: string; size: number
 export function WallScene() {
   const row = [0, 1, 2, 3, 4, 5];
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#2A2F42' }]} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#2A2F42', overflow: 'hidden' }]} pointerEvents="none">
       {row.map((r) => <View key={r} style={{ position: 'absolute', left: 0, right: 0, top: r * 26, height: 1.5, backgroundColor: '#3A4058' }} />)}
       {row.map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => <View key={`${r}${c}`} style={{ position: 'absolute', top: r * 26, height: 26, left: c * 56 + (r % 2 ? 28 : 0), width: 1.5, backgroundColor: '#3A4058' }} />))}
-      <Spray word="WALL" size={46} color="#19E3EE" angle="-38deg" style={{ right: 12, top: 18 }} />
-      <Spray word="SHAME" size={52} color="#FF4F93" angle="-6deg" style={{ left: 12, top: 62 }} />
+      <Spray word="WALL" size={36} color="#19E3EE" angle="-38deg" style={{ right: 18, top: 46 }} />
+      <Spray word="SHAME" size={40} color="#FF4F93" angle="-6deg" style={{ left: 10, top: 44 }} />
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  typing: { position: 'absolute', bottom: 14, left: 0, right: 0, alignItems: 'center' },
+  typing: { position: 'absolute', bottom: 8, left: 0, right: 0, alignItems: 'center' },
   bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, minWidth: 190, maxWidth: 300, boxShadow: '0px 6px 16px rgba(20,150,170,0.18)' },
   typed: { fontSize: 13.5, fontWeight: '800', color: '#0C1A4B', flexShrink: 1 },
 });
