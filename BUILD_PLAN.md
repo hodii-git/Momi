@@ -266,8 +266,8 @@ Build this before anything public.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P4-13 | [ ] | Challenge model: daily, weekly, annual; start, end, rule | models.ts, server/src/routes/challenges.ts | List returns current ones | P4-07 |
-| P4-14 | [ ] | Job that opens the next daily, weekly and annual challenges | server/src/jobs/challenges.ts | Runs twice without duplicates | P4-13 |
+| P4-13 | [~] | Challenge model: daily, weekly, annual; start, end, rule (built; database tests run in CI, no real database yet) | models.ts, server/src/routes/challenges.ts | List returns current ones | P4-07 |
+| P4-14 | [~] | Job that opens the next daily, weekly and annual challenges (built; database tests run in CI, no real database yet) | server/src/jobs/challenges.ts | Runs twice without duplicates | P4-13 |
 | P4-15 | [ ] | Join and leave (joining is always optional) | challenges.ts | Tests pass | P4-13, P4-01 |
 | P4-16 | [ ] | Progress and ranking inside a challenge | challenges.ts | Matches test data | P4-15 |
 | P4-17 | [ ] | Challenge list and join button on Community | Community.tsx | Replaces the fixed "7-Day Focus" card | P4-16 |
@@ -407,3 +407,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P4-04, P4-08 | Daily, weekly and yearly boards (world, country, region); opting out or deleting the account removes the person. In direct mode the phone's background check builds them. Tests: `server/test/boards.test.ts` (database part runs in CI). Left: wall, screens (P4-09 on), a real database from a phone |
 | 2026-12-30 | P4-09, P4-10 | `GET /boards` (friends and partners, region, country, world; pages; my rank) and the leaderboard screen with scope and period tabs, placeholders removed. Tests in `server/test/boards.test.ts`; web preview screenshots. Left: metric choice (only least time), phone and real database |
 | 2026-12-30 | P4-11, P4-12 | `src/screens/Friends.tsx` (invite, ranked list, remove), friend invites accepted without becoming a referee, loading/empty/offline states with retry. Tested: type checks, unit tests, web preview screenshots. Left: two real phones |
+| 2026-12-30 | P4-13, P4-14 | Daily, weekly (streak) and yearly (most improved) challenges, `GET /challenges`, opened by the daily job and when listed; Friends now highlights the Community tab. Tests: `server/test/challenges.test.ts`. Left: join, ranking and screens (P4-15 to P4-18); owner to confirm titles and rules |

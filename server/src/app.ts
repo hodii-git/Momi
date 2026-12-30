@@ -5,6 +5,7 @@ import { ping } from './db.ts';
 import { handleErrors } from './http.ts';
 import { accountRoutes } from './routes/accounts.ts';
 import { boardRoutes } from './routes/boards.ts';
+import { challengeRoutes } from './routes/challenges.ts';
 import { consentRoutes } from './routes/consent.ts';
 import { linkRoutes } from './routes/links.ts';
 import { peopleRoutes } from './routes/people.ts';
@@ -26,5 +27,6 @@ export function buildApp(db: GetDb) {
   statsRoutes(app, db);
   peopleRoutes(app, db);
   boardRoutes(app, db);
+  challengeRoutes(app, db);
   return app;
 }
