@@ -30,11 +30,11 @@ export function rank(rows: { userId: ObjectId; value: number }[], metric: Metric
   return sorted.map(({ userId, value }) => ({ userId, value, rank: 1 + sorted.findIndex((r) => r.value === value) }));
 }
 
-/** Who has leaderboards switched on: the newest consent record of each person decides. */
-async function optedIn(db: Db): Promise<ObjectId[]> {
+/** Who has leaderboards (or the wall) switched on: the newest consent record of each person decides. */
+export async function optedIn(db: Db, what: 'boards' | 'wall' = 'boards'): Promise<ObjectId[]> {
   const all = await collection(db, 'consents').find({}).sort({ at: 1, _id: 1 }).toArray();
   const last = new Map(all.map((c) => [String(c.userId), c]));
-  return [...last.values()].filter((c) => c.boards).map((c) => c.userId);
+  return [...last.values()].filter((c) => c[what]).map((c) => c.userId);
 }
 
 /** Builds each board that does not exist yet. Safe to run often: the same input gives the same board. */

@@ -119,6 +119,15 @@ export type Awards = { stars: number; first: number; second: number; third: numb
 /** My stars and badges. null when this phone has no account yet. */
 export const myAwards = async () => (API && (await readToken()) ? call<Awards>('GET', '/awards') : null);
 
+export type WallRow = { userId: string; name: string; avatar: string; value: number; me: boolean };
+export type WallData = { from: string; to: string; most: WallRow[]; worse: WallRow[]; apps: { app: string; rows: WallRow[] }[] };
+
+/** 'locked' until this account shares with the wall; nothing of anyone else is asked for before that. */
+export async function wall(): Promise<WallData | 'locked'> {
+  if (!(await readToken()) || !(await call<{ wall: boolean }>('GET', '/me/consent')).wall) return 'locked';
+  return call<WallData>('GET', '/wall');
+}
+
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');
   await dropToken();

@@ -3,7 +3,7 @@ import type { Context, Hono } from 'hono';
 import { z } from 'zod';
 
 export class ApiError extends Error {
-  constructor(readonly status: 400 | 401 | 404 | 409 | 429, readonly code: string, message: string) { super(message); }
+  constructor(readonly status: 400 | 401 | 403 | 404 | 409 | 429, readonly code: string, message: string) { super(message); }
 }
 
 /** Use in every route: const body = parse(Schema, await readBody(c)). */

@@ -11,6 +11,7 @@ import { consentRoutes } from './routes/consent.ts';
 import { linkRoutes } from './routes/links.ts';
 import { peopleRoutes } from './routes/people.ts';
 import { statsRoutes } from './routes/stats.ts';
+import { wallRoutes } from './routes/wall.ts';
 
 export type App = Hono<{ Bindings: { ip?: string } }>;
 export type GetDb = () => Promise<Db>;
@@ -31,5 +32,6 @@ export function buildApp(db: GetDb) {
   challengeRoutes(app, db);
   entryRoutes(app, db);
   awardRoutes(app, db);
+  wallRoutes(app, db);
   return app;
 }

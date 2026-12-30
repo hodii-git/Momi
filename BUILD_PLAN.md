@@ -247,7 +247,7 @@ Build this before anything public.
 | P4-01 | [x] | Consent record: wall on/off, leaderboards on/off, time, text version | server/src/routes/consent.ts | Every change is kept | P1-14 |
 | P4-02 | [x] | Public profile: display name and avatar only; name filter | me.ts | No email or real name leaves the server | P1-14 |
 | P4-03 | [x] | Opt-in screen listing exactly what others will see | src/screens/Consent.tsx | Nothing is pre-ticked | P4-01 |
-| P4-04 | [~] | Opt out: remove their wall entries at once and close the wall to them (opting out leaves every board at once; no wall exists yet to close) | consent.ts, Settings.tsx | Disappears immediately | P4-03 |
+| P4-04 | [~] | Opt out: remove their wall entries at once and close the wall to them (opting out leaves every board and the wall at once, and closes the wall to them) | consent.ts, Settings.tsx | Disappears immediately | P4-03 |
 | P4-05 | [x] | Community data (country, region) asked once, optional, editable | Consent.tsx, me.ts | Saved | P4-02 |
 
 ### Phase 4B: Friends and leaderboards
@@ -291,8 +291,8 @@ A section inside Community. You see it only if you share.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P4-24 | [ ] | `GET /wall`: most time, getting worse fastest, worst per app; refuse anyone not opted in | server/src/routes/wall.ts | Test: opted out gets 403 | P4-01, P4-07 |
-| P4-25 | [ ] | Wall section in Community with a locked state that leads to opt-in | Community.tsx, src/screens/Wall.tsx | No data loads before opt-in | P4-24, P4-03 |
+| P4-24 | [~] | `GET /wall`: most time, getting worse fastest, worst per app; refuse anyone not opted in | server/src/routes/wall.ts | Test: opted out gets 403 (built; database test runs in CI) | P4-01, P4-07 |
+| P4-25 | [~] | Wall section in Community with a locked state that leads to opt-in | Community.tsx, src/screens/Wall.tsx | No data loads before opt-in (built as a section on Community; web preview against a stand-in server) | P4-24, P4-03 |
 | P4-26 | [ ] | Entry card: avatar, name, XP, time wasted; tap for that person's shared stats | Wall.tsx | Shows only what a referee would get | P4-25 |
 | P4-27 | [ ] | Headlines that match how bad it was; no slurs | server/src/headlines.ts | Owner approves the list | P4-24 |
 | P4-28 | [ ] | Report and block a person | server/src/routes/moderation.ts, Wall.tsx | Blocked people vanish both ways | P4-26 |
@@ -413,3 +413,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P4-15, P4-16 | Join, leave and ranking inside a challenge (finished days only; needs leaderboards opted in). Names capped at 30 in Edit profile too (display name stays 20). Left: screens (P4-17, P4-18), real database |
 | 2026-12-30 | P4-17, P4-18 | Challenge list with join on Community (`src/components/Challenges.tsx`, replaces the fixed card) and challenge detail with rules, time left, my progress and top 3 (`src/screens/Challenge.tsx`, screen 22). `GET /challenges` now says which I joined. Tested: `tsc`, server type check and unit tests (database tests run in CI), web preview driven against a stand-in server: list, detail, join, back. Left: a phone and a real database |
 | 2026-12-30 | P4-21, P4-22 | Stars and badges card on Profile (`src/components/Awards.tsx`), badge detail (`src/screens/Award.tsx`, screen 23), `src/awardText.ts`. Fixed for direct mode: `GET /awards` used `aggregate`, which the phone's driver lacks, and no phone ever saved awards or closed challenges (`directBoards` now does both). Tested: type checks, unit tests (database tests run in CI), web preview against a stand-in server. Left: a phone and a real database |
+| 2026-12-30 | P4-24, P4-25 (P4-04) | `GET /wall` (`server/src/routes/wall.ts`): most time, getting worse, worst per app (TikTok, Instagram, YouTube only, since other apps have no name the server can show), last ranked week, top 10, 403 unless the caller shares. Wall of Shame section on Community (`src/screens/Wall.tsx`), locked until opted in; nothing of others is asked for before that. Tested: type checks, unit tests (database test runs in CI), web preview against a stand-in server. Left: a phone and a real database; report and block (P4-28) before any public release. P4-23 skipped here: it needs the dropped push (could be a local notification) |

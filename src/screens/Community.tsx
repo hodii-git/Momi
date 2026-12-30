@@ -14,6 +14,7 @@ import { Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
 import { Challenges } from '../components/Challenges';
+import { WallSection } from './Wall';
 import { API, leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
 
 const INK = '#0C1A4B';
@@ -33,7 +34,7 @@ const Face = ({ mood, size, color }: { mood: Avatar; size: number; color: string
 );
 
 export const Screen10Community: React.FC = () => {
-  const { goTo, state, set } = useMomi();
+  const { goTo } = useMomi();
   return (
     <RefreshScroll style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={5} right={
       <Press accessibilityLabel="Leaderboard" onPress={() => goTo(7)} style={styles.icon}><Ionicons name="people" size={28} color={INK} /></Press>} />}>
@@ -61,11 +62,8 @@ export const Screen10Community: React.FC = () => {
       <Text style={styles.head}>Community Challenges</Text>
       <Challenges />
 
-      <Press onPress={() => { set({ page: 'sharing' }); goTo(16); }} style={styles.share}>
-        <Ionicons name="eye-outline" size={20} color="#00AFC4" />
-        <Text style={[styles.small, { flex: 1 }]}>Choose what you share</Text>
-        <Ionicons name="chevron-forward" size={20} color="#00AFC4" />
-      </Press>
+      <Text style={styles.head}>Wall of Shame</Text>
+      <WallSection />
 
       <View style={styles.trio}>
         <Cloud height={80} color="#D6F5FB" round />
