@@ -1,12 +1,13 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
 import { Text } from '../components/Text';
 import { RefreshScroll } from '../components/Refresh';
 import { Header } from '../components/Header';
 import { TealButton } from '../components/Common';
+import { Ranks } from '../components/Ranks';
 import { Press } from '../components/Motion';
 import { Momi } from '../components/Momi';
 import { Avatar, picture } from '../components/avatars';
@@ -66,7 +67,11 @@ export const Screen10Community: React.FC = () => {
         <View style={{ position: 'absolute', right: 6, bottom: -2 }}><Momi mood="peacock" size={126} /></View>
         <View style={{ position: 'absolute', alignSelf: 'center', bottom: -10 }}><Momi mood="hi" size={154} /></View>
       </>} />
-      <Door title="Challenges" sub="Right now, today, this week and beyond" color="#E6F8FA" onPress={() => goTo(24)} scene={<ChallengesScene />} />
+      <Door title="Challenges" sub="Right now, today, this week and beyond" color="#E6F8FA" onPress={() => goTo(24)} scene={<>
+        <ChallengesScene />
+        <View style={{ position: 'absolute', left: 4, top: 26 }}><Momi mood="fox.happy" size={92} /></View>
+        <View style={{ position: 'absolute', right: 4, top: 26 }}><Momi mood="hooray" size={100} /></View>
+      </>} />
       <Door title="Wall of Shame" sub="Who is scrolling the most. Share to see" color="#2A2F42" cloud={false} onPress={() => goTo(25)} scene={<>
         <WallScene />
         <View style={{ position: 'absolute', left: 24, bottom: -16 }}><Momi mood="octopus.happy" size={100} /></View>
@@ -100,22 +105,22 @@ export const Screen7Leaderboard: React.FC = () => {
   const [period, setPeriod] = useState<BoardPeriod>('week');
   const [board, setBoard] = useState<BoardPage | null>(null);
   const [note, setNote] = useState('Loading…');
-  const [page, setPage] = useState(0);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     let current = true;
     setNote('Loading…');
     setFailed(false);
-    leaderboard(scope, period, page).then((b) => {
+    leaderboard(scope, period, 0).then((b) => {
       if (!current) return;
-      setBoard((old) => (b && page && old ? { ...b, rows: [...old.rows, ...b.rows] } : b));
+      setBoard(b);
       setNote(!API ? 'Leaderboards need MOMI’s server, which this build is not connected to.' : !b ? 'Switch leaderboards on to join.' : b.needsPlace ? 'Add your country and region to see this board.'
         : b.total ? '' : 'No one is ranked here yet. A period is ranked two days after it ends.');
     }).catch((e: Error) => { if (current) { setBoard(null); setNote(e.message); setFailed(true); } });
     return () => { current = false; };
-  }, [scope, period, page, attempt]);
-  const pick = (s: BoardScope, p: BoardPeriod) => { setBoard(null); setPage(0); setScope(s); setPeriod(p); };
+  }, [scope, period, attempt]);
+  const pick = (s: BoardScope, p: BoardPeriod) => { setBoard(null); setScope(s); setPeriod(p); };
   const sharing = () => { set({ page: 'sharing' }); goTo(16); };
   const rows = board?.rows ?? [];
   const rival = rows.find((r) => !r.me);
@@ -127,7 +132,7 @@ export const Screen7Leaderboard: React.FC = () => {
     </View>
   );
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={10} />}>
+    <RefreshScroll scrollRef={scroll} style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={10} />}>
       <View>
         <Text style={styles.title}>{'Less scroll,\nmore life'}</Text>
         <Text style={styles.sub}>{'Compete with your friends\nand reach the top!'}</Text>
@@ -142,22 +147,16 @@ export const Screen7Leaderboard: React.FC = () => {
       <Tabs items={SCOPES} value={scope} onPick={(s) => pick(s, period)} />
       <Tabs items={PERIODS} value={period} onPick={(p) => pick(scope, p)} />
 
-      <View style={styles.card}>
-        <Text style={[styles.head, { textAlign: 'center' }]}>Leaderboard</Text>
-        <Text style={[styles.small, { textAlign: 'center' }]}>Average time a day. Lower is better.</Text>
-        {!!note && <Text style={[styles.small, styles.note]}>{note}</Text>}
-        {failed && <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>}
-        {rows.map((r, i) => (
-          <Press key={i} onPress={() => r.me && goTo(9)} style={[styles.row, r.me && styles.mine]}>
-            <Text style={[styles.rank, { color: ['#F0A000', '#00AFC4', '#E0662F'][r.rank - 1] ?? SOFT }]}>{r.rank}</Text>
-            <Face mood={r.me ? me : ((r.avatar || 'panda') as Avatar)} size={32} color="#EAF9FC" />
-            <Text style={styles.rowName}>{r.me ? 'You' : r.name}</Text>
-            <Text style={styles.name}>{fmtMins(Math.round(r.value))}</Text>
-          </Press>
-        ))}
-        {!!board && rows.length < board.total && <Press onPress={() => setPage(page + 1)}><Text style={styles.more}>Show more</Text></Press>}
-        {!!board?.mine && !rows.some((r) => r.me) && <Text style={[styles.small, styles.note]}>{`You are number ${board.mine.rank} of ${board.total}`}</Text>}
-      </View>
+      {(!!note || failed) && (
+        <View style={styles.card}>
+          {!!note && <Text style={[styles.small, styles.note]}>{note}</Text>}
+          {failed && <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>}
+        </View>
+      )}
+      {!!rows.length && (
+        <Ranks key={scope + period} title="Leaderboard" sub="Average time a day, lower is better" scroll={scroll} empty=""
+          rows={rows.map((r) => ({ lead: String(r.rank), name: r.name, avatar: r.avatar, me: r.me, value: fmtMins(Math.round(r.value)), onPress: r.me ? () => goTo(9) : undefined }))} />
+      )}
       {!board?.sharing && <Press onPress={sharing} style={styles.share}><Ionicons name="eye-outline" size={20} color="#00AFC4" /><Text style={[styles.small, { flex: 1 }]}>Choose what you share</Text><Ionicons name="chevron-forward" size={20} color="#00AFC4" /></Press>}
 
       {scope === 'friends' && <Press onPress={() => { set({ page: 'friends' }); goTo(16); }} style={styles.share}><Ionicons name="person-add-outline" size={20} color="#00AFC4" /><Text style={[styles.small, { flex: 1 }]}>Add or remove friends</Text><Ionicons name="chevron-forward" size={20} color="#00AFC4" /></Press>}

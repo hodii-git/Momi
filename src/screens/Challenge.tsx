@@ -1,7 +1,7 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** One challenge: its rules, the time left, my progress and the top three (P4-18). */
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
 import { RefreshScroll } from '../components/Refresh';
 import { Header } from '../components/Header';
@@ -10,11 +10,11 @@ import { Press } from '../components/Motion';
 import { Momi } from '../components/Momi';
 import { Confirm, type Ask } from '../components/Confirm';
 import { ChallengeIcon } from '../components/ChallengeIcon';
-import { Avatar, picture } from '../components/avatars';
+import { Ranks } from '../components/Ranks';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
 import { challengeDetail, joinChallenge, leaveChallenge, type ChallengeDetail } from '../api';
-import { RULES, people, score, standing, timeLeft } from '../challengeText';
+import { RULES, score, standing, timeLeft } from '../challengeText';
 import { THEMES } from '../challengeTheme';
 
 const INK = '#0C1A4B';
@@ -29,6 +29,7 @@ export const ScreenChallenge: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [ask, setAsk] = useState<Ask | null>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const id = state.page;
 
   useEffect(() => {
@@ -57,7 +58,7 @@ export const ScreenChallenge: React.FC = () => {
   const over = data && data.endsOn < new Date().toISOString().slice(0, 10);
 
   return (
-    <RefreshScroll style={{ flex: 1 }} contentContainerStyle={styles.pad} header={<Header back={24} title={data?.title ?? 'Challenge'} />}>
+    <RefreshScroll scrollRef={scroll} style={{ flex: 1 }} contentContainerStyle={styles.pad} header={<Header back={24} title={data?.title ?? 'Challenge'} />}>
       {!data && !error && <Text style={styles.note}>Loading…</Text>}
       {!!error && (
         <View style={styles.card}>
@@ -65,80 +66,54 @@ export const ScreenChallenge: React.FC = () => {
           <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>
         </View>
       )}
-      {data?.about && (
+      {data && (
         <>
           <View style={[styles.card, { alignItems: 'center' }]}>
-            <ChallengeIcon app={data.app} size={84} />
-            <Text style={styles.big}>{timeLeft(data)}</Text>
-            <Text style={styles.small}>{data.about}</Text>
-          </View>
-          {!!data.counts && (
-            <View style={styles.stats}>
-              {([['Inside now', data.counts.going], ['Finished', data.counts.done], ['Out', data.counts.failed]] as [string, number][]).map(([k, v]) => (
-                <View key={k} style={styles.stat}><Text style={styles.statNumber}>{v}</Text><Text style={styles.statLabel}>{k}</Text></View>
-              ))}
+            <View style={styles.cast}>
+              <Momi mood={data.joined ? 'fox.happy' : 'fox.hi'} size={84} />
+              <Momi mood={data.joined ? 'clap' : 'hi'} size={128} />
+              <Momi mood="panda.happy" size={84} />
             </View>
-          )}
-          {!!data.progress && <View style={styles.card}><Text style={styles.head}>Your progress</Text><Text style={styles.name}>{standing(data)}</Text></View>}
-          <View style={styles.card}>
-            <Text style={styles.head}>Leaderboard</Text>
-            {!data.standing?.length && <Text style={styles.small}>Nobody has chosen to show their name yet.</Text>}
-            {data.standing?.map((r, i) => (
-              <View key={i} style={[styles.row, r.me && { backgroundColor: '#EAF9FC' }]}>
-                <Text style={styles.medal}>{MEDALS[i] ?? i + 1}</Text>
-                <View style={styles.face}><Momi mood={r.me ? picture(state.featuredCrewId) : ((r.avatar || 'panda') as Avatar)} size={34} /></View>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.rowName}>{r.me ? 'You' : r.name}</Text>
-                  <Text style={[styles.tag, { color: r.state === 'failed' ? '#D64545' : r.state === 'done' ? '#16A34A' : '#00808A' }]}>{r.state === 'failed' ? 'Out' : r.state === 'done' ? 'Finished' : 'Still in'}</Text>
-                </View>
-                <Text style={styles.name}>{used(data.rule?.type, r.used)}</Text>
-              </View>
-            ))}
-            {!!data.hidden && <Text style={styles.small}>{`${data.hidden} ${data.hidden === 1 ? 'person keeps' : 'people keep'} their name private.`}</Text>}
-          </View>
-          {!over && (data.joined
-            ? <OutlineButton label="Leave challenge" onPress={leave} />
-            : <TealButton label="Join challenge" disabled={busy} onPress={change} />)}
-        </>
-      )}
-      {data && !data.about && (
-        <>
-          <View style={[styles.card, { alignItems: 'center' }]}>
-            <ChallengeIcon app={undefined} size={84} />
+            <ChallengeIcon app={data.about ? data.app : undefined} size={56} />
             <Text style={styles.big}>{timeLeft(data)}</Text>
-            <Text style={styles.small}>{RULES[data.metric].long}</Text>
-            <Text style={styles.small}>Only finished days count. People who join see your name and picture.</Text>
-            <Text style={styles.small}>{people(data.people)}</Text>
+            <Text style={styles.small}>{data.about ?? RULES[data.metric].long}</Text>
+            {!data.about && <Text style={styles.small}>Only finished days count. People who join see your name and picture.</Text>}
+          </View>
+
+          <View style={styles.stats}>
+            {([
+              ['Joined', (data.counts?.inside ?? data.total) + (data.left ?? 0)],
+              ['In it now', data.counts ? data.counts.going : data.total],
+              ...(data.counts ? [['Finished', data.counts.done], ['Lost', data.counts.failed]] : []),
+              ['Dropped out', data.left ?? 0],
+              ['Played before', data.before ?? 0],
+            ] as [string, number][]).map(([k, v]) => (
+              <View key={k} style={styles.stat}><Text style={styles.statNumber}>{v}</Text><Text style={styles.statLabel}>{k}</Text></View>
+            ))}
           </View>
 
           <View style={styles.card}>
             <Text style={styles.head}>Your progress</Text>
-            <View style={styles.track}><View style={[styles.fill, { width: `${(data.daysDone / data.daysTotal) * 100}%`, backgroundColor: th.dot }]} /></View>
-            <Text style={styles.small}>{`${data.daysDone} of ${data.daysTotal} days scored`}</Text>
-            <Text style={styles.small}>{`Today: ${fmtMins(today)} of ${fmtMins(state.dailyLimitMinutes)}`}</Text>
-            <Text style={styles.name}>
-              {data.mine ? `You are number ${data.mine.rank} of ${data.total} · ${score(data.metric, data.mine.value)}`
-                : data.joined ? 'Your rank shows once your days are in.' : 'Join to be ranked.'}
-            </Text>
+            {data.about ? <Text style={styles.name}>{data.progress ? standing(data) : 'Join to start.'}</Text> : (
+              <>
+                <View style={styles.track}><View style={[styles.fill, { width: `${(data.daysDone / data.daysTotal) * 100}%`, backgroundColor: th.dot }]} /></View>
+                <Text style={styles.small}>{`${data.daysDone} of ${data.daysTotal} days scored · today ${fmtMins(today)} of ${fmtMins(state.dailyLimitMinutes)}`}</Text>
+                <Text style={styles.name}>{data.mine ? `You are number ${data.mine.rank} of ${data.total} · ${score(data.metric, data.mine.value)}` : data.joined ? 'Your rank shows once your days are in.' : 'Join to be ranked.'}</Text>
+              </>
+            )}
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.head}>Leaderboard</Text>
-            {data.rows.length === 0 && <Text style={styles.small}>Nobody is ranked yet.</Text>}
-            {data.rows.map((r, i) => (
-              <View key={i} style={[styles.row, r.me && { backgroundColor: '#EAF9FC' }]}>
-                <Text style={styles.medal}>{MEDALS[r.rank - 1] ?? r.rank}</Text>
-                <View style={styles.face}><Momi mood={r.me ? picture(state.featuredCrewId) : ((r.avatar || 'panda') as Avatar)} size={34} /></View>
-                <Text style={styles.rowName}>{r.me ? 'You' : r.name}</Text>
-                <Text style={styles.name}>{score(data.metric, r.value)}</Text>
-              </View>
-            ))}
-          </View>
+          <Ranks title="Leaderboard" scroll={scroll} empty="Nobody is ranked yet."
+            sub={data.hidden ? `${data.hidden} more keep their name private` : undefined}
+            rows={data.about
+              ? (data.standing ?? []).map((r, i) => ({ lead: MEDALS[i] ?? String(i + 1), name: r.name, avatar: r.avatar, me: r.me, value: used(data.rule?.type, r.used),
+                  note: r.state === 'failed' ? 'Lost' : r.state === 'done' ? 'Finished' : 'Still in', noteColor: r.state === 'failed' ? '#D64545' : r.state === 'done' ? '#16A34A' : '#00808A' }))
+              : data.rows.map((r) => ({ lead: MEDALS[r.rank - 1] ?? String(r.rank), name: r.name, avatar: r.avatar, me: r.me, value: score(data.metric, r.value) }))} />
 
           {!over && (data.joined
             ? <OutlineButton label="Leave challenge" onPress={leave} />
             : <TealButton label="Join challenge" disabled={busy} onPress={change} />)}
-          {!over && !data.joined && (
+          {!over && !data.joined && !data.about && (
             <Press onPress={share}><Text style={styles.more}>Joining needs leaderboards on. Choose what you share ›</Text></Press>
           )}
         </>
@@ -165,8 +140,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 14 },
   medal: { width: 24, fontSize: 18, textAlign: 'center' },
   face: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#EAF9FC', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  stats: { flexDirection: 'row', gap: 10 },
-  stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 20, paddingVertical: 14, alignItems: 'center', boxShadow: '0px 6px 18px rgba(20,150,170,0.08)' },
+  cast: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2 },
+  stats: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  stat: { flexGrow: 1, flexBasis: '30%', backgroundColor: '#FFFFFF', borderRadius: 20, paddingVertical: 14, alignItems: 'center', boxShadow: '0px 6px 18px rgba(20,150,170,0.08)' },
   statNumber: { fontSize: 26, fontWeight: '900', color: INK },
   statLabel: { fontSize: 12.5, fontWeight: '700', color: SOFT },
   tag: { fontSize: 12, fontWeight: '800' },

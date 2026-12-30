@@ -11,7 +11,7 @@ import { Sky } from './Sky';
 /** How far the finger must travel, from the very top of the page, before letting go refreshes. */
 const PULL = 170;
 
-export function RefreshScroll({ children, style, header, ...p }: ScrollViewProps & { header?: React.ReactNode }) {
+export function RefreshScroll({ children, style, header, scrollRef, ...p }: ScrollViewProps & { header?: React.ReactNode; scrollRef?: React.Ref<React.ComponentRef<typeof ScrollView>> }) {
   const [busy, setBusy] = useState(false);
   const [pull, setPull] = useState(0);
   const y = useRef(0);
@@ -34,7 +34,7 @@ export function RefreshScroll({ children, style, header, ...p }: ScrollViewProps
         <Sky />
         {!!header && <><View style={{ zIndex: 2, backgroundColor: '#FAFEFF' }}>{header}</View><Fade edge="top" /></>}
         <GestureDetector gesture={scroll}>
-          <ScrollView {...p} contentContainerStyle={[p.contentContainerStyle, !!header && { paddingTop: 22 }]} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
+          <ScrollView {...p} ref={scrollRef} contentContainerStyle={[p.contentContainerStyle, !!header && { paddingTop: 22 }]} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
             {pull > 30 && !busy && <View style={{ height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}
             {busy && <Loader />}
             {children}

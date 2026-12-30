@@ -7,6 +7,7 @@ import { Text } from '../components/Text';
 import { RefreshScroll } from '../components/Refresh';
 import { Header } from '../components/Header';
 import { Press } from '../components/Motion';
+import { Momi } from '../components/Momi';
 import { useMomi } from '../context/MomiContext';
 import { API, challenges, joinChallenge, type Challenge } from '../api';
 import { RULES, people, standing, timeLeft } from '../challengeText';
@@ -17,6 +18,8 @@ const SECTIONS: [ChallengeKind, string, string][] = [
   ['hourly', 'Right now', 'New ones every 3 hours'], ['daily', 'Today', 'New ones every day'], ['weekly', 'This week', 'New ones every Monday'],
   ['monthly', 'This month', 'New ones every month'], ['annual', 'This year', 'For the long run'],
 ];
+
+const CAST = { hourly: 'fox.happy', daily: 'panda.hi', weekly: 'deer.clap', monthly: 'bear.happy', annual: 'hippo.great' } as const;
 
 export const ScreenChallenges: React.FC = () => {
   const { state, set, goTo, showToast } = useMomi();
@@ -55,6 +58,11 @@ export const ScreenChallenges: React.FC = () => {
 
   return (
     <RefreshScroll style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={10} title="Challenges" />}>
+      <View style={s.cast}>
+        <Momi mood="lion.happy" size={96} />
+        <Momi mood="hooray" size={140} />
+        <Momi mood="owl.clap" size={96} />
+      </View>
       {!!note && (
         <Press onPress={() => failed && setAttempt(attempt + 1)} style={s.card}>
           <Text style={[s.small, { flex: 1 }]}>{note}{failed ? ' Tap to try again.' : ''}</Text>
@@ -66,7 +74,10 @@ export const ScreenChallenges: React.FC = () => {
         const th = THEMES[kind];
         return (
           <View key={kind} style={{ gap: 10 }}>
-            <View><Text style={s.head}>{head}</Text><Text style={s.small}>{sub}</Text></View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <Momi mood={CAST[kind]} size={58} />
+              <View style={{ flex: 1 }}><Text style={s.head}>{head}</Text><Text style={s.small}>{sub}</Text></View>
+            </View>
             {mine.map((c) => (
               <Press key={c.id} onPress={() => { set({ page: c.id }); goTo(22); }} style={[s.card, { backgroundColor: th.bg }]}>
                 <ChallengeIcon app={c.app} size={48} />
@@ -89,6 +100,7 @@ export const ScreenChallenges: React.FC = () => {
 
 const s = StyleSheet.create({
   pad: { paddingHorizontal: 20, paddingBottom: 28, gap: 18 },
+  cast: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' },
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#E3F1F4' },
   dot: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   head: { fontSize: 18, fontWeight: '900', color: '#0C1A4B' },

@@ -35,7 +35,7 @@ export type Challenge = {
   _id?: ObjectId; kind: 'hourly' | 'daily' | 'weekly' | 'monthly' | 'annual'; title: string; metric: Metric;
   /** A personal goal from the catalogue. Without one, the challenge ranks everyone by `metric`. */
   rule?: import('./catalog.ts').Rule;
-  startsOn: LocalDate; endsOn: LocalDate; closed: boolean;
+  startsOn: LocalDate; endsOn: LocalDate; closed: boolean; left?: number;
 };
 export type Entry = { challengeId: ObjectId; userId: ObjectId; joinedAt: Date };
 export type Award = {

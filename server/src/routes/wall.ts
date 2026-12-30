@@ -13,7 +13,7 @@ import { personStats } from '../person.ts';
 import { BASELINE_DAYS, leastTime, mostImproved, type Days } from '../score.ts';
 import { consentOf } from './consent.ts';
 
-export const TOP = 10;
+export const TOP = 500;
 const DAY_MS = 86_400_000;
 /** The same names as src/apps.ts in the app. Other apps have no name the server can show, so they get no list. */
 const APPS: Record<string, string[]> = {
@@ -65,9 +65,10 @@ export function wallRoutes(app: App, db: GetDb) {
     const d = await db(), viewer = await userOf(d, c);
     if (!(await consentOf(d, viewer)).wall) throw new ApiError(403, 'not_sharing', 'Share your own stats to see the wall.');
     const { from, to } = closedPeriods(new Date()).find((p) => p.period.startsWith('week'))!;
-    const lists = wallLists(await sharers(d, from, to), from, to);
+    const everyone = await sharers(d, from, to);
+    const lists = wallLists(everyone, from, to);
     const mark = (rows: Row[]) => rows.map((r) => ({ ...r, me: r.userId === String(viewer) }));
-    return c.json({ from, to, most: mark(lists.most), worse: mark(lists.worse), apps: lists.apps.map((a) => ({ app: a.app, rows: mark(a.rows) })) });
+    return c.json({ from, to, people: everyone.length, most: mark(lists.most), worse: mark(lists.worse), apps: lists.apps.map((a) => ({ app: a.app, rows: mark(a.rows) })) });
   });
 
   // One person on the wall. Same rule both ways: I share, and they share now.

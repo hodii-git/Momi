@@ -9,7 +9,7 @@ import { collection, type Metric, type User } from '../models.ts';
 import { leastTime, type Days } from '../score.ts';
 import { consentOf } from './consent.ts';
 
-export const PAGE = 50;
+export const PAGE = 500;
 const Query = z.object({
   scope: z.enum(['friends', 'region', 'country', 'world']),
   period: z.enum(['day', 'week', 'year']),

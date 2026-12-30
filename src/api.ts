@@ -111,7 +111,7 @@ export type Challenge = {
 export type GoalRow = { name: string; avatar: string; me: boolean; state: Progress['state']; used: number };
 export type GoalCounts = { inside: number; going: number; done: number; failed: number; unknown: number };
 /** A goal comes with counts and who is named (only people who switched leaderboards on); a ranked challenge with ranked rows. */
-export type ChallengeDetail = Challenge & { joined: boolean; daysDone: number; daysTotal: number; rows: Omit<BoardRow, 'userId'>[]; mine: Omit<BoardRow, 'userId'> | null; total: number; counts?: GoalCounts; standing?: GoalRow[]; hidden?: number };
+export type ChallengeDetail = Challenge & { joined: boolean; daysDone: number; daysTotal: number; rows: Omit<BoardRow, 'userId'>[]; mine: Omit<BoardRow, 'userId'> | null; total: number; counts?: GoalCounts; standing?: GoalRow[]; hidden?: number; left?: number; before?: number };
 
 /** null when this phone has no account yet. */
 export const challenges = async () => (API && (await readToken()) ? call<{ current: Challenge[]; next: Challenge[] }>('GET', '/challenges') : null);
@@ -129,7 +129,7 @@ export type Awards = { stars: number; first: number; second: number; third: numb
 export const myAwards = async () => (API && (await readToken()) ? call<Awards>('GET', '/awards') : null);
 
 export type WallRow = { userId: string; name: string; avatar: string; value: number; me: boolean };
-export type WallData = { from: string; to: string; most: WallRow[]; worse: WallRow[]; apps: { app: string; rows: WallRow[] }[] };
+export type WallData = { from: string; to: string; people?: number; most: WallRow[]; worse: WallRow[]; apps: { app: string; rows: WallRow[] }[] };
 
 /** 'locked' until this account shares with the wall; nothing of anyone else is asked for before that. */
 export async function wall(): Promise<WallData | 'locked'> {

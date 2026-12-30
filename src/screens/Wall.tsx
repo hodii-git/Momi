@@ -1,7 +1,7 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** The Wall of Shame (P4-25) and one person's page on it (P4-26). Locked until you share your own stats. */
-import React, { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../components/Text';
 import { RefreshScroll } from '../components/Refresh';
@@ -9,6 +9,7 @@ import { Header } from '../components/Header';
 import { TealButton } from '../components/Common';
 import { Press } from '../components/Motion';
 import { Momi } from '../components/Momi';
+import { Ranks, type Rank } from '../components/Ranks';
 import { Avatar, picture } from '../components/avatars';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { API, wall, wallPerson, type WallData, type WallPerson } from '../api';
@@ -35,6 +36,8 @@ export const ScreenWall: React.FC = () => {
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const [tab, setTab] = useState<Tab>('most');
+  const [app, setApp] = useState('');
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
   useEffect(() => {
     if (!API) return;
     let current = true;
@@ -44,33 +47,34 @@ export const ScreenWall: React.FC = () => {
   }, [attempt]);
 
   const sharing = () => { set({ page: 'sharing' }); goTo(16); };
-  const row = (r: WallData['most'][number], lead: string, text: string) => (
-    <Press key={`${lead}${r.userId}`} accessibilityRole="button" onPress={() => { set({ page: r.userId }); goTo(26); }} style={[s.row, r.me && s.mine]}>
-      <Text style={s.lead}>{lead}</Text>
-      <Face mood={r.me ? picture(state.featuredCrewId) : ((r.avatar || 'panda') as Avatar)} size={36} />
-      <Text style={s.name} numberOfLines={1}>{r.me ? 'You' : r.name}</Text>
-      <Text style={s.value}>{text}</Text>
-      <Ionicons name="chevron-forward" size={18} color="#00AFC4" />
-    </Press>
-  );
+  const open = (id: string) => () => { set({ page: id }); goTo(26); };
+  const to = (r: WallData['most'][number], lead: number, value: string, note?: string): Rank => ({ lead: String(lead), name: r.name, avatar: r.avatar, me: r.me, value, note, noteColor: '#C2410C', onPress: open(r.userId) });
   let body: React.ReactNode;
-  if (error) body = <Press onPress={() => setAttempt(attempt + 1)}><Text style={s.note}>{`${error} Try again`}</Text></Press>;
+  if (error) body = <Press onPress={() => setAttempt(attempt + 1)} style={s.card}><Text style={s.note}>{`${error} Try again`}</Text></Press>;
   else if (!data) body = <Text style={s.note}>Loading…</Text>;
   else if (data === 'locked') body = (
-    <>
+    <View style={s.card}>
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Ionicons name="lock-closed" size={34} color="#00AFC4" />
         <Text style={s.note}>Share your own stats to see other people’s. You can switch it off at any time.</Text>
       </View>
       <TealButton label="Choose what you share" onPress={sharing} />
-    </>
+    </View>
   );
   else {
-    const list = tab === 'apps'
-      ? data.apps.map((a) => row(a.rows[0], a.app, fmtMins(Math.round(a.rows[0].value))))
-      : data[tab].map((r, i) => row(r, String(i + 1), `${tab === 'worse' ? '+' : ''}${fmtMins(Math.round(r.value))}`));
+    const apps = data.apps;
+    const chosen = apps.find((a) => a.app === app) ?? apps[0];
+    const rows = tab === 'apps'
+      ? (chosen?.rows ?? []).map((r, i) => to(r, i + 1, fmtMins(Math.round(r.value)), 'a day on it'))
+      : data[tab].map((r, i) => to(r, i + 1, `${tab === 'worse' ? '+' : ''}${fmtMins(Math.round(r.value))}`, tab === 'worse' ? 'more a day than before' : 'a day'));
+    const total = data.most.reduce((n, r) => n + r.value, 0);
     body = (
       <>
+        <View style={s.stats}>
+          {([['On the wall', String(data.people ?? data.most.length)], ['Getting worse', String(data.worse.length)], ['Average a day', data.most.length ? fmtMins(Math.round(total / data.most.length)) : '–']] as const).map(([k, v]) => (
+            <View key={k} style={s.stat}><Text style={s.statNumber}>{v}</Text><Text style={s.statLabel}>{k}</Text></View>
+          ))}
+        </View>
         <View style={s.tabs}>
           {TABS.map(([key, label]) => (
             <Press key={key} accessibilityRole="tab" accessibilityState={{ selected: key === tab }} onPress={() => setTab(key)} style={[s.tab, key === tab && s.tabOn]}>
@@ -78,15 +82,26 @@ export const ScreenWall: React.FC = () => {
             </Press>
           ))}
         </View>
-        <Text style={s.small}>{SAYS[tab]}</Text>
-        {list.length ? list : <Text style={s.note}>Nobody is on this list yet.</Text>}
+        {tab === 'apps' && (
+          <View style={s.tabs}>
+            {apps.map((a) => (
+              <Press key={a.app} onPress={() => setApp(a.app)} style={[s.tab, a.app === chosen?.app && s.tabOn]}><Text style={[s.tabText, a.app === chosen?.app && { color: '#FFFFFF' }]}>{a.app}</Text></Press>
+            ))}
+          </View>
+        )}
+        <Ranks key={tab + (tab === 'apps' ? chosen?.app : '')} title={tab === 'apps' && chosen ? chosen.app : TABS.find((t) => t[0] === tab)![1]} sub={SAYS[tab]} rows={rows} empty="Nobody is on this list yet." scroll={scroll} />
         <Press onPress={sharing}><Text style={s.more}>Change what you share</Text></Press>
       </>
     );
   }
   return (
-    <RefreshScroll style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={10} title="Wall of Shame" />}>
-      <View style={s.card}>{body}</View>
+    <RefreshScroll scrollRef={scroll} style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={10} title="Wall of Shame" />}>
+      <View style={s.cast}>
+        <Momi mood="octopus.happy" size={96} />
+        <Momi mood="toomuch" size={140} />
+        <Momi mood="monkey" size={96} />
+      </View>
+      {body}
     </RefreshScroll>
   );
 };
@@ -146,6 +161,11 @@ export const ScreenWallPerson: React.FC = () => {
 const s = StyleSheet.create({
   pad: { paddingHorizontal: 20, paddingBottom: 28, gap: 14 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16, gap: 10, boxShadow: '0px 6px 18px rgba(20,150,170,0.08)' },
+  cast: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' },
+  stats: { flexDirection: 'row', gap: 10 },
+  stat: { flex: 1, backgroundColor: '#FFFFFF', borderRadius: 20, paddingVertical: 12, alignItems: 'center' },
+  statNumber: { fontSize: 20, fontWeight: '900', color: INK },
+  statLabel: { fontSize: 12, fontWeight: '700', color: SOFT },
   tabs: { flexDirection: 'row', gap: 6, backgroundColor: '#EAF6F8', borderRadius: 20, padding: 4 },
   tab: { flex: 1, paddingVertical: 8, borderRadius: 16, alignItems: 'center' },
   tabOn: { backgroundColor: '#01C3CC' },

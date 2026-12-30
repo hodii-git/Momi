@@ -77,7 +77,9 @@ export function entryRoutes(app: App, db: GetDb) {
   app.delete('/challenges/:id/join', async (c) => {
     const d = await db(), userId = await userOf(d, c);
     const challengeId = new ObjectId(parse(Id, c.req.param()).id);
-    await collection(d, 'entries').deleteOne({ challengeId, userId });
+    const gone = await collection(d, 'entries').deleteOne({ challengeId, userId });
+    // Counted so the page can say how many dropped out
+    if (gone.deletedCount) await collection(d, 'challenges').updateOne({ _id: challengeId }, { $inc: { left: 1 } });
     return c.json({ joined: false });
   });
 
@@ -90,20 +92,30 @@ export function entryRoutes(app: App, db: GetDb) {
     const to = endsOn < yesterday ? endsOn : yesterday;
     const entries = await collection(d, 'entries').find({ challengeId: _id! }).toArray();
     const entry = entries.find((e) => String(e.userId) === String(userId));
+    // Earlier rounds of the same challenge
+    const rounds = await collection(d, 'challenges').find({ title, kind, startsOn: { $lt: startsOn } }).toArray();
+    const before = rounds.length ? new Set((await collection(d, 'entries').find({ challengeId: { $in: rounds.map((r) => r._id!) } }).toArray()).map((e) => String(e.userId))).size : 0;
+    const left = challenge.left ?? 0;
     if (challenge.rule) {
       const now = new Date();
       // Everyone's standing: counts for all, names only for people who switched leaderboards on
       const all = await Promise.all(entries.slice(0, 500).map(async (e) => ({ e, p: await progressOf(d, challenge, e.userId, e.joinedAt, now) })));
+      // Asked for in one go: who shows their name, and what it is
+      const ids = all.map((x) => x.e.userId);
+      const sharing = new Map((await collection(d, 'consents').find({ userId: { $in: ids } }).sort({ at: 1, _id: 1 }).toArray()).map((x) => [String(x.userId), x.boards]));
+      const users = new Map((await collection(d, 'users').find({ _id: { $in: ids } }).toArray()).map((u) => [String(u._id), u]));
       const named: { name: string; avatar: string; me: boolean; state: Progress['state']; used: number }[] = [];
+      let hidden = entries.length - all.length;
       for (const { e, p } of all) {
-        if (named.length >= 100 || !(await consentOf(d, e.userId)).boards) continue;
-        const user = await collection(d, 'users').findOne({ _id: e.userId });
-        if (user?.displayName) named.push({ name: user.displayName, avatar: user.avatar ?? '', me: String(e.userId) === String(userId), state: p.state, used: p.used });
+        const user = users.get(String(e.userId)), me = String(e.userId) === String(userId);
+        // My own row is always there for me, even when nobody else may see my name
+        if (!me && !(sharing.get(String(e.userId)) && user?.displayName)) { hidden++; continue; }
+        named.push({ name: user?.displayName ?? '', avatar: user?.avatar ?? '', me, state: p.state, used: p.used });
       }
       return c.json({
         id: _id, kind, title, metric, startsOn, endsOn, closed, joined: !!entry, people: entries.length,
         rule: challenge.rule, app: challenge.rule.app, about: about(kind, challenge.rule),
-        counts: tally(all.map((x) => x.p)), standing: standingOrder(named).slice(0, 50), hidden: entries.length - named.length,
+        counts: tally(all.map((x) => x.p)), standing: standingOrder(named), hidden, left, before,
         ...(entry && { progress: all.find((x) => String(x.e.userId) === String(userId))?.p ?? await progressOf(d, challenge, userId, entry.joinedAt, now) }),
       });
     }
@@ -115,9 +127,9 @@ export function entryRoutes(app: App, db: GetDb) {
     const day = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS) + 1;
     return c.json({
       id: _id, kind, title, metric, startsOn, endsOn, closed,
-      joined: !!entry, people: entries.length,
+      joined: !!entry, people: entries.length, left, before,
       daysDone: to < startsOn ? 0 : day(startsOn, to), daysTotal: day(startsOn, endsOn),
-      rows: rows.slice(0, 50), mine: rows.find((r) => r.me) ?? null, total: rows.length,
+      rows: rows.slice(0, 500), mine: rows.find((r) => r.me) ?? null, total: rows.length,
     });
   });
 }
