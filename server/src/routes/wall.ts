@@ -12,6 +12,7 @@ import { collection } from '../models.ts';
 import { appKey, LABELS } from '../packages.ts';
 import { personStats } from '../person.ts';
 import { BASELINE_DAYS, leastTime, mostImproved, type Days } from '../score.ts';
+import { blockedFor } from './moderation.ts';
 import { consentOf } from './consent.ts';
 
 export const TOP = 500;
@@ -75,7 +76,8 @@ export function wallRoutes(app: App, db: GetDb) {
     const d = await db(), viewer = await userOf(d, c);
     if (!(await consentOf(d, viewer)).wall) throw new ApiError(403, 'not_sharing', 'Share your own stats to see the wall.');
     const { from, to } = closedPeriods(new Date()).find((p) => p.period.startsWith('week'))!;
-    const everyone = await sharers(d, from, to);
+    const hidden = await blockedFor(d, viewer);
+    const everyone = (await sharers(d, from, to)).filter((p) => !hidden.has(p.userId));
     const lists = wallLists(everyone, from, to);
     const mark = (rows: Row[]) => rows.map((r) => ({ ...r, me: r.userId === String(viewer) }));
     return c.json({ from, to, people: everyone.length, most: mark(lists.most), worse: mark(lists.worse), apps: lists.apps.map((a) => ({ app: a.app, rows: mark(a.rows) })) });
@@ -86,7 +88,7 @@ export function wallRoutes(app: App, db: GetDb) {
     const d = await db(), viewer = await userOf(d, c);
     if (!(await consentOf(d, viewer)).wall) throw new ApiError(403, 'not_sharing', 'Share your own stats to see the wall.');
     const id = new ObjectId(parse(Id, c.req.param()).userId);
-    const user = (await consentOf(d, id)).wall ? await collection(d, 'users').findOne({ _id: id }) : null;
+    const user = (await consentOf(d, id)).wall && !(await blockedFor(d, viewer)).has(String(id)) ? await collection(d, 'users').findOne({ _id: id }) : null;
     if (!user?.displayName) throw new ApiError(404, 'not_found', 'This person is not on the wall.');
     const now = Date.now();
     const since = new Date(now - 45 * DAY_MS).toISOString().slice(0, 10);

@@ -144,6 +144,11 @@ export type WallPerson = {
 };
 export const wallPerson = (userId: string) => call<WallPerson>('GET', `/wall/${userId}`);
 
+export const reportPerson = (userId: string, reason: string) => call('POST', '/reports', { userId, reason });
+export const blockPerson = (userId: string) => call('POST', `/blocks/${userId}`);
+export const unblockPerson = (userId: string) => call('DELETE', `/blocks/${userId}`);
+export const blockedPeople = async () => (API && (await readToken()) ? call<{ userId: string; name: string }[]>('GET', '/blocks') : []);
+
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');
   await dropToken();

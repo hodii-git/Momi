@@ -6,6 +6,7 @@ import { hash, newToken, userOf } from '../auth.ts';
 import { ApiError, parse, readBody } from '../http.ts';
 import { limit } from '../limit.ts';
 import { collection, type Link } from '../models.ts';
+import { blockedFor } from './moderation.ts';
 
 const WEEK = 7 * 86_400_000;
 const Token = z.object({ token: z.string().regex(/^[\w-]{20,64}$/) });
@@ -42,6 +43,7 @@ export function linkRoutes(app: App, db: GetDb) {
     const d = await db(), toUserId = await userOf(d, c), links = collection(d, 'links');
     const link = await open(d, parse(Token, c.req.param()).token);
     if (link.fromUserId.equals(toUserId)) throw new ApiError(400, 'own_invite', 'This is your own invite. Send it to someone else.');
+    if ((await blockedFor(d, toUserId)).has(String(link.fromUserId))) throw new ApiError(404, 'not_found', 'This invite link no longer works.');
     // A friendship works both ways, so it counts whichever of the two sent it
     const pair = { fromUserId: link.fromUserId, toUserId, type: link.type };
     if (await links.findOne(link.type === 'friend' ? { type: 'friend', $or: [pair, { fromUserId: toUserId, toUserId: link.fromUserId }] } : pair)) throw new ApiError(409, 'already', 'You are already connected.');

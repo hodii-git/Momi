@@ -66,6 +66,8 @@ export function accountRoutes(app: App, db: GetDb) {
     await collection(d, 'consents').deleteMany({ userId });
     await collection(d, 'entries').deleteMany({ userId });
     await collection(d, 'awards').deleteMany({ userId });
+    await collection(d, 'blocks').deleteMany({ $or: [{ userId }, { blockedUserId: userId }] });
+    await collection(d, 'reports').deleteMany({ $or: [{ fromUserId: userId }, { aboutUserId: userId }] });
     await collection(d, 'sessions').deleteMany({ userId });
     await collection(d, 'users').deleteOne({ _id: userId });
     return c.body(null, 204);

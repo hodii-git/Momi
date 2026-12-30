@@ -6,6 +6,7 @@ import { handleErrors } from './http.ts';
 import { accountRoutes } from './routes/accounts.ts';
 import { awardRoutes } from './routes/awards.ts';
 import { boardRoutes } from './routes/boards.ts';
+import { moderationRoutes } from './routes/moderation.ts';
 import { challengeRoutes, entryRoutes } from './routes/challenges.ts';
 import { consentRoutes } from './routes/consent.ts';
 import { linkRoutes } from './routes/links.ts';
@@ -29,6 +30,7 @@ export function buildApp(db: GetDb) {
   statsRoutes(app, db);
   peopleRoutes(app, db);
   boardRoutes(app, db);
+  moderationRoutes(app, db);
   challengeRoutes(app, db);
   entryRoutes(app, db);
   awardRoutes(app, db);

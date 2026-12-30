@@ -12,7 +12,8 @@ import { Momi } from '../components/Momi';
 import { Ranks, type Rank } from '../components/Ranks';
 import { Avatar, picture } from '../components/avatars';
 import { useMomi, fmtMins } from '../context/MomiContext';
-import { API, wall, wallPerson, type WallData, type WallPerson } from '../api';
+import { Confirm, type Ask } from '../components/Confirm';
+import { API, blockedPeople, blockPerson, reportPerson, unblockPerson, wall, wallPerson, type WallData, type WallPerson } from '../api';
 import { headline, pace, theirs, visit } from '../shameText';
 import { dayKey } from '../history';
 
@@ -46,6 +47,9 @@ export const ScreenWall: React.FC = () => {
     return () => { current = false; };
   }, [attempt]);
 
+  const [blocked, setBlocked] = useState<{ userId: string; name: string }[]>([]);
+  useEffect(() => { blockedPeople().then(setBlocked).catch(() => {}); }, [attempt]);
+  const unblock = (id: string) => unblockPerson(id).then(() => setAttempt(attempt + 1)).catch(() => {});
   const sharing = () => { set({ page: 'sharing' }); goTo(16); };
   const open = (id: string) => () => { set({ page: id }); goTo(26); };
   const to = (r: WallData['most'][number], lead: number, value: string, note?: string): Rank => ({ lead: String(lead), name: r.name, avatar: r.avatar, me: r.me, value, note, noteColor: '#C2410C', onPress: open(r.userId) });
@@ -102,6 +106,12 @@ export const ScreenWall: React.FC = () => {
         <Momi mood="monkey" size={96} />
       </View>
       {body}
+      {blocked.map((b) => (
+        <View key={b.userId} style={s.moderate}>
+          <Text style={s.small}>{`Blocked: ${b.name}`}</Text>
+          <Press onPress={() => unblock(b.userId)}><Text style={s.more}>Unblock</Text></Press>
+        </View>
+      ))}
     </RefreshScroll>
   );
 };
@@ -124,6 +134,11 @@ export const ScreenWallPerson: React.FC = () => {
   }, [id, attempt]);
 
   const stats = person?.stats;
+  const { goTo, showToast } = useMomi();
+  const [ask, setAsk] = useState<Ask | null>(null);
+  const [reporting, setReporting] = useState(false);
+  const report = (reason: string) => reportPerson(id, reason).then(() => { setReporting(false); showToast('Reported. Thank you.'); }).catch((e: Error) => showToast(e.message));
+  const block = () => setAsk({ title: `Block ${person?.name}?`, body: 'You will not see each other anywhere, and any connection between you ends.', action: 'Block', run: () => blockPerson(id).then(() => goTo(25, false)).catch((e: Error) => showToast(e.message)) });
   const name = person?.me ? 'You' : person?.name ?? '';
   return (
     <RefreshScroll style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={25} title={person ? (person.me ? 'Your page' : person.name) : 'Wall of Shame'} />}>
@@ -154,11 +169,20 @@ export const ScreenWallPerson: React.FC = () => {
           ))}
         </View>
       )}
+      {person && !person.me && (
+        <View style={s.moderate}>
+          <Press onPress={() => setReporting(!reporting)}><Text style={s.more}>Report</Text></Press>
+          <Press onPress={block}><Text style={[s.more, { color: '#C2410C' }]}>Block</Text></Press>
+        </View>
+      )}
+      {reporting && <View style={s.card}>{['Offensive name', 'Harassment', 'Something else'].map((r) => <Press key={r} onPress={() => report(r)}><Text style={s.more}>{r}</Text></Press>)}</View>}
+      {ask && <Confirm ask={ask} onClose={() => setAsk(null)} />}
     </RefreshScroll>
   );
 };
 
 const s = StyleSheet.create({
+  moderate: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 28 },
   pad: { paddingHorizontal: 20, paddingBottom: 28, gap: 14 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16, gap: 10, boxShadow: '0px 6px 18px rgba(20,150,170,0.08)' },
   cast: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center' },

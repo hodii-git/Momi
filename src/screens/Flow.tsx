@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, View, FlatList, Image, StyleSheet } from 'react-native';
+import { Animated, Easing, Pressable, View, FlatList, Image, StyleSheet, TextStyle } from 'react-native';
 import { Text, TextInput } from '../components/Text';
 import Usage from '../../modules/momi-usage';
 import { useMomi, fmtMins } from '../context/MomiContext';
@@ -173,40 +173,35 @@ export const ScreenProjection: React.FC = () => {
   );
 };
 
-/** Types its words out, holding their full space from the start so nothing jumps. */
-function Typed({ text, delay, full }: { text: string; delay: number; full: boolean }) {
-  const [shown, setShown] = useState(0);
-  useEffect(() => {
-    let typing: ReturnType<typeof setInterval> | undefined;
-    const start = setTimeout(() => { typing = setInterval(() => setShown((n) => Math.min(text.length, n + 1)), 28); }, delay);
-    return () => { clearTimeout(start); clearInterval(typing); };
-  }, []);
-  const n = full ? text.length : shown;
-  return <Text style={local.speech}>{text.slice(0, n)}<Text style={{ color: 'transparent' }}>{text.slice(n)}</Text></Text>;
+/** Shows the first `n` characters, holding the full space from the start so nothing jumps. */
+function Typed({ text, n, style = local.speech }: { text: string; n: number; style?: TextStyle }) {
+  const shown = Math.max(0, n);
+  return <Text style={style}>{text.slice(0, shown)}<Text style={{ color: 'transparent' }}>{text.slice(shown)}</Text></Text>;
 }
 
 /** The same speech card Momi talks from, with the big number inside it. */
 function Shock({ hello, number, unit, line }: { hello: string; number: string; unit: string; line: string }) {
-  const [full, setFull] = useState(false);
   const pop = useRef(new Animated.Value(0)).current;
-  const figure = useRef(new Animated.Value(0)).current;
-  const counted = 300 + hello.length * 28;
+  const total = hello.length + number.length + unit.length + line.length;
+  // One count runs through the greeting, the big number and the rest, so they stream as one sentence
+  const [n, setN] = useState(0);
   useEffect(() => {
     Animated.spring(pop, { toValue: 1, friction: 5, tension: 60, useNativeDriver: true }).start();
-    Animated.spring(figure, { toValue: 1, delay: counted, friction: 4, tension: 90, useNativeDriver: true }).start();
+    let typing: ReturnType<typeof setInterval> | undefined;
+    const start = setTimeout(() => { typing = setInterval(() => setN((v) => Math.min(total, v + 1)), 28); }, 300);
+    return () => { clearTimeout(start); clearInterval(typing); };
   }, []);
+  const unitAt = hello.length + number.length;
   return (
-    <Pressable onPress={() => { setFull(true); figure.setValue(1); }}>
+    <Pressable onPress={() => setN(total)}>
       <Animated.View style={{ opacity: pop, transform: [{ scale: pop }] }}>
       <View style={local.bubble}>
-        <Typed text={hello} delay={300} full={full} />
-        <Animated.View style={{ opacity: figure, transform: [{ scale: figure }] }}>
-          <View style={local.shockRow}>
-            <Text style={local.shockNumber}>{number}</Text>
-            <Text style={local.shockUnit}>{unit}</Text>
-          </View>
-        </Animated.View>
-        <Typed text={line} delay={counted + 500} full={full} />
+        <Typed text={hello} n={n} />
+        <View style={local.shockRow}>
+          <Typed text={number} n={n - hello.length} style={local.shockNumber} />
+          <Typed text={unit} n={n - unitAt} style={local.shockUnit} />
+        </View>
+        <Typed text={line} n={n - unitAt - unit.length} />
         <View style={local.tail} />
       </View>
       </Animated.View>

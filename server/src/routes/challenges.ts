@@ -9,6 +9,7 @@ import { challengeScores, openChallenges, openRotating } from '../jobs/challenge
 import { about } from '../catalog.ts';
 import { progress, standingOrder, tally, type Progress } from '../progress.ts';
 import { collection, type Challenge } from '../models.ts';
+import { blockedFor } from './moderation.ts';
 import { consentOf } from './consent.ts';
 
 /** How `userId` is doing in one rule challenge they joined. */
@@ -96,6 +97,7 @@ export function entryRoutes(app: App, db: GetDb) {
     const rounds = await collection(d, 'challenges').find({ title, kind, startsOn: { $lt: startsOn } }).toArray();
     const before = rounds.length ? new Set((await collection(d, 'entries').find({ challengeId: { $in: rounds.map((r) => r._id!) } }).toArray()).map((e) => String(e.userId))).size : 0;
     const left = challenge.left ?? 0;
+    const blocked = await blockedFor(d, userId);
     if (challenge.rule) {
       const now = new Date();
       // Everyone's standing: counts for all, names only for people who switched leaderboards on
@@ -109,7 +111,7 @@ export function entryRoutes(app: App, db: GetDb) {
       for (const { e, p } of all) {
         const user = users.get(String(e.userId)), me = String(e.userId) === String(userId);
         // My own row is always there for me, even when nobody else may see my name
-        if (!me && !(sharing.get(String(e.userId)) && user?.displayName)) { hidden++; continue; }
+        if (!me && (blocked.has(String(e.userId)) || !(sharing.get(String(e.userId)) && user?.displayName))) { hidden++; continue; }
         named.push({ name: user?.displayName ?? '', avatar: user?.avatar ?? '', me, state: p.state, used: p.used });
       }
       return c.json({
@@ -119,7 +121,7 @@ export function entryRoutes(app: App, db: GetDb) {
         ...(entry && { progress: all.find((x) => String(x.e.userId) === String(userId))?.p ?? await progressOf(d, challenge, userId, entry.joinedAt, now) }),
       });
     }
-    const scores = await challengeScores(d, challenge, to);
+    const scores = (await challengeScores(d, challenge, to)).filter((s) => !blocked.has(String(s.userId)));
     const rows = rank(scores, metric).map((r) => {
       const s = scores.find((x) => String(x.userId) === String(r.userId))!;
       return { rank: r.rank, value: r.value, name: s.name, avatar: s.avatar, me: String(r.userId) === String(userId) };

@@ -7,6 +7,7 @@ import { parse } from '../http.ts';
 import { closedPeriods, rank } from '../jobs/boards.ts';
 import { collection, type Metric, type User } from '../models.ts';
 import { leastTime, type Days } from '../score.ts';
+import { blockedFor } from './moderation.ts';
 import { consentOf } from './consent.ts';
 
 export const PAGE = 500;
@@ -45,7 +46,9 @@ export function boardRoutes(app: App, db: GetDb) {
     }
 
     const shown: { userId: ObjectId; value: number; user: User }[] = [];
+    const blocked = await blockedFor(d, userId);
     for (const row of rows) {
+      if (blocked.has(String(row.userId))) continue;
       if (!(await consentOf(d, row.userId)).boards) continue;
       const user = await collection(d, 'users').findOne({ _id: row.userId });
       if (user?.displayName) shown.push({ userId: row.userId, value: row.value, user });
