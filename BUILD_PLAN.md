@@ -291,7 +291,7 @@ A section inside Community. You see it only if you share.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P4-24 | [~] | `GET /wall`: most time, getting worse fastest, worst per app; refuse anyone not opted in | server/src/routes/wall.ts | Test: opted out gets 403 (built; database test runs in CI) | P4-01, P4-07 |
+| P4-24 | [x] | `GET /wall`: most time, getting worse fastest, worst per app; refuse anyone not opted in | server/src/routes/wall.ts | Test: opted out gets 403 (built; database test passed in CI) | P4-01, P4-07 |
 | P4-25 | [~] | Wall section in Community with a locked state that leads to opt-in | Community.tsx, src/screens/Wall.tsx | No data loads before opt-in (built as a section on Community; web preview against a stand-in server) | P4-24, P4-03 |
 | P4-26 | [ ] | Entry card: avatar, name, XP, time wasted; tap for that person's shared stats | Wall.tsx | Shows only what a referee would get | P4-25 |
 | P4-27 | [ ] | Headlines that match how bad it was; no slurs | server/src/headlines.ts | Owner approves the list | P4-24 |
