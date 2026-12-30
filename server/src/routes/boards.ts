@@ -52,7 +52,7 @@ export function boardRoutes(app: App, db: GetDb) {
     }
     const list = rank(shown, metric).map((r) => {
       const { user } = shown.find((s) => String(s.userId) === String(r.userId))!;
-      return { rank: r.rank, value: r.value, name: user.displayName!, avatar: user.avatar ?? '', me: String(r.userId) === String(userId) };
+      return { userId: String(r.userId), rank: r.rank, value: r.value, name: user.displayName!, avatar: user.avatar ?? '', me: String(r.userId) === String(userId) };
     });
     return c.json({ rows: list.slice(page * PAGE, (page + 1) * PAGE), mine: list.find((r) => r.me) ?? null, total: list.length, sharing, needsPlace: false });
   });

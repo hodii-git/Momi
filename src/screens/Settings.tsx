@@ -13,6 +13,7 @@ import { Page } from '../components/Page';
 import { RefreshScroll } from '../components/Refresh';
 import { FormPage, useDraft } from '../components/Form';
 import { Consent } from './Consent';
+import { Friends } from './Friends';
 import { Header, Bell } from '../components/Header';
 import { Confirm, Ask } from '../components/Confirm';
 import { PERMS, usePermissions } from '../usage';
@@ -386,6 +387,7 @@ export const Settings: React.FC = () => {
     case 'plan': return <Plan />;
     case 'referee': return <Referee />;
     case 'sharing': return <Consent />;
+    case 'friends': return <Friends />;
     case 'pause': return (
       <Info title="Pause blocking">
         <Text style={styles.subtitle}>{paused ? `Paused until ${new Date(state.pausedUntil).toLocaleString()}` : 'The stop screen is active.'}</Text>

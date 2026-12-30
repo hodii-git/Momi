@@ -13,7 +13,7 @@ import { Avatar, picture } from '../components/avatars';
 import { Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
-import { leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
+import { API, leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
 
 const INK = '#0C1A4B';
 const SOFT = '#35436C';
@@ -108,17 +108,20 @@ export const Screen7Leaderboard: React.FC = () => {
   const [board, setBoard] = useState<BoardPage | null>(null);
   const [note, setNote] = useState('Loading…');
   const [page, setPage] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
     setNote('Loading…');
+    setFailed(false);
     leaderboard(scope, period, page).then((b) => {
       if (!current) return;
       setBoard((old) => (b && page && old ? { ...b, rows: [...old.rows, ...b.rows] } : b));
-      setNote(!b ? 'Switch leaderboards on to join.' : b.needsPlace ? 'Add your country and region to see this board.'
+      setNote(!API ? 'Leaderboards need MOMI’s server, which this build is not connected to.' : !b ? 'Switch leaderboards on to join.' : b.needsPlace ? 'Add your country and region to see this board.'
         : b.total ? '' : 'No one is ranked here yet. A period is ranked two days after it ends.');
-    }).catch((e: Error) => { if (current) { setBoard(null); setNote(e.message); } });
+    }).catch((e: Error) => { if (current) { setBoard(null); setNote(e.message); setFailed(true); } });
     return () => { current = false; };
-  }, [scope, period, page]);
+  }, [scope, period, page, attempt]);
   const pick = (s: BoardScope, p: BoardPeriod) => { setBoard(null); setPage(0); setScope(s); setPeriod(p); };
   const sharing = () => { set({ page: 'sharing' }); goTo(16); };
   const rows = board?.rows ?? [];
@@ -150,6 +153,7 @@ export const Screen7Leaderboard: React.FC = () => {
         <Text style={[styles.head, { textAlign: 'center' }]}>Leaderboard</Text>
         <Text style={[styles.small, { textAlign: 'center' }]}>Average time a day. Lower is better.</Text>
         {!!note && <Text style={[styles.small, styles.note]}>{note}</Text>}
+        {failed && <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>}
         {rows.map((r, i) => (
           <Press key={i} onPress={() => r.me && goTo(9)} style={[styles.row, r.me && styles.mine]}>
             <Text style={[styles.rank, { color: ['#F0A000', '#00AFC4', '#E0662F'][r.rank - 1] ?? SOFT }]}>{r.rank}</Text>
@@ -162,6 +166,8 @@ export const Screen7Leaderboard: React.FC = () => {
         {!!board?.mine && !rows.some((r) => r.me) && <Text style={[styles.small, styles.note]}>{`You are number ${board.mine.rank} of ${board.total}`}</Text>}
       </View>
       {!board?.sharing && <Press onPress={sharing} style={styles.share}><Ionicons name="eye-outline" size={20} color="#00AFC4" /><Text style={[styles.small, { flex: 1 }]}>Choose what you share</Text><Ionicons name="chevron-forward" size={20} color="#00AFC4" /></Press>}
+
+      {scope === 'friends' && <Press onPress={() => { set({ page: 'friends' }); goTo(16); }} style={styles.share}><Ionicons name="person-add-outline" size={20} color="#00AFC4" /><Text style={[styles.small, { flex: 1 }]}>Add or remove friends</Text><Ionicons name="chevron-forward" size={20} color="#00AFC4" /></Press>}
 
       <View style={[styles.card, { gap: 12 }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>

@@ -69,6 +69,12 @@ export const ScreenInvite: React.FC = () => {
 
   const finish = async () => {
     await Notifications.requestPermissionsAsync().catch(() => {});
+    if (kind === 'friend') {
+      if (state.onboarded) { set({ page: 'friends' }); return goTo(16); }
+      // Someone new carries on with their own sign-up
+      set({ role: 'user', history: [] });
+      return goTo(1, false);
+    }
     // A user who accepted a partner's invite goes back to their own home
     if (state.onboarded) {
       // Someone who now referees gets the tab; a partner goes back to their own home
@@ -98,7 +104,7 @@ export const ScreenInvite: React.FC = () => {
       ? <TealButton big label={busy ? 'One moment…' : 'Accept and allow notifications'} disabled={busy} onPress={accept} />
       : <TealButton big label="Continue →" onPress={() => { set({ pendingInvite: '' }); finish(); }} />}>
       <Head title={from ? `${from} invited you` : 'Open your invite link'}
-        sub={from ? 'You will see how they are doing with their screen time.' : problem || 'Tap the link they sent you, and it opens here. You can also do this later.'} />
+        sub={from ? (kind === 'friend' ? 'You will compare time on your phones. Neither of you sees the other’s apps.' : 'You will see how they are doing with their screen time.') : problem || 'Tap the link they sent you, and it opens here. You can also do this later.'} />
       <Rise delay={80} style={{ alignItems: 'center' }}><Momi mood={problem ? 'sad' : 'clap'} size={200} /></Rise>
     </Page>
   );

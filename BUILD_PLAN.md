@@ -259,8 +259,8 @@ Build this before anything public.
 | P4-08 | [~] | Daily job that builds boards for day, week, year; a day closes 48 hours late (server/src/jobs/boards.ts; friends boards are left to P4-09) | server/src/jobs/boards.ts | Same input gives same board | P4-07, P4-01 |
 | P4-09 | [~] | `GET /boards` for friends, region, country, worldwide, paged, with "my rank" (built; screen checked in the web preview with sample data, not on a phone or a real database) | server/src/routes/boards.ts | Only opted-in people appear | P4-08 |
 | P4-10 | [~] | Leaderboard screen with scope and period tabs (built; screen checked in the web preview with sample data, not on a phone or a real database) | Community.tsx (Screen7Leaderboard) | Real data; placeholders gone | P4-09 |
-| P4-11 | [ ] | Friends screen: add, list, ranked by least time | src/screens/Friends.tsx | Works on two phones | P4-06, P4-09 |
-| P4-12 | [ ] | Loading, empty and offline states | Community.tsx | No blank screen | P4-10 |
+| P4-11 | [~] | Friends screen: add, list, ranked by least time (built; checked in the web preview with sample data, not on two phones) | src/screens/Friends.tsx | Works on two phones | P4-06, P4-09 |
+| P4-12 | [~] | Loading, empty and offline states (built; checked in the web preview with sample data, not on two phones) | Community.tsx | No blank screen | P4-10 |
 
 ### Phase 4C: Challenges
 
@@ -406,3 +406,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P2-29, P2-30 (P2-25, P2-26 dropped) | Local alerts carry the person to open; the referee's phone warns once after 3 silent days. `src/watch.ts`, `src/background.ts`, `test/watch.test.ts`. Tested: 2 new unit tests, `tsc`. Left: try on two phones |
 | 2026-12-30 | P4-04, P4-08 | Daily, weekly and yearly boards (world, country, region); opting out or deleting the account removes the person. In direct mode the phone's background check builds them. Tests: `server/test/boards.test.ts` (database part runs in CI). Left: wall, screens (P4-09 on), a real database from a phone |
 | 2026-12-30 | P4-09, P4-10 | `GET /boards` (friends and partners, region, country, world; pages; my rank) and the leaderboard screen with scope and period tabs, placeholders removed. Tests in `server/test/boards.test.ts`; web preview screenshots. Left: metric choice (only least time), phone and real database |
+| 2026-12-30 | P4-11, P4-12 | `src/screens/Friends.tsx` (invite, ranked list, remove), friend invites accepted without becoming a referee, loading/empty/offline states with retry. Tested: type checks, unit tests, web preview screenshots. Left: two real phones |

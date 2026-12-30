@@ -15,7 +15,8 @@ const saveToken = (token: string) => (web ? AsyncStorage.setItem(KEY, token) : S
 const dropToken = () => (web ? AsyncStorage.removeItem(KEY) : SecureStore.deleteItemAsync(KEY));
 
 export type Role = 'user' | 'referee';
-export type InviteType = 'referee' | 'partner';
+export type InviteType = 'referee' | 'partner' | 'friend';
+export type Friend = { id: string; userId: string; displayName: string; avatar: string };
 export type Person = { id: string; type: InviteType; side: 'watcher' | 'watching'; userId: string; name: string };
 
 async function call<T>(method: string, path: string, body?: object): Promise<T> {
@@ -68,6 +69,7 @@ export const personDays = (userId: string, from: string, to: string) =>
 export const readInvite = (token: string) => call<{ type: InviteType; from: string }>('GET', `/invites/${token}`);
 export const acceptInvite = (token: string) => call<{ type: InviteType; from: string }>('POST', `/invites/${token}/accept`);
 export const people = async () => (API && (await readToken()) ? call<Person[]>('GET', '/links') : []);
+export const friends = async () => (API && (await readToken()) ? call<Friend[]>('GET', '/friends') : []);
 export const removePerson = (id: string) => call<void>('DELETE', `/links/${id}`);
 
 export type Sharing = { wall: boolean; boards: boolean; displayName: string; country: string; region: string };
@@ -92,7 +94,7 @@ export async function saveSharing({ wall, boards, displayName, country, region }
 
 export type BoardScope = 'friends' | 'region' | 'country' | 'world';
 export type BoardPeriod = 'day' | 'week' | 'year';
-export type BoardRow = { rank: number; value: number; name: string; avatar: string; me: boolean };
+export type BoardRow = { userId: string; rank: number; value: number; name: string; avatar: string; me: boolean };
 export type BoardPage = { rows: BoardRow[]; mine: BoardRow | null; total: number; sharing: boolean; needsPlace: boolean };
 
 /** null when this build has no server or the phone has no account yet. */
@@ -115,7 +117,7 @@ export async function shareInvite(type: InviteType, name: string) {
     const invite = await call<{ token: string; url: string }>('POST', '/invites', { type });
     link = MONGO ? `momi://invite/${invite.token}` : invite.url;
   }
-  const ask = type === 'partner' ? 'Join me on MOMI so we can keep each other off our phones.' : 'Be my MOMI referee and keep me honest about my screen time.';
+  const ask = type === 'friend' ? 'Add me on MOMI and let’s see who spends less time on their phone.' : type === 'partner' ? 'Join me on MOMI so we can keep each other off our phones.' : 'Be my MOMI referee and keep me honest about my screen time.';
   const result = await Share.share({ message: link ? `${ask}\n${link}` : ask });
   return result?.action !== Share.dismissedAction;
 }
