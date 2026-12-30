@@ -43,7 +43,7 @@ test('wall: 403 until you share, and opting out removes you at once', { skip: !u
       const res = await app.request(url, { method, headers: { authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) }, { ip });
       return { status: res.status, json: (await res.json()) as any };
     };
-    return { send, share: (wall: boolean) => send('PUT', '/me/consent', { wall, boards: false, textVersion: '1' }) };
+    return { send, share: (wall: boolean) => send('PUT', '/me/consent', { wall, boards: false, textVersion: '2' }) };
   };
   const alex = await person('Alex', '5.5.5.5'), sam = await person('Sam', '6.6.6.6');
   await alex.share(true);

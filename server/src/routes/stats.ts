@@ -17,6 +17,7 @@ const Day = z.object({
   limit: Mins,
   limits: z.record(App_, Mins).default({}),
   off: z.boolean().default(false),
+  names: z.record(App_, z.string().max(60)).optional(),
   sessions: z.array(Session).max(3000).default([]),
 }).strict();
 const Days = z.object({ days: z.array(Day).min(1).max(31) }).strict();

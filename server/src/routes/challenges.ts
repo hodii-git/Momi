@@ -5,9 +5,19 @@ import { z } from 'zod';
 import { userOf } from '../auth.ts';
 import { ApiError, parse } from '../http.ts';
 import { rank } from '../jobs/boards.ts';
-import { challengeScores, openChallenges } from '../jobs/challenges.ts';
-import { collection } from '../models.ts';
+import { challengeScores, openChallenges, openRotating } from '../jobs/challenges.ts';
+import { about } from '../catalog.ts';
+import { progress } from '../progress.ts';
+import { collection, type Challenge } from '../models.ts';
 import { consentOf } from './consent.ts';
+
+/** How `userId` is doing in one rule challenge they joined. */
+async function progressOf(d: Db, challenge: Challenge, userId: ObjectId, joinedAt: Date, now: Date) {
+  const to = new Date(Date.parse(`${challenge.endsOn}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
+  // Recent days only are needed for a short window; long challenges read their whole period
+  const days = await collection(d, 'days').find({ userId, date: { $gte: challenge.startsOn, $lte: to } }).toArray();
+  return progress({ ...challenge, rule: challenge.rule! }, days, joinedAt, now);
+}
 
 export function challengeRoutes(app: App, db: GetDb) {
   app.get('/challenges', async (c) => {
@@ -16,11 +26,27 @@ export function challengeRoutes(app: App, db: GetDb) {
     const now = new Date();
     // Opened here too, so the list is never empty where no daily job runs (direct mode)
     await openChallenges(d, now);
+    const rotating = new Set((await openRotating(d, now)).map(String));
     const today = now.toISOString().slice(0, 10);
-    const found = await collection(d, 'challenges').find({ endsOn: { $gte: today } }).sort({ startsOn: 1 }).toArray();
-    const mine = new Set((await collection(d, 'entries').find({ userId }).toArray()).map((e) => String(e.challengeId)));
-    const list = found.map(({ _id, closed, ...rest }) => ({ id: _id, ...rest, joined: mine.has(String(_id)) }));
-    return c.json({ current: list.filter((x) => x.startsOn <= today), next: list.filter((x) => x.startsOn > today) });
+    // From yesterday, so a 3-hour window begun late last night can still be followed
+    const yesterday = new Date(now.getTime() - DAY_MS).toISOString().slice(0, 10);
+    const found = await collection(d, 'challenges').find({ endsOn: { $gte: yesterday } }).sort({ startsOn: 1 }).toArray();
+    const mine = new Map((await collection(d, 'entries').find({ userId }).toArray()).map((e) => [String(e.challengeId), e.joinedAt]));
+    const current: object[] = [], next: object[] = [];
+    for (const challenge of found) {
+      const { _id, closed, rule, ...rest } = challenge;
+      const joinedAt = mine.get(String(_id));
+      // Ranked ones show while they run; goals while they are on show, or while I am in them
+      const on = rule ? rotating.has(String(_id)) || (!!joinedAt && (rest.endsOn >= today || rest.kind === 'hourly')) : rest.endsOn >= today;
+      if (!on) continue;
+      const item = {
+        id: _id, ...rest, joined: !!joinedAt, people: await collection(d, 'entries').countDocuments({ challengeId: _id }),
+        ...(rule && { rule, app: rule.app, about: about(rest.kind, rule) }),
+        ...(rule && joinedAt && { progress: await progressOf(d, challenge, userId, joinedAt, now) }),
+      };
+      (rest.startsOn <= today ? current : next).push(item);
+    }
+    return c.json({ current, next });
   });
 }
 
@@ -41,7 +67,8 @@ export function entryRoutes(app: App, db: GetDb) {
     if (challenge.closed || challenge.endsOn < new Date().toISOString().slice(0, 10)) throw new ApiError(409, 'over', 'This challenge has ended.');
     // Others see you in the ranking, so it takes the same yes as the leaderboards
     const me = await collection(d, 'users').findOne({ _id: userId });
-    if (!(await consentOf(d, userId)).boards || !me?.displayName) throw new ApiError(409, 'not_sharing', 'Switch leaderboards on to join.');
+    // A personal goal shows nobody your name, only how many are in, so it needs no sharing
+    if (!challenge.rule && (!(await consentOf(d, userId)).boards || !me?.displayName)) throw new ApiError(409, 'not_sharing', 'Switch leaderboards on to join.');
     await collection(d, 'entries').updateOne({ challengeId: challenge._id!, userId }, { $setOnInsert: { challengeId: challenge._id!, userId, joinedAt: new Date() } }, { upsert: true });
     return c.json({ joined: true });
   });
@@ -61,6 +88,14 @@ export function entryRoutes(app: App, db: GetDb) {
     const yesterday = new Date(Date.now() - DAY_MS).toISOString().slice(0, 10);
     const to = endsOn < yesterday ? endsOn : yesterday;
     const entries = await collection(d, 'entries').find({ challengeId: _id! }).toArray();
+    const entry = entries.find((e) => String(e.userId) === String(userId));
+    if (challenge.rule) {
+      return c.json({
+        id: _id, kind, title, metric, startsOn, endsOn, closed, joined: !!entry, people: entries.length,
+        rule: challenge.rule, app: challenge.rule.app, about: about(kind, challenge.rule),
+        ...(entry && { progress: await progressOf(d, challenge, userId, entry.joinedAt, new Date()) }),
+      });
+    }
     const scores = await challengeScores(d, challenge, to);
     const rows = rank(scores, metric).map((r) => {
       const s = scores.find((x) => String(x.userId) === String(r.userId))!;
@@ -69,7 +104,7 @@ export function entryRoutes(app: App, db: GetDb) {
     const day = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / DAY_MS) + 1;
     return c.json({
       id: _id, kind, title, metric, startsOn, endsOn, closed,
-      joined: entries.some((e) => String(e.userId) === String(userId)),
+      joined: !!entry, people: entries.length,
       daysDone: to < startsOn ? 0 : day(startsOn, to), daysTotal: day(startsOn, endsOn),
       rows: rows.slice(0, 50), mine: rows.find((r) => r.me) ?? null, total: rows.length,
     });

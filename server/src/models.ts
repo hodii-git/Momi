@@ -7,7 +7,7 @@ export type LocalDate = string;
 export type User = {
   _id?: ObjectId; name?: string; displayName?: string; avatar?: string; role: Role;
   timeZone?: string; country?: string; region?: string; answers?: Record<string, unknown>;
-  trialStartedAt?: Date; createdAt: Date;
+  trialStartedAt?: Date; createdAt: Date; gender?: string;
 };
 export type Session = { tokenHash: string; userId: ObjectId; createdAt: Date };
 export type Link = {
@@ -19,6 +19,8 @@ export type Link = {
 export type DayStats = {
   userId: ObjectId; date: LocalDate; apps: Record<string, number>; limit: number;
   limits: Record<string, number>; off: boolean; receivedAt: Date;
+  /** What the phone calls each app */
+  names?: Record<string, string>;
   /** Every time an app was on screen: start (epoch ms) and seconds. Opens, longest and shortest, time of day all come from this. */
   sessions?: { app: string; at: number; secs: number }[];
 };
@@ -30,7 +32,9 @@ export type Board = {
   rows: { userId: ObjectId; value: number; rank: number }[]; closed: boolean; builtAt: Date;
 };
 export type Challenge = {
-  _id?: ObjectId; kind: 'daily' | 'weekly' | 'annual'; title: string; metric: Metric;
+  _id?: ObjectId; kind: 'hourly' | 'daily' | 'weekly' | 'monthly' | 'annual'; title: string; metric: Metric;
+  /** A personal goal from the catalogue. Without one, the challenge ranks everyone by `metric`. */
+  rule?: import('./catalog.ts').Rule;
   startsOn: LocalDate; endsOn: LocalDate; closed: boolean;
 };
 export type Entry = { challengeId: ObjectId; userId: ObjectId; joinedAt: Date };

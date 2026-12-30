@@ -19,6 +19,8 @@ import { usePush } from './src/push';
 import { inviteIn } from './src/api';
 import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from './src/screens/RefereeFlow';
 import { ScreenAward } from './src/screens/Award';
+import { ScreenChallenges } from './src/screens/ChallengeList';
+import { ScreenWall, ScreenWallPerson } from './src/screens/Wall';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
@@ -160,6 +162,12 @@ const Router: React.FC = () => {
         return <ScreenChallenge />;
       case 23:
         return <ScreenAward />;
+      case 24:
+        return <ScreenChallenges />;
+      case 25:
+        return <ScreenWall />;
+      case 26:
+        return <ScreenWallPerson />;
     }
   };
 

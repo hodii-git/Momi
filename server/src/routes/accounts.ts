@@ -10,7 +10,7 @@ import { DisplayName, Place } from '../names.ts';
 import { consentOf } from './consent.ts';
 
 const Profile = z.object({
-  name: z.string().trim().max(30), displayName: DisplayName, avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60), country: Place, region: Place,
+  name: z.string().trim().max(30), displayName: DisplayName, avatar: z.string().max(40), role: z.enum(['user', 'referee']), timeZone: z.string().max(60), country: Place, region: Place, gender: z.string().max(20),
 }).partial().strict();
 
 const Id = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/) });

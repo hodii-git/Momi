@@ -25,7 +25,8 @@ test('running twice makes no duplicates, and old ones close', { skip: !uri && 's
   const made = await app.request('/accounts', { method: 'POST', body: '{}' }, { ip: '1.1.1.1' });
   const { token } = (await made.json()) as { token: string };
   const list = (await (await app.request('/challenges', { headers: { authorization: `Bearer ${token}` } })).json()) as { current: unknown[]; next: unknown[] };
-  assert.equal(list.current.length, 3);
+  // The three ranked ones, plus the goals on show from the catalogue
+  assert.equal(list.current.filter((x: any) => !x.about).length, 3);
   assert.equal(list.next.length, 3);
   assert.ok(await db.collection('challenges').findOne({ startsOn: '2026-12-20', closed: true }));
 });
@@ -41,7 +42,7 @@ test('join needs opting in; ranking lists who joined; leaving removes', { skip: 
     const res = await app.request(url, { method, headers: { authorization: `Bearer ${token}` }, body: body && JSON.stringify(body) });
     return { status: res.status, json: (await res.json()) as any };
   };
-  const weekly = (await send('GET', '/challenges')).json.current.find((c: { kind: string }) => c.kind === 'weekly');
+  const weekly = (await send('GET', '/challenges')).json.current.find((c: { kind: string; about?: string }) => c.kind === 'weekly' && !c.about);
   const url = `/challenges/${weekly.id}`;
   assert.equal((await send('POST', `${url}/join`)).status, 409);
   await send('PUT', '/me/consent', { wall: false, boards: true, textVersion: '1' });

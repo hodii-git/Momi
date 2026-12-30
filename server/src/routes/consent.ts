@@ -12,7 +12,8 @@ const Choice = z.object({ wall: z.boolean(), boards: z.boolean(), textVersion: z
 /** The newest record is the one in force. Records are only ever added, so every change is kept. */
 export async function consentOf(db: Db, userId: ObjectId) {
   const [last] = await collection(db, 'consents').find({ userId }).sort({ at: -1, _id: -1 }).limit(1).toArray();
-  return { wall: last?.wall ?? false, boards: last?.boards ?? false, textVersion: last?.textVersion ?? '', at: last?.at ?? null };
+  // The wall shows more since version 2 of the wording, so an older yes does not cover it
+  return { wall: (last?.wall ?? false) && Number(last?.textVersion) >= 2, boards: last?.boards ?? false, textVersion: last?.textVersion ?? '', at: last?.at ?? null };
 }
 
 export function consentRoutes(app: App, db: GetDb) {

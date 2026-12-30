@@ -18,7 +18,7 @@ const INK = '#0C1A4B';
 const SOFT = '#35436C';
 const WHAT = {
   boards: { title: 'Leaderboards', sub: 'Compare with others', seen: ['Your display name and picture', 'Your country and region', 'Your score: average time, improvement and streak'] },
-  wall: { title: 'Wall of Shame', sub: 'Share yours to see other people’s', seen: ['Your display name and picture', 'Time in each limited app, per day', 'Your limit and whether you went over'] },
+  wall: { title: 'Wall of Shame', sub: 'Share yours to see other people’s', seen: ['Your display name, picture and gender', 'Time in each limited app, per day', 'How many times you open each one, and for how long', 'Your limit and whether you went over'] },
 } as const;
 
 /** The opt-in screen. Both switches start off, and nothing is sent until Save. */
@@ -46,7 +46,7 @@ export function Consent() {
     setBusy(true);
     try {
       await saveSharing({ ...draft, displayName: name, country: draft.country.trim(), region: draft.region.trim() }, {
-        name: String(state.answers.name || ''), role: state.role, avatar: picture(state.featuredCrewId),
+        name: String(state.answers.name || ''), role: state.role, avatar: picture(state.featuredCrewId), gender: String(state.answers.gender || ''),
       });
       guard.current = null;
       set({ answers: { ...state.answers, country: draft.country.trim() } });

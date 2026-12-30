@@ -84,10 +84,10 @@ export async function mySharing(): Promise<Sharing> {
   return { wall: consent.wall, boards: consent.boards, displayName: me.displayName ?? '', country: me.country ?? '', region: me.region ?? '' };
 }
 
-export async function saveSharing({ wall, boards, displayName, country, region }: Sharing, who: { name: string; role: Role; avatar: string }) {
+export async function saveSharing({ wall, boards, displayName, country, region }: Sharing, who: { name: string; role: Role; avatar: string; gender?: string }) {
   await ensureAccount(who.name, who.role);
-  const consent = () => call('PUT', '/me/consent', { wall, boards, textVersion: '1' });
-  const profile = () => call('PATCH', '/me', { avatar: who.avatar, country, region, ...(displayName && { displayName }) });
+  const consent = () => call('PUT', '/me/consent', { wall, boards, textVersion: '2' });
+  const profile = () => call('PATCH', '/me', { avatar: who.avatar, country, region, ...(wall && who.gender && { gender: who.gender }), ...(displayName && { displayName }) });
   // Switching off goes first, so it holds even if the rest fails. Switching on goes last, once the name is accepted.
   if (!wall && !boards) { await consent(); await profile(); } else { await profile(); await consent(); }
 }
@@ -101,7 +101,13 @@ export type BoardPage = { rows: BoardRow[]; mine: BoardRow | null; total: number
 export const leaderboard = async (scope: BoardScope, period: BoardPeriod, page = 0) =>
   API && (await readToken()) ? call<BoardPage>('GET', `/boards?scope=${scope}&period=${period}&page=${page}`) : null;
 
-export type Challenge = { id: string; kind: 'daily' | 'weekly' | 'annual'; title: string; metric: 'leastTime' | 'mostImproved' | 'streak'; startsOn: string; endsOn: string; joined?: boolean };
+export type Progress = { state: 'going' | 'done' | 'failed' | 'waiting' | 'nodata' | 'untracked'; used: number; max: number; until?: number };
+export type Challenge = {
+  id: string; kind: 'hourly' | 'daily' | 'weekly' | 'monthly' | 'annual'; title: string; metric: 'leastTime' | 'mostImproved' | 'streak';
+  startsOn: string; endsOn: string; joined?: boolean; people: number;
+  /** Only on personal goals (the rest are ranked) */
+  about?: string; app?: 'all' | 'tiktok' | 'instagram' | 'youtube'; rule?: { type: 'avoid' | 'minutes' | 'opens' | 'longest'; hours?: number }; progress?: Progress;
+};
 export type ChallengeDetail = Challenge & { joined: boolean; daysDone: number; daysTotal: number; rows: Omit<BoardRow, 'userId'>[]; mine: Omit<BoardRow, 'userId'> | null; total: number };
 
 /** null when this phone has no account yet. */
@@ -127,6 +133,13 @@ export async function wall(): Promise<WallData | 'locked'> {
   if (!(await readToken()) || !(await call<{ wall: boolean }>('GET', '/me/consent')).wall) return 'locked';
   return call<WallData>('GET', '/wall');
 }
+
+export type AppStat = { app: string; name: string; minutes: number; opens: number; averageSecs: number; longest: number };
+export type WallPerson = {
+  userId: string; name: string; avatar: string; gender: string; me: boolean;
+  stats: null | { date: string; minutes: number; vsWeek: number | null; vsWeeks: number | null; daysAYear: number; averageMinutes: number; days: number; apps: AppStat[] };
+};
+export const wallPerson = (userId: string) => call<WallPerson>('GET', `/wall/${userId}`);
 
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');

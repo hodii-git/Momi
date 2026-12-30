@@ -3,11 +3,13 @@
  * and only people who have it on now are on it. Worked out when asked for, so opting out removes a person at once.
  */
 import type { App, GetDb } from '../app.ts';
-import type { Db, ObjectId } from 'mongodb';
+import { ObjectId, type Db } from 'mongodb';
+import { z } from 'zod';
 import { userOf } from '../auth.ts';
-import { ApiError } from '../http.ts';
+import { ApiError, parse } from '../http.ts';
 import { closedPeriods, optedIn } from '../jobs/boards.ts';
 import { collection } from '../models.ts';
+import { personStats } from '../person.ts';
 import { BASELINE_DAYS, leastTime, mostImproved, type Days } from '../score.ts';
 import { consentOf } from './consent.ts';
 
@@ -24,6 +26,8 @@ type Person = { userId: string; name: string; avatar: string; days: Days };
 type Row = { userId: string; name: string; avatar: string; value: number };
 
 const top = (rows: Row[]) => rows.sort((a, b) => b.value - a.value || a.userId.localeCompare(b.userId)).slice(0, TOP);
+
+const Id = z.object({ userId: z.string().regex(/^[a-f0-9]{24}$/) });
 
 /** The lists for one week. Someone with a missing day is left out, never counted as zero. */
 export function wallLists(people: Person[], from: string, to: string) {
@@ -64,5 +68,21 @@ export function wallRoutes(app: App, db: GetDb) {
     const lists = wallLists(await sharers(d, from, to), from, to);
     const mark = (rows: Row[]) => rows.map((r) => ({ ...r, me: r.userId === String(viewer) }));
     return c.json({ from, to, most: mark(lists.most), worse: mark(lists.worse), apps: lists.apps.map((a) => ({ app: a.app, rows: mark(a.rows) })) });
+  });
+
+  // One person on the wall. Same rule both ways: I share, and they share now.
+  app.get('/wall/:userId', async (c) => {
+    const d = await db(), viewer = await userOf(d, c);
+    if (!(await consentOf(d, viewer)).wall) throw new ApiError(403, 'not_sharing', 'Share your own stats to see the wall.');
+    const id = new ObjectId(parse(Id, c.req.param()).userId);
+    const user = (await consentOf(d, id)).wall ? await collection(d, 'users').findOne({ _id: id }) : null;
+    if (!user?.displayName) throw new ApiError(404, 'not_found', 'This person is not on the wall.');
+    const now = Date.now();
+    const since = new Date(now - 45 * DAY_MS).toISOString().slice(0, 10);
+    const days = await collection(d, 'days').find({ userId: id, date: { $gte: since } }).toArray();
+    return c.json({
+      userId: String(id), name: user.displayName, avatar: user.avatar ?? '', gender: user.gender ?? '', me: String(id) === String(viewer),
+      stats: personStats(days, new Date(now).toISOString().slice(0, 10)),
+    });
   });
 }

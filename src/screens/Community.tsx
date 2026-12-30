@@ -13,8 +13,6 @@ import { Avatar, picture } from '../components/avatars';
 import { Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
-import { Challenges } from '../components/Challenges';
-import { WallSection } from './Wall';
 import { API, leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
 
 const INK = '#0C1A4B';
@@ -33,6 +31,25 @@ const Face = ({ mood, size, color }: { mood: Avatar; size: number; color: string
   </View>
 );
 
+/** A door into one part of Community: a picture, what it is, and a chevron. */
+function Door({ title, sub, scene, color, onPress }: { title: string; sub: string; scene: React.ReactNode; color: string; onPress: () => void }) {
+  return (
+    <Press accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.squad}>
+      <View style={[styles.scene, { backgroundColor: color }]}>
+        <Cloud height={70} color="#E3F8FD" />
+        {scene}
+      </View>
+      <View style={styles.squadName}>
+        <View style={{ flex: 1, alignItems: 'center', paddingLeft: 24 }}>
+          <Text style={styles.name}>{title}</Text>
+          <Text style={[styles.small, { textAlign: 'center' }]}>{sub}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={24} color="#00AFC4" />
+      </View>
+    </Press>
+  );
+}
+
 export const Screen10Community: React.FC = () => {
   const { goTo } = useMomi();
   return (
@@ -43,34 +60,19 @@ export const Screen10Community: React.FC = () => {
         <Text style={styles.sub}>{'Join a community, take on\nchallenges and grow together.'}</Text>
       </View>
 
-      <Press onPress={() => goTo(7)} style={styles.squad}>
-        <View style={styles.scene}>
-          <Cloud height={70} color="#E3F8FD" />
-          <View style={{ position: 'absolute', left: 14, bottom: -6 }}><Momi mood="panda.hi" size={104} /></View>
-          <View style={{ position: 'absolute', right: 6, bottom: -2 }}><Momi mood="peacock" size={126} /></View>
-          <View style={{ position: 'absolute', alignSelf: 'center', bottom: -10 }}><Momi mood="hi" size={154} /></View>
-        </View>
-        <View style={styles.squadName}>
-          <View style={{ flex: 1, alignItems: 'center', paddingLeft: 24 }}>
-            <Text style={styles.name}>Leaderboards</Text>
-            <Text style={styles.small}>See how you rank with friends and the world</Text>
-          </View>
-          <Ionicons name="chevron-forward" size={24} color="#00AFC4" />
-        </View>
-      </Press>
-
-      <Text style={styles.head}>Community Challenges</Text>
-      <Challenges />
-
-      <Text style={styles.head}>Wall of Shame</Text>
-      <WallSection />
-
-      <View style={styles.trio}>
-        <Cloud height={80} color="#D6F5FB" round />
-        <Momi mood="bear.hi" size={118} />
-        <Momi mood="octopus.happy" size={112} />
-        <Momi mood="panda.hi" size={118} />
-      </View>
+      <Door title="Leaderboards" sub="See how you rank with friends and the world" color="#B9ECF8" onPress={() => goTo(7)} scene={<>
+        <View style={{ position: 'absolute', left: 14, bottom: -6 }}><Momi mood="panda.hi" size={104} /></View>
+        <View style={{ position: 'absolute', right: 6, bottom: -2 }}><Momi mood="peacock" size={126} /></View>
+        <View style={{ position: 'absolute', alignSelf: 'center', bottom: -10 }}><Momi mood="hi" size={154} /></View>
+      </>} />
+      <Door title="Challenges" sub="Right now, today, this week and beyond" color="#FFE9C2" onPress={() => goTo(24)} scene={<>
+        <View style={{ position: 'absolute', left: 30, bottom: -4 }}><Momi mood="bear.hi" size={120} /></View>
+        <View style={{ position: 'absolute', right: 30, bottom: 16 }}><Trophy size={84} gold /></View>
+      </>} />
+      <Door title="Wall of Shame" sub="Who is scrolling the most. Share to see" color="#FFDDD8" onPress={() => goTo(25)} scene={<>
+        <View style={{ position: 'absolute', left: 30, bottom: -4 }}><Momi mood="octopus.happy" size={118} /></View>
+        <View style={{ position: 'absolute', right: 30, bottom: -6 }}><Momi mood="sad" size={134} /></View>
+      </>} />
     </RefreshScroll>
   );
 };
@@ -195,7 +197,6 @@ const styles = StyleSheet.create({
   small: { fontSize: 13.5, fontWeight: '600', color: SOFT },
   head: { fontSize: 17, fontWeight: '800', color: INK },
   share: { ...card, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  trio: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', minHeight: 126, marginHorizontal: -8 },
   versus: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' },
   vs: { fontSize: 30, fontWeight: '900', color: INK },
   crown: { fontSize: 22, marginBottom: -12, zIndex: 1 },

@@ -12,7 +12,7 @@ import { Avatar, picture } from '../components/avatars';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
 import { challengeDetail, joinChallenge, leaveChallenge, type ChallengeDetail } from '../api';
-import { RULES, score, timeLeft } from '../challengeText';
+import { RULES, people, score, standing, timeLeft } from '../challengeText';
 import { THEMES } from '../challengeTheme';
 
 const INK = '#0C1A4B';
@@ -53,7 +53,7 @@ export const ScreenChallenge: React.FC = () => {
   const over = data && data.endsOn < new Date().toISOString().slice(0, 10);
 
   return (
-    <RefreshScroll style={{ flex: 1 }} contentContainerStyle={styles.pad} header={<Header back={10} title={data?.title ?? 'Challenge'} />}>
+    <RefreshScroll style={{ flex: 1 }} contentContainerStyle={styles.pad} header={<Header back={24} title={data?.title ?? 'Challenge'} />}>
       {!data && !error && <Text style={styles.note}>Loading…</Text>}
       {!!error && (
         <View style={styles.card}>
@@ -61,13 +61,28 @@ export const ScreenChallenge: React.FC = () => {
           <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>
         </View>
       )}
-      {data && (
+      {data?.about && (
+        <>
+          <View style={[styles.card, { alignItems: 'center', backgroundColor: th.bg }]}>
+            <Momi mood={data.progress?.state === 'failed' ? 'sad' : data.joined ? 'happy' : 'hi'} size={120} />
+            <Text style={styles.big}>{timeLeft(data)}</Text>
+            <Text style={styles.small}>{data.about}</Text>
+            <Text style={styles.small}>{`${people(data.people)}. Nobody sees your name here.`}</Text>
+          </View>
+          {!!data.progress && <View style={styles.card}><Text style={styles.head}>Your progress</Text><Text style={styles.name}>{standing(data)}</Text></View>}
+          {!over && (data.joined
+            ? <OutlineButton label="Leave challenge" onPress={change} />
+            : <TealButton label="Join challenge" disabled={busy} onPress={change} />)}
+        </>
+      )}
+      {data && !data.about && (
         <>
           <View style={[styles.card, { alignItems: 'center', backgroundColor: th.bg }]}>
             <Momi mood={data.joined ? 'happy' : 'hi'} size={120} />
             <Text style={styles.big}>{timeLeft(data)}</Text>
             <Text style={styles.small}>{RULES[data.metric].long}</Text>
             <Text style={styles.small}>Only finished days count. People who join see your name and picture.</Text>
+            <Text style={styles.small}>{people(data.people)}</Text>
           </View>
 
           <View style={styles.card}>

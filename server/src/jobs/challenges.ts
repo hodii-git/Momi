@@ -2,6 +2,7 @@
 import type { Db, ObjectId, WithId } from 'mongodb';
 import { collection, type Challenge } from '../models.ts';
 import { consentOf } from '../routes/consent.ts';
+import { showing } from '../catalog.ts';
 import { BASELINE_DAYS, leastTime, mostImproved, streak, type Days } from '../score.ts';
 
 const DAY_MS = 86_400_000;
@@ -27,6 +28,17 @@ export async function openChallenges(db: Db, now = new Date()) {
     await challenges.updateOne({ kind: c.kind, startsOn: c.startsOn, title: c.title }, { $setOnInsert: { ...c, closed: false } }, { upsert: true });
   const over = await challenges.find({ closed: false, endsOn: { $lt: key(now.getTime() - 2 * DAY_MS) } }).toArray();
   for (const c of over) await challenges.updateOne({ _id: c._id }, { $set: { closed: true } });
+}
+
+/** Makes sure the catalogue challenges on show right now exist, and returns their ids. */
+export async function openRotating(db: Db, now = new Date()) {
+  const challenges = collection(db, 'challenges');
+  const ids: ObjectId[] = [];
+  for (const { kind, title, rule, startsOn, endsOn } of showing(now)) {
+    await challenges.updateOne({ kind, startsOn, title }, { $setOnInsert: { kind, title, rule, metric: 'leastTime', startsOn, endsOn, closed: false } }, { upsert: true });
+    ids.push((await challenges.findOne({ kind, startsOn, title }))!._id);
+  }
+  return ids;
 }
 
 const SCORES = { leastTime, mostImproved, streak };

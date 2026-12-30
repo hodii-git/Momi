@@ -37,7 +37,8 @@ export async function awardClosed(db: Db, now = new Date()): Promise<number> {
       await save({ userId: r.userId, source: 'board', sourceId: b._id, title: boardTitle(b), period: b.period, rank: r.rank, stats: { value: r.value, ranked: b.rows.length } });
   // Challenges that closed in the last 60 days and have no awards yet
   for (const c of await collection(db, 'challenges').find({ closed: true, endsOn: { $gte: key(now.getTime() - 60 * DAY_MS) } }).toArray()) {
-    if (await awards.findOne({ source: 'challenge', sourceId: c._id })) continue;
+    // Personal goals have no ranking, so no top three
+    if (c.rule || await awards.findOne({ source: 'challenge', sourceId: c._id })) continue;
     const rows = rank(await challengeScores(db, c, c.endsOn), c.metric);
     for (const r of topThree(rows))
       await save({ userId: r.userId, source: 'challenge', sourceId: c._id, title: c.title, period: `${c.kind}:${c.startsOn}`, rank: r.rank, stats: { value: r.value, ranked: rows.length } });
