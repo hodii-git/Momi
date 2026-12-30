@@ -7,6 +7,7 @@ import { Press } from './Motion';
 import { useMomi } from '../context/MomiContext';
 import { API, challenges, joinChallenge, type Challenge } from '../api';
 import { RULES, timeLeft } from '../challengeText';
+import { THEMES } from '../challengeTheme';
 
 export function Challenges() {
   const { state, set, goTo, showToast } = useMomi();
@@ -51,19 +52,23 @@ export function Challenges() {
           <Text style={[styles.small, { flex: 1 }]}>{note}{failed ? ' Tap to try again.' : ''}</Text>
         </Press>
       )}
-      {list?.map((c) => (
-        <Press key={c.id} onPress={() => { set({ page: c.id }); goTo(22); }} style={styles.card}>
-          <View style={styles.star}><Ionicons name="star" size={22} color="#FFD54D" /></View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.name}>{c.title}</Text>
-            <Text style={styles.small}>{RULES[c.metric].short}</Text>
-            <Text style={styles.when}>{timeLeft(c)}</Text>
-          </View>
-          {c.joined
-            ? <View style={styles.joined}><Text style={styles.joinedText}>Joined ✓</Text></View>
-            : <Press accessibilityLabel={`Join ${c.title}`} onPress={() => join(c)} style={styles.join}><Text style={styles.joinText}>{busy === c.id ? '…' : 'Join'}</Text></Press>}
-        </Press>
-      ))}
+      {list?.map((c) => {
+        const th = THEMES[c.kind];
+        return (
+          <Press key={c.id} onPress={() => { set({ page: c.id }); goTo(22); }} style={[styles.card, { backgroundColor: th.bg }]}>
+            <View style={[styles.star, { backgroundColor: th.dot }]}><Ionicons name={th.icon} size={22} color="#FFFFFF" /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.kind, { color: th.ink }]}>{th.label}</Text>
+              <Text style={styles.name}>{c.title}</Text>
+              <Text style={styles.small}>{RULES[c.metric].short}</Text>
+              <Text style={[styles.when, { color: th.ink }]}>{timeLeft(c)}</Text>
+            </View>
+            {c.joined
+              ? <View style={styles.joined}><Text style={[styles.joinedText, { color: th.ink }]}>Joined ✓</Text></View>
+              : <Press accessibilityLabel={`Join ${c.title}`} onPress={() => join(c)} style={[styles.join, { backgroundColor: th.ink }]}><Text style={styles.joinText}>{busy === c.id ? '…' : 'Join'}</Text></Press>}
+          </Press>
+        );
+      })}
     </View>
   );
 }
@@ -71,6 +76,7 @@ export function Challenges() {
 const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: '#E9E2FD' },
   star: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#8B63E8', alignItems: 'center', justifyContent: 'center' },
+  kind: { fontSize: 11, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase' },
   name: { fontSize: 16, fontWeight: '800', color: '#0C1A4B' },
   small: { fontSize: 13, fontWeight: '600', color: '#35436C' },
   when: { fontSize: 12, fontWeight: '800', color: '#6C4FD8', marginTop: 2 },

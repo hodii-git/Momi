@@ -4,6 +4,7 @@ import type { Db } from 'mongodb';
 import { ping } from './db.ts';
 import { handleErrors } from './http.ts';
 import { accountRoutes } from './routes/accounts.ts';
+import { awardRoutes } from './routes/awards.ts';
 import { boardRoutes } from './routes/boards.ts';
 import { challengeRoutes, entryRoutes } from './routes/challenges.ts';
 import { consentRoutes } from './routes/consent.ts';
@@ -29,5 +30,6 @@ export function buildApp(db: GetDb) {
   boardRoutes(app, db);
   challengeRoutes(app, db);
   entryRoutes(app, db);
+  awardRoutes(app, db);
   return app;
 }

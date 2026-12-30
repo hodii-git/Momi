@@ -51,8 +51,8 @@ export const Screen10Community: React.FC = () => {
         </View>
         <View style={styles.squadName}>
           <View style={{ flex: 1, alignItems: 'center', paddingLeft: 24 }}>
-            <Text style={styles.name}>Momi Squad</Text>
-            <Text style={styles.small}>Online circles are coming soon</Text>
+            <Text style={styles.name}>Leaderboards</Text>
+            <Text style={styles.small}>See how you rank with friends and the world</Text>
           </View>
           <Ionicons name="chevron-forward" size={24} color="#00AFC4" />
         </View>

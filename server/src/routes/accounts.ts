@@ -65,6 +65,7 @@ export function accountRoutes(app: App, db: GetDb) {
     await removeFromBoards(d, userId);
     await collection(d, 'consents').deleteMany({ userId });
     await collection(d, 'entries').deleteMany({ userId });
+    await collection(d, 'awards').deleteMany({ userId });
     await collection(d, 'sessions').deleteMany({ userId });
     await collection(d, 'users').deleteOne({ _id: userId });
     return c.body(null, 204);

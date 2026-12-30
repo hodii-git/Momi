@@ -1,6 +1,8 @@
 /** Opens the current and next daily, weekly and yearly challenges (BUILD_PLAN.md P4-13, P4-14). */
-import type { Db } from 'mongodb';
+import type { Db, ObjectId, WithId } from 'mongodb';
 import { collection, type Challenge } from '../models.ts';
+import { consentOf } from '../routes/consent.ts';
+import { BASELINE_DAYS, leastTime, mostImproved, streak, type Days } from '../score.ts';
 
 const DAY_MS = 86_400_000;
 const key = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -25,4 +27,23 @@ export async function openChallenges(db: Db, now = new Date()) {
     await challenges.updateOne({ kind: c.kind, startsOn: c.startsOn, title: c.title }, { $setOnInsert: { ...c, closed: false } }, { upsert: true });
   const over = await challenges.find({ closed: false, endsOn: { $lt: key(now.getTime() - 2 * DAY_MS) } }).toArray();
   for (const c of over) await challenges.updateOne({ _id: c._id }, { $set: { closed: true } });
+}
+
+const SCORES = { leastTime, mostImproved, streak };
+
+/** Everyone who joined and still shares, with their score over the finished days up to `to` (used by the ranking and by awards). */
+export async function challengeScores(db: Db, challenge: WithId<Challenge>, to: string) {
+  const { _id, metric, startsOn } = challenge;
+  const scores: { userId: ObjectId; value: number; name: string; avatar: string }[] = [];
+  if (to < startsOn) return scores;
+  const from = new Date(Date.parse(`${startsOn}T00:00:00Z`) - (metric === 'mostImproved' ? BASELINE_DAYS * DAY_MS : 0)).toISOString().slice(0, 10);
+  for (const entry of await collection(db, 'entries').find({ challengeId: _id }).toArray()) {
+    if (!(await consentOf(db, entry.userId)).boards) continue;
+    const user = await collection(db, 'users').findOne({ _id: entry.userId });
+    if (!user?.displayName) continue;
+    const days = await collection(db, 'days').find({ userId: entry.userId, date: { $gte: from, $lte: to } }, { projection: { sessions: 0 } }).toArray();
+    const value = SCORES[metric](Object.fromEntries(days.map((x) => [x.date, x])) as Days, startsOn, to);
+    if (value !== null) scores.push({ userId: entry.userId, value, name: user.displayName, avatar: user.avatar ?? '' });
+  }
+  return scores;
 }

@@ -13,6 +13,7 @@ import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
 import { challengeDetail, joinChallenge, leaveChallenge, type ChallengeDetail } from '../api';
 import { RULES, score, timeLeft } from '../challengeText';
+import { THEMES } from '../challengeTheme';
 
 const INK = '#0C1A4B';
 const SOFT = '#35436C';
@@ -47,6 +48,7 @@ export const ScreenChallenge: React.FC = () => {
     setBusy(false);
   };
   const share = () => { set({ page: 'sharing' }); goTo(16); };
+  const th = THEMES[data?.kind ?? 'weekly'];
   const today = totals[0] ?? 0;
   const over = data && data.endsOn < new Date().toISOString().slice(0, 10);
 
@@ -61,7 +63,7 @@ export const ScreenChallenge: React.FC = () => {
       )}
       {data && (
         <>
-          <View style={[styles.card, { alignItems: 'center' }]}>
+          <View style={[styles.card, { alignItems: 'center', backgroundColor: th.bg }]}>
             <Momi mood={data.joined ? 'happy' : 'hi'} size={120} />
             <Text style={styles.big}>{timeLeft(data)}</Text>
             <Text style={styles.small}>{RULES[data.metric].long}</Text>
@@ -70,7 +72,7 @@ export const ScreenChallenge: React.FC = () => {
 
           <View style={styles.card}>
             <Text style={styles.head}>Your progress</Text>
-            <View style={styles.track}><View style={[styles.fill, { width: `${(data.daysDone / data.daysTotal) * 100}%` }]} /></View>
+            <View style={styles.track}><View style={[styles.fill, { width: `${(data.daysDone / data.daysTotal) * 100}%`, backgroundColor: th.dot }]} /></View>
             <Text style={styles.small}>{`${data.daysDone} of ${data.daysTotal} days scored`}</Text>
             <Text style={styles.small}>{`Today: ${fmtMins(today)} of ${fmtMins(state.dailyLimitMinutes)}`}</Text>
             <Text style={styles.name}>
@@ -83,7 +85,7 @@ export const ScreenChallenge: React.FC = () => {
             <Text style={styles.head}>Top 3</Text>
             {data.rows.length === 0 && <Text style={styles.small}>Nobody is ranked yet.</Text>}
             {data.rows.slice(0, 3).map((r, i) => (
-              <View key={i} style={[styles.row, r.me && styles.mine]}>
+              <View key={i} style={[styles.row, r.me && { backgroundColor: th.bg }]}>
                 <Text style={styles.medal}>{MEDALS[r.rank - 1] ?? r.rank}</Text>
                 <View style={styles.face}><Momi mood={r.me ? picture(state.featuredCrewId) : ((r.avatar || 'panda') as Avatar)} size={34} /></View>
                 <Text style={styles.rowName}>{r.me ? 'You' : r.name}</Text>
@@ -116,7 +118,6 @@ const styles = StyleSheet.create({
   track: { height: 12, borderRadius: 6, backgroundColor: '#F0F1F6', overflow: 'hidden' },
   fill: { height: '100%', borderRadius: 6, backgroundColor: '#01C3CC' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 6, paddingHorizontal: 8, borderRadius: 14 },
-  mine: { backgroundColor: '#DBF3FD' },
   medal: { width: 24, fontSize: 18, textAlign: 'center' },
   face: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#EAF9FC', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   rowName: { flex: 1, fontSize: 15, fontWeight: '800', color: INK },
