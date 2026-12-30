@@ -2,8 +2,10 @@
 package expo.modules.momiusage
 
 import android.app.AppOpsManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.net.Uri
@@ -67,6 +69,20 @@ class MomiUsageModule : Module() {
       (0 until days).map {
         sessions(context, startOfDay(it), if (it == 0) System.currentTimeMillis() else startOfDay(it - 1))
           .map { s -> mapOf("app" to s.app, "at" to s.at.toDouble(), "secs" to s.secs) }
+      }
+    }
+
+    // The launcher icon is one of three activity-aliases (plugins/mood-icons.js)
+    Function("icon") { name: String ->
+      val pm = context.packageManager
+      val names = listOf("good", "close", "over")
+      // The new one goes on first, so there is never a moment with no icon
+      for (n in listOf(name) + names.filter { it != name }) {
+        if (n !in names) continue
+        val alias = ComponentName(context.packageName, context.packageName + ".Icon_" + n)
+        val on = pm.getComponentEnabledSetting(alias).let { it == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (it == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && n == "good") }
+        if (on != (n == name)) pm.setComponentEnabledSetting(alias,
+          if (n == name) PackageManager.COMPONENT_ENABLED_STATE_ENABLED else PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
       }
     }
 

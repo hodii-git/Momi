@@ -16,6 +16,7 @@ import { ScreenQuestions, ScreenProjection, ScreenPlan, ScreenPaywall } from './
 import { ScreenPermissions } from './src/screens/Permissions';
 import { Notifications } from './src/screens/Notifications';
 import { usePush } from './src/push';
+import { useAppIcon } from './src/appIcon';
 import { inviteIn } from './src/api';
 import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from './src/screens/RefereeFlow';
 import { ScreenAward } from './src/screens/Award';
@@ -46,6 +47,7 @@ const useTapped = Platform.OS === 'web' ? () => null : ExpoNotifications.useLast
 
 const Router: React.FC = () => {
   const { state, set, goTo, toastMessage, speech, locked, ready, back, leaving, setLeaving, guard } = useMomi();
+  useAppIcon(state);
 
   React.useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', back);

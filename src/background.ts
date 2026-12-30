@@ -10,6 +10,7 @@ import Usage from '../modules/momi-usage';
 import { people, personDays, signedIn } from './api';
 import { dayKey } from './history';
 import { mergeUsage } from './merge';
+import { updateIcon } from './appIcon';
 import { load } from './store';
 import { syncNow } from './sync';
 import { MONGO, directBoards } from './direct';
@@ -29,8 +30,9 @@ async function check() {
     await directBoards().then(() => AsyncStorage.setItem('momi.boards', dayKey(new Date()))).catch(() => {});
   const state = await load();
   if (state.onboarded && state.apps?.length) {
-    const usage = await Usage.days(7).catch(() => []);
+    const usage = await Usage.usage(7).catch(() => []);
     await syncNow(mergeUsage(state, usage), state.apps);
+    await updateIcon(state);
   }
   if (!(await signedIn())) return;
   const now = new Date(), today = dayKey(now);
