@@ -7,7 +7,7 @@ import { ApiError, parse } from '../http.ts';
 import { rank } from '../jobs/boards.ts';
 import { challengeScores, openChallenges, openRotating } from '../jobs/challenges.ts';
 import { about } from '../catalog.ts';
-import { progress } from '../progress.ts';
+import { progress, standingOrder, tally, type Progress } from '../progress.ts';
 import { collection, type Challenge } from '../models.ts';
 import { consentOf } from './consent.ts';
 
@@ -91,10 +91,20 @@ export function entryRoutes(app: App, db: GetDb) {
     const entries = await collection(d, 'entries').find({ challengeId: _id! }).toArray();
     const entry = entries.find((e) => String(e.userId) === String(userId));
     if (challenge.rule) {
+      const now = new Date();
+      // Everyone's standing: counts for all, names only for people who switched leaderboards on
+      const all = await Promise.all(entries.slice(0, 500).map(async (e) => ({ e, p: await progressOf(d, challenge, e.userId, e.joinedAt, now) })));
+      const named: { name: string; avatar: string; me: boolean; state: Progress['state']; used: number }[] = [];
+      for (const { e, p } of all) {
+        if (named.length >= 100 || !(await consentOf(d, e.userId)).boards) continue;
+        const user = await collection(d, 'users').findOne({ _id: e.userId });
+        if (user?.displayName) named.push({ name: user.displayName, avatar: user.avatar ?? '', me: String(e.userId) === String(userId), state: p.state, used: p.used });
+      }
       return c.json({
         id: _id, kind, title, metric, startsOn, endsOn, closed, joined: !!entry, people: entries.length,
         rule: challenge.rule, app: challenge.rule.app, about: about(kind, challenge.rule),
-        ...(entry && { progress: await progressOf(d, challenge, userId, entry.joinedAt, new Date()) }),
+        counts: tally(all.map((x) => x.p)), standing: standingOrder(named).slice(0, 50), hidden: entries.length - named.length,
+        ...(entry && { progress: all.find((x) => String(x.e.userId) === String(userId))?.p ?? await progressOf(d, challenge, userId, entry.joinedAt, now) }),
       });
     }
     const scores = await challengeScores(d, challenge, to);

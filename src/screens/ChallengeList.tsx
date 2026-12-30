@@ -11,6 +11,7 @@ import { useMomi } from '../context/MomiContext';
 import { API, challenges, joinChallenge, type Challenge } from '../api';
 import { RULES, people, standing, timeLeft } from '../challengeText';
 import { THEMES, type ChallengeKind } from '../challengeTheme';
+import { ChallengeIcon } from '../components/ChallengeIcon';
 
 const SECTIONS: [ChallengeKind, string, string][] = [
   ['hourly', 'Right now', 'New ones every 3 hours'], ['daily', 'Today', 'New ones every day'], ['weekly', 'This week', 'New ones every Monday'],
@@ -68,7 +69,7 @@ export const ScreenChallenges: React.FC = () => {
             <View><Text style={s.head}>{head}</Text><Text style={s.small}>{sub}</Text></View>
             {mine.map((c) => (
               <Press key={c.id} onPress={() => { set({ page: c.id }); goTo(22); }} style={[s.card, { backgroundColor: th.bg }]}>
-                <View style={[s.dot, { backgroundColor: th.dot }]}><Ionicons name={th.icon} size={22} color="#FFFFFF" /></View>
+                <ChallengeIcon app={c.app} size={48} />
                 <View style={{ flex: 1 }}>
                   <Text style={s.name}>{c.title}</Text>
                   {!c.about && <Text style={s.small}>{RULES[c.metric].short}</Text>}
@@ -88,7 +89,7 @@ export const ScreenChallenges: React.FC = () => {
 
 const s = StyleSheet.create({
   pad: { paddingHorizontal: 20, paddingBottom: 28, gap: 18 },
-  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: '#E9E2FD' },
+  card: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, backgroundColor: '#FFFFFF', borderWidth: 2, borderColor: '#E3F1F4' },
   dot: { width: 42, height: 42, borderRadius: 21, alignItems: 'center', justifyContent: 'center' },
   head: { fontSize: 18, fontWeight: '900', color: '#0C1A4B' },
   name: { fontSize: 15, fontWeight: '800', color: '#0C1A4B' },

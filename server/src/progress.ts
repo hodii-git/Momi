@@ -52,3 +52,14 @@ export function progress(c: { kind: Kind; rule: Rule; startsOn: string; endsOn: 
   const needed = Math.round((Date.parse(c.endsOn) - Date.parse(c.startsOn)) / DAY_MS) + 1;
   return { state: inPeriod.length >= needed ? 'done' : 'nodata', used, max };
 }
+
+/** How many people are going, done and out, from each person's progress. Not-yet-reported ("waiting") counts as still going. */
+export function tally(all: Progress[]) {
+  const n = (...s: Progress['state'][]) => all.filter((p) => s.includes(p.state)).length;
+  return { inside: all.length, going: n('going', 'waiting'), done: n('done'), failed: n('failed'), unknown: n('nodata', 'untracked') };
+}
+
+const WEIGHT: Record<Progress['state'], number> = { done: 0, going: 1, waiting: 1, nodata: 2, untracked: 3, failed: 4 };
+/** Best first: finished, then still going, then out; inside each, the least time (or fewest opens) used. */
+export const standingOrder = <T extends { state: Progress['state']; used: number }>(rows: T[]) =>
+  [...rows].sort((a, b) => WEIGHT[a.state] - WEIGHT[b.state] || a.used - b.used);

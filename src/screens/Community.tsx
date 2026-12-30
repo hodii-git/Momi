@@ -11,6 +11,7 @@ import { Press } from '../components/Motion';
 import { Momi } from '../components/Momi';
 import { Avatar, picture } from '../components/avatars';
 import { Trophy } from '../components/Art';
+import { ChallengesScene, WallScene } from '../components/LiveScenes';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useWeek } from './Screens';
 import { API, leaderboard, type BoardPage, type BoardPeriod, type BoardScope } from '../api';
@@ -32,11 +33,11 @@ const Face = ({ mood, size, color }: { mood: Avatar; size: number; color: string
 );
 
 /** A door into one part of Community: a picture, what it is, and a chevron. */
-function Door({ title, sub, scene, color, onPress }: { title: string; sub: string; scene: React.ReactNode; color: string; onPress: () => void }) {
+function Door({ title, sub, scene, color, onPress, cloud = true }: { title: string; sub: string; scene: React.ReactNode; color: string; onPress: () => void; cloud?: boolean }) {
   return (
     <Press accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.squad}>
       <View style={[styles.scene, { backgroundColor: color }]}>
-        <Cloud height={70} color="#E3F8FD" />
+        {cloud && <Cloud height={70} color="#E3F8FD" />}
         {scene}
       </View>
       <View style={styles.squadName}>
@@ -65,13 +66,11 @@ export const Screen10Community: React.FC = () => {
         <View style={{ position: 'absolute', right: 6, bottom: -2 }}><Momi mood="peacock" size={126} /></View>
         <View style={{ position: 'absolute', alignSelf: 'center', bottom: -10 }}><Momi mood="hi" size={154} /></View>
       </>} />
-      <Door title="Challenges" sub="Right now, today, this week and beyond" color="#FFE9C2" onPress={() => goTo(24)} scene={<>
-        <View style={{ position: 'absolute', left: 30, bottom: -4 }}><Momi mood="bear.hi" size={120} /></View>
-        <View style={{ position: 'absolute', right: 30, bottom: 16 }}><Trophy size={84} gold /></View>
-      </>} />
-      <Door title="Wall of Shame" sub="Who is scrolling the most. Share to see" color="#FFDDD8" onPress={() => goTo(25)} scene={<>
-        <View style={{ position: 'absolute', left: 30, bottom: -4 }}><Momi mood="octopus.happy" size={118} /></View>
-        <View style={{ position: 'absolute', right: 30, bottom: -6 }}><Momi mood="sad" size={134} /></View>
+      <Door title="Challenges" sub="Right now, today, this week and beyond" color="#E6F8FA" onPress={() => goTo(24)} scene={<ChallengesScene />} />
+      <Door title="Wall of Shame" sub="Who is scrolling the most. Share to see" color="#2A2F42" cloud={false} onPress={() => goTo(25)} scene={<>
+        <WallScene />
+        <View style={{ position: 'absolute', left: 24, bottom: -4 }}><Momi mood="octopus.happy" size={112} /></View>
+        <View style={{ position: 'absolute', right: 24, bottom: -6 }}><Momi mood="sad" size={126} /></View>
       </>} />
     </RefreshScroll>
   );

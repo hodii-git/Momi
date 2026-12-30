@@ -108,7 +108,10 @@ export type Challenge = {
   /** Only on personal goals (the rest are ranked) */
   about?: string; app?: 'all' | 'tiktok' | 'instagram' | 'youtube'; rule?: { type: 'avoid' | 'minutes' | 'opens' | 'longest'; hours?: number }; progress?: Progress;
 };
-export type ChallengeDetail = Challenge & { joined: boolean; daysDone: number; daysTotal: number; rows: Omit<BoardRow, 'userId'>[]; mine: Omit<BoardRow, 'userId'> | null; total: number };
+export type GoalRow = { name: string; avatar: string; me: boolean; state: Progress['state']; used: number };
+export type GoalCounts = { inside: number; going: number; done: number; failed: number; unknown: number };
+/** A goal comes with counts and who is named (only people who switched leaderboards on); a ranked challenge with ranked rows. */
+export type ChallengeDetail = Challenge & { joined: boolean; daysDone: number; daysTotal: number; rows: Omit<BoardRow, 'userId'>[]; mine: Omit<BoardRow, 'userId'> | null; total: number; counts?: GoalCounts; standing?: GoalRow[]; hidden?: number };
 
 /** null when this phone has no account yet. */
 export const challenges = async () => (API && (await readToken()) ? call<{ current: Challenge[]; next: Challenge[] }>('GET', '/challenges') : null);
