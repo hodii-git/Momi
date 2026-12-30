@@ -32,20 +32,21 @@ export function challengeRoutes(app: App, db: GetDb) {
     const yesterday = new Date(now.getTime() - DAY_MS).toISOString().slice(0, 10);
     const found = await collection(d, 'challenges').find({ endsOn: { $gte: yesterday } }).sort({ startsOn: 1 }).toArray();
     const mine = new Map((await collection(d, 'entries').find({ userId }).toArray()).map((e) => [String(e.challengeId), e.joinedAt]));
-    const current: object[] = [], next: object[] = [];
-    for (const challenge of found) {
+    // Goals are listed while they are on show, or while I am in them; ranked ones while they run
+    const on = found.filter(({ _id, rule, kind, endsOn }) => (rule
+      ? rotating.has(String(_id)) || (mine.has(String(_id)) && (endsOn >= today || kind === 'hourly'))
+      : endsOn >= today));
+    // Asked for together, not one after another: from a phone each question is a round trip
+    const items = await Promise.all(on.map(async (challenge) => {
       const { _id, closed, rule, ...rest } = challenge;
       const joinedAt = mine.get(String(_id));
-      // Ranked ones show while they run; goals while they are on show, or while I am in them
-      const on = rule ? rotating.has(String(_id)) || (!!joinedAt && (rest.endsOn >= today || rest.kind === 'hourly')) : rest.endsOn >= today;
-      if (!on) continue;
-      const item = {
+      return {
         id: _id, ...rest, joined: !!joinedAt, people: await collection(d, 'entries').countDocuments({ challengeId: _id }),
         ...(rule && { rule, app: rule.app, about: about(rest.kind, rule) }),
         ...(rule && joinedAt && { progress: await progressOf(d, challenge, userId, joinedAt, now) }),
       };
-      (rest.startsOn <= today ? current : next).push(item);
-    }
+    }));
+    const current = items.filter((x) => x.startsOn <= today), next = items.filter((x) => x.startsOn > today);
     return c.json({ current, next });
   });
 }

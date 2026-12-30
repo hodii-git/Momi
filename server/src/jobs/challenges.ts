@@ -33,12 +33,18 @@ export async function openChallenges(db: Db, now = new Date()) {
 /** Makes sure the catalogue challenges on show right now exist, and returns their ids. */
 export async function openRotating(db: Db, now = new Date()) {
   const challenges = collection(db, 'challenges');
-  const ids: ObjectId[] = [];
-  for (const { kind, title, rule, startsOn, endsOn } of showing(now)) {
-    await challenges.updateOne({ kind, startsOn, title }, { $setOnInsert: { kind, title, rule, metric: 'leastTime', startsOn, endsOn, closed: false } }, { upsert: true });
-    ids.push((await challenges.findOne({ kind, startsOn, title }))!._id);
+  const wanted = showing(now);
+  // One read for what is already there, so opening the list stays quick from a phone
+  const find = () => challenges.find({ startsOn: { $in: [...new Set(wanted.map((w) => w.startsOn))] } }).toArray();
+  const key = (c: { kind: string; startsOn: string; title: string }) => `${c.kind}|${c.startsOn}|${c.title}`;
+  let have = new Map((await find()).map((c) => [key(c), c._id]));
+  const missing = wanted.filter((w) => !have.has(key(w)));
+  if (missing.length) {
+    await Promise.all(missing.map(({ kind, title, rule, startsOn, endsOn }) =>
+      challenges.updateOne({ kind, startsOn, title }, { $setOnInsert: { kind, title, rule, metric: 'leastTime', startsOn, endsOn, closed: false } }, { upsert: true })));
+    have = new Map((await find()).map((c) => [key(c), c._id]));
   }
-  return ids;
+  return wanted.map((w) => have.get(key(w))!);
 }
 
 const SCORES = { leastTime, mostImproved, streak };
