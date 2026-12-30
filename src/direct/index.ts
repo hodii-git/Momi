@@ -23,10 +23,15 @@ async function start() {
   return buildApp(async () => db);
 }
 
-/** No server runs the daily job in direct mode, so the phone builds any missing boards. */
+/** No server runs the daily job in direct mode, so the phone does it: challenges, then missing boards, then awards. */
 export async function directBoards() {
+  const { openChallenges } = require('../../server/src/jobs/challenges');
   const { buildBoards } = require('../../server/src/jobs/boards');
-  await buildBoards(directDb(MONGO, 'momi'));
+  const { awardClosed } = require('../../server/src/jobs/awards');
+  const db = directDb(MONGO, 'momi');
+  await openChallenges(db);
+  await buildBoards(db);
+  await awardClosed(db);
 }
 
 export async function directFetch(path: string, init: object): Promise<Response> {

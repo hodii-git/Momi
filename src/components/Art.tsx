@@ -34,6 +34,21 @@ export const Alert = ({ size = 46, good }: { size?: number; good?: boolean }) =>
   </Svg>
 );
 
+const METALS = { 1: ['#FFD54D', '#E89A00'], 2: ['#E3EAF2', '#9AA9BC'], 3: ['#F4B183', '#C0713A'] } as const;
+
+/** A badge for a top-three finish: a ribbon, a medal in gold, silver or bronze, and a star. */
+export const Medal = ({ rank, size = 48 }: { rank: 1 | 2 | 3; size?: number }) => {
+  const [light, dark] = METALS[rank];
+  return (
+    <Svg width={size} height={size} viewBox="0 0 48 48">
+      <Path d="M13 2H22L27 18H18Z M35 2H26L21 18H30Z" fill="#05C3D1" />
+      <Circle cx={24} cy={30} r={16} fill={dark} />
+      <Circle cx={24} cy={30} r={12.5} fill={light} />
+      <Path d="M24 21.5L26.4 27L32.3 27.6L27.9 31.5L29.2 37.3L24 34.3L18.8 37.3L20.1 31.5L15.7 27.6L21.6 27Z" fill="#FFFFFF" />
+    </Svg>
+  );
+};
+
 // A twelve-scallop rosette, the outline of a verified badge
 const SEAL = (() => {
   const at = (r: number, i: number) => `${(20 + r * Math.cos((i * Math.PI) / 12)).toFixed(2)} ${(20 + r * Math.sin((i * Math.PI) / 12)).toFixed(2)}`;

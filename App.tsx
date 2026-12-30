@@ -18,6 +18,7 @@ import { Notifications } from './src/screens/Notifications';
 import { usePush } from './src/push';
 import { inviteIn } from './src/api';
 import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from './src/screens/RefereeFlow';
+import { ScreenAward } from './src/screens/Award';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
@@ -157,6 +158,8 @@ const Router: React.FC = () => {
         return <ScreenRefereeHome />;
       case 22:
         return <ScreenChallenge />;
+      case 23:
+        return <ScreenAward />;
     }
   };
 

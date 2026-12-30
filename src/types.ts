@@ -1,5 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22;
+export type ScreenId = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23;
 export type ModeId = 'own' | 'together' | 'referee';
 export type AppId = 'tiktok' | 'instagram' | 'youtube';
 export type RelationshipType = 'Friend' | 'Parent' | 'Partner' | 'Other';

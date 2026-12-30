@@ -22,6 +22,7 @@ import { Person, people, removePerson, shareInvite, updateProfile } from '../api
 import { AppList, QUESTIONS } from './Flow';
 import { styles, useStreak } from './Screens';
 import { StreakCard } from '../components/StreakCard';
+import { AwardsCard } from '../components/Awards';
 import { useLimitEditor } from '../components/Limits';
 
 const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -62,6 +63,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
         <OutlineButton label="Edit profile" onPress={() => open('edit')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
       </Rise>
       <StreakCard streak={streak} />
+      <AwardsCard />
       <Group title="Screen time" delay={80}>
         <Row icon="⏱️" title="Time limits" value={`${fmtMins(state.dailyLimitMinutes)} total`} onPress={() => open('limit')} />
         <Row icon="📱" title="Limited apps" value={`${state.apps.length} chosen`} onPress={() => open('apps')} />

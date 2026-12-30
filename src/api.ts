@@ -113,6 +113,12 @@ export async function joinChallenge(id: string, who: { name: string; role: Role 
 }
 export const leaveChallenge = (id: string) => call('DELETE', `/challenges/${id}/join`);
 
+export type Award = { id: string; source: 'board' | 'challenge'; title: string; period: string; rank: 1 | 2 | 3; stats: { value: number; ranked: number }; earnedAt: string };
+export type Awards = { stars: number; first: number; second: number; third: number; awards: Award[] };
+
+/** My stars and badges. null when this phone has no account yet. */
+export const myAwards = async () => (API && (await readToken()) ? call<Awards>('GET', '/awards') : null);
+
 export async function deleteAccount() {
   if (API && (await readToken())) await call('DELETE', '/me');
   await dropToken();

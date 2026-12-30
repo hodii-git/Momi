@@ -46,7 +46,7 @@ export function directDb(uri: string, name: string) {
     };
     const update = async (q: object, u: object, upsert = false) => {
       const r = await command({ update: c, updates: [{ q, u, upsert }] });
-      return { modifiedCount: r.nModified ?? 0, matchedCount: r.n ?? 0 };
+      return { modifiedCount: r.nModified ?? 0, matchedCount: r.n ?? 0, upsertedCount: r.upserted?.length ?? 0 };
     };
     const remove = async (q: object, limit: number) => ({ deletedCount: (await command({ delete: c, deletes: [{ q, limit }] })).n ?? 0 });
     return {

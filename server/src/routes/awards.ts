@@ -11,10 +11,10 @@ const Id = z.object({ userId: z.string().regex(/^[a-f0-9]{24}$/) });
 
 async function awardsOf(d: Db, userId: ObjectId) {
   const rows = await collection(d, 'awards').find({ userId }).sort({ earnedAt: -1, _id: -1 }).limit(200).toArray();
-  const counted = await collection(d, 'awards').aggregate<{ _id: 1 | 2 | 3; n: number }>([{ $match: { userId } }, { $group: { _id: '$rank', n: { $sum: 1 } } }]).toArray();
-  const count = (rank: number) => counted.find((x) => x._id === rank)?.n ?? 0;
+  // Plain counts: the app's direct driver has no aggregate
+  const [first, second, third] = await Promise.all(([1, 2, 3] as const).map((rank) => collection(d, 'awards').countDocuments({ userId, rank })));
   return {
-    stars: count(1) + count(2) + count(3), first: count(1), second: count(2), third: count(3),
+    stars: first + second + third, first, second, third,
     awards: rows.map(({ _id, source, title, period, rank, stats, earnedAt }) => ({ id: _id, source, title, period, rank, stats, earnedAt })),
   };
 }

@@ -281,8 +281,8 @@ A top-3 finish is kept for good.
 |---|---|---|---|---|---|
 | P4-19 | [~] | When a board or challenge closes, save one award per top-3 person: what, rank, period, their stats then | server/src/jobs/awards.ts | Never changes later; no duplicates (built: `server/src/jobs/awards.ts`, run daily after the boards in `netlify/functions/boards.ts`; titles and top-3 rules tested here, the database test runs in CI) | P4-08, P4-16 |
 | P4-20 | [~] | `GET /awards` for me and for a public profile | server/src/routes/awards.ts | Returns the saved stats (built: `GET /awards` and `GET /awards/:userId`, the second only for people who share; database test runs in CI) | P4-19 |
-| P4-21 | [ ] | Stars and badges on the profile | Settings.tsx, Art.tsx | Count matches the server | P4-20 |
-| P4-22 | [ ] | Award detail: which challenge or board, when, rank and stats | src/screens/Award.tsx | All four shown | P4-21 |
+| P4-21 | [~] | Stars and badges on the profile | Settings.tsx, Art.tsx | Count matches the server (built: card on the profile; checked in the web preview against a stand-in server) | P4-20 |
+| P4-22 | [~] | Award detail: which challenge or board, when, rank and stats | src/screens/Award.tsx | All four shown (built, screen 23; web preview only) | P4-21 |
 | P4-23 | [ ] | Push when someone wins | awards.ts | Arrives once | P4-19, P2-26 |
 
 ### Phase 4E: Wall of Shame
@@ -412,3 +412,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P4-13, P4-14 | Daily, weekly (streak) and yearly (most improved) challenges, `GET /challenges`, opened by the daily job and when listed; Friends now highlights the Community tab. Tests: `server/test/challenges.test.ts`. Left: join, ranking and screens (P4-15 to P4-18); owner to confirm titles and rules |
 | 2026-12-30 | P4-15, P4-16 | Join, leave and ranking inside a challenge (finished days only; needs leaderboards opted in). Names capped at 30 in Edit profile too (display name stays 20). Left: screens (P4-17, P4-18), real database |
 | 2026-12-30 | P4-17, P4-18 | Challenge list with join on Community (`src/components/Challenges.tsx`, replaces the fixed card) and challenge detail with rules, time left, my progress and top 3 (`src/screens/Challenge.tsx`, screen 22). `GET /challenges` now says which I joined. Tested: `tsc`, server type check and unit tests (database tests run in CI), web preview driven against a stand-in server: list, detail, join, back. Left: a phone and a real database |
+| 2026-12-30 | P4-21, P4-22 | Stars and badges card on Profile (`src/components/Awards.tsx`), badge detail (`src/screens/Award.tsx`, screen 23), `src/awardText.ts`. Fixed for direct mode: `GET /awards` used `aggregate`, which the phone's driver lacks, and no phone ever saved awards or closed challenges (`directBoards` now does both). Tested: type checks, unit tests (database tests run in CI), web preview against a stand-in server. Left: a phone and a real database |
