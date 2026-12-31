@@ -259,11 +259,12 @@ export function PersonProgress({ who, range, onRange, left, picker }: { who: Sub
   const spent = who.apps.map((a) => ({ ...a, mins: sum(keys.map((k) => who.minutes(k, a.pkg))) })).sort((a, b) => b.mins - a.mins);
   const seen = keys.filter((k) => total(k) > 0);
   const within = seen.filter((k) => who.off(k) || total(k) <= who.limit(k)).length;
-  const bars = buckets(range);
+  const chart = chartOf(range), chartDays = daysIn(chart);
+  const bars = buckets(chart);
   const values = bars.map((b) => sum(b.days.filter((k) => k <= today).map(total)));
   const peak = Math.max(...values, 1);
   const step = peak <= 90 ? 30 : Math.ceil(peak / 180) * 60;
-  const week = daysIn(range).length === 7;
+  const week = chartDays.length === 7;
   const when = last === today ? 'today' : `on ${dateOf(last).toLocaleDateString('en', { month: 'short', day: 'numeric' })}`;
 
   return (
@@ -295,7 +296,7 @@ export function PersonProgress({ who, range, onRange, left, picker }: { who: Sub
           ))}
         </ScrollView>
         {spent.length > 3 && <Text style={s.more}>{`Scroll for ${spent.length - 3} more`}</Text>}
-        {week ? <Trend values={daysIn(range).map(total)} keys={daysIn(range)} limit={limit} />
+        {week ? <Trend values={chartDays.map(total)} keys={chartDays} limit={limit} />
           : <Bars values={values} labels={bars.map((b) => b.label)} top={Math.ceil(peak / step) * step} step={step} />}
       </View>
 
@@ -323,23 +324,24 @@ export function PersonProgress({ who, range, onRange, left, picker }: { who: Sub
 /** A person you watch: their days come from the server, and only if they linked to you. Totals only, never their sessions. */
 export function WatchedProgress({ person, onBack, picker }: { person: { userId: string; name: string }; onBack: () => void; picker?: React.ReactNode }) {
   const { showToast } = useMomi();
-  const [range, setRange] = useState<Range>(lastWeek);
+  const [range, setRange] = useState<Range>(todayOnly);
+  const { from, to } = chartOf(range);
   const [data, setData] = useState<PersonResponse>({ name: person.name, avatar: '', days: [] });
   // The referee never has to ask: it reloads by itself while today is on screen and whenever the app comes back to the front.
   // Background reloads stay quiet (no toast) so a bad signal does not nag; the first load and a date change still report errors.
-  const load = useCallback((quiet: boolean) => personDays(person.userId, range.from, range.to)
-    .then(setData).catch((e: Error) => { if (!quiet) showToast(e.message); }), [person.userId, range.from, range.to]);
+  const load = useCallback((quiet: boolean) => personDays(person.userId, from, to)
+    .then(setData).catch((e: Error) => { if (!quiet) showToast(e.message); }), [person.userId, from, to]);
   useEffect(() => {
     load(false);
     const timer = range.to >= keyOf(new Date()) ? setInterval(() => load(true), 60000) : undefined;
     const sub = AppState.addEventListener('change', state => { if (state === 'active') load(true); });
     return () => { if (timer) clearInterval(timer); sub.remove(); };
   }, [load]);
-  const made = subjectOver(data, daysIn(range));
+  const made = subjectOver(data, daysIn(chartOf(range)));
   const byDate = new Map(data.days.map((d) => [d.date, d]));
   const who: Subject = {
     name: data.name || person.name, picture: picture(made.avatar), apps: made.apps,
-    minutes: (k, pkg) => made.apps.find((a) => a.pkg === pkg)?.days[daysIn(range).indexOf(k)] ?? 0,
+    minutes: (k, pkg) => made.apps.find((a) => a.pkg === pkg)?.days[daysIn(chartOf(range)).indexOf(k)] ?? 0,
     limit: (k) => byDate.get(k)?.limit ?? made.limit,
     off: (k) => !!byDate.get(k)?.off,
     recorded: (k) => byDate.has(k),
@@ -350,8 +352,8 @@ export function WatchedProgress({ person, onBack, picker }: { person: { userId: 
 
 /** On this phone the only person with data is its owner, so this shows the referee's view of them. */
 export const Screen8RefereeAlert: React.FC = () => {
-  const [range, setRange] = useState<Range>(lastWeek);
-  return <PersonProgress who={useMySubject(range)} range={range} onRange={setRange} />;
+  const [range, setRange] = useState<Range>(todayOnly);
+  return <PersonProgress who={useMySubject(chartOf(range))} range={range} onRange={setRange} />;
 };
 
 const ROW = 56, PLOT = 164;
