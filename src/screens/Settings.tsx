@@ -1,6 +1,8 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { View, ScrollView, Share, Switch, StyleSheet, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
@@ -17,9 +19,9 @@ import { Friends } from './Friends';
 import { Header, Bell } from '../components/Header';
 import { Confirm, Ask } from '../components/Confirm';
 import { PERMS, usePermissions } from '../usage';
-import { DAY, trialEnd } from '../store';
+import { DAY, trialEnd, TRIAL_DAYS } from '../store';
 import { Person, people, removePerson, shareInvite, updateProfile } from '../api';
-import { AppList, QUESTIONS } from './Flow';
+import { AppList, Perks, PlanCards, QUESTIONS } from './Flow';
 import { styles, useStreak } from './Screens';
 import { StreakCard } from '../components/StreakCard';
 import { AwardsCard } from '../components/Awards';
@@ -206,6 +208,7 @@ function RefereeProfile() {
         </View>
       ))}
       <OutlineButton label="Track my own screen time" onPress={() => { set({ role: 'user', refereeDone: false, watching: true, question: 0 }); goTo(11); }} />
+      <OutlineButton label="Feedback" onPress={() => goTo(27)} />
       <OutlineButton label="Read the privacy policy" onPress={() => setPolicy(true)} />
       <OutlineButton label="Erase everything" onPress={() => setErasing(true)} />
       {removing && <Confirm onClose={() => setRemoving(null)} ask={{ title: `Stop watching ${removing.name || 'them'}?`, body: 'You will no longer see their progress.', action: 'Stop watching', run: () => remove(removing) }} />}
@@ -314,14 +317,27 @@ function Plan() {
   const { state } = useMomi();
   const done = useSaved();
   const [plan, setPlan, dirty] = useDraft(state.plan);
+  const started = !!state.trialStart;
+  const days = started ? Math.min(TRIAL_DAYS, daysLeft(state.trialStart)) : TRIAL_DAYS;
+  const ends = new Date(trialEnd(state.trialStart || Date.now())).toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
   return (
     <FormPage title="Subscription" dirty={dirty} onSave={(stay) => done({ plan }, stay)}>
-      <View style={styles.greenBanner}><Text style={styles.greenBannerTitle}>{state.trialStart ? `Free trial: ${daysLeft(state.trialStart)} days left` : 'Free trial not started'}</Text></View>
-      {([['Yearly', '$29.99 a year'], ['Monthly', '$4.99 a month']] as const).map(([name, price]) => (
-        <Press key={name} onPress={() => setPlan(name)} style={[styles.modeCard, plan === name && styles.modeCardActive]}>
-          <Text style={[styles.cardTitle, { flex: 1 }]}>{name}</Text><Text style={styles.cardDesc}>{price}</Text>
-        </Press>
-      ))}
+      <Rise>
+        <LinearGradient colors={['#1B2A6B', '#0A6E8C', '#05BFC9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={local.planHero}>
+          <View style={local.heroPill}><Ionicons name="star" size={13} color="#4A2E00" /><Text style={local.heroPillText}>{started ? 'FREE TRIAL · ACTIVE' : 'FREE TRIAL · NOT STARTED'}</Text></View>
+          <Text style={local.heroDays}>{days}</Text>
+          <Text style={local.heroLabel}>{days === 1 ? 'day left' : 'days left'}</Text>
+          <View style={local.heroMomi}><Momi mood={days <= 2 ? 'wow' : 'happy'} size={132} /></View>
+          <View style={local.heroTrack} accessibilityLabel={`${days} of ${TRIAL_DAYS} days left`}>
+            {Array.from({ length: TRIAL_DAYS }, (_, i) => <View key={i} style={[local.heroStep, i < days && local.heroStepOn]} />)}
+          </View>
+          <Text style={local.heroEnds}>{started ? `Free until ${ends}` : 'Your 7 free days start when you do'}</Text>
+        </LinearGradient>
+      </Rise>
+      <Text style={local.planHead}>You are on the free trial. Everything is unlocked.</Text>
+      <Perks />
+      <Text style={local.planHead}>Your plan for later</Text>
+      <PlanCards plan={plan} onPick={setPlan} />
       <Text style={styles.subtitle}>Payments are not switched on yet, so nothing is charged.</Text>
     </FormPage>
   );
@@ -428,6 +444,17 @@ export const Settings: React.FC = () => {
 };
 
 const local = StyleSheet.create({
+  planHero: { borderRadius: 28, padding: 20, overflow: 'hidden' },
+  heroPill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: '#FFD25A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 },
+  heroPillText: { fontSize: 11.5, fontWeight: '900', color: '#4A2E00', letterSpacing: 0.8 },
+  heroDays: { fontSize: 58, lineHeight: 66, fontWeight: '900', color: '#FFFFFF', marginTop: 10 },
+  heroLabel: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
+  heroMomi: { position: 'absolute', right: -4, top: 30 },
+  heroTrack: { flexDirection: 'row', gap: 5, marginTop: 18 },
+  heroStep: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.28)' },
+  heroStepOn: { backgroundColor: '#FFD25A' },
+  heroEnds: { fontSize: 13, fontWeight: '700', color: '#E2FBFD', marginTop: 10 },
+  planHead: { fontSize: 15, fontWeight: '800', color: '#0C1A4B', textAlign: 'center' },
   name: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 18, paddingVertical: 14, fontSize: 17, fontWeight: '800', color: '#0C1A4B' },
   card: { backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 22, borderWidth: 1.5, borderColor: '#E8F3F5', padding: 16, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },

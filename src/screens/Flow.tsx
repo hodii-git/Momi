@@ -242,9 +242,39 @@ const PERKS = [
   ['trophy', 'Streaks and time you win back'],
 ] as const;
 
+/** The list of what a subscription gives. Shared with the Subscription page in Profile. */
+export const Perks = () => (
+  <Rise delay={120} style={local.card}>
+    {PERKS.map(([icon, text]) => (
+      <View key={text} style={local.perk}>
+        <View style={local.perkIcon}><Ionicons name={icon} size={17} color="#05AFBD" /></View>
+        <Text style={local.perkText}>{text}</Text>
+        <Ionicons name="checkmark" size={20} color="#05BFC9" />
+      </View>
+    ))}
+  </Rise>
+);
+
+export const PlanCards = ({ plan, onPick }: { plan: 'Yearly' | 'Monthly'; onPick: (p: 'Yearly' | 'Monthly') => void }) => (
+  <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
+    {([['Yearly', '$29.99', 'a year', '$2.50 a month'], ['Monthly', '$4.99', 'a month', 'Billed monthly']] as const).map(([name, price, per, note], i) => (
+      <Rise key={name} delay={220 + i * 110} style={{ flex: 1 }}>
+        <Press accessibilityRole="button" accessibilityState={{ selected: plan === name }} onPress={() => onPick(name)} style={[local.plan, plan === name && local.planOn]}>
+          <Text style={local.planName}>{name}</Text>
+          <Text style={local.planPrice}>{price}</Text>
+          <Text style={local.planPer}>{per}</Text>
+          <Text style={local.planNote}>{note}</Text>
+          {plan === name && <View style={local.planCheck}><Check size={24} /></View>}
+        </Press>
+        {name === 'Yearly' && <View style={local.save} pointerEvents="none"><Text style={local.saveText}>SAVE 50%</Text></View>}
+      </Rise>
+    ))}
+  </View>
+);
+
 export const ScreenPaywall: React.FC = () => {
   const { state, startTrial, locked, showToast } = useMomi();
-  const [plan, setPlan] = useState('Yearly');
+  const [plan, setPlan] = useState<'Yearly' | 'Monthly'>('Yearly');
   return (
     <Page clouds plain footerStyle={local.footer} top={locked ? <View style={{ height: 12 }} /> : top(14, <View />)}
       footer={<TealButton big label={locked ? `Subscribe ${plan.toLowerCase()}` : 'Start 7 days free'} onPress={() => (locked ? showToast('Payments are not switched on yet.') : startTrial())} />}>
@@ -255,29 +285,8 @@ export const ScreenPaywall: React.FC = () => {
           <View style={local.bannerMomi}><Momi mood={locked ? 'sad' : 'congrats'} size={158} /></View>
         </LinearGradient>
       </Rise>
-      <Rise delay={120} style={local.card}>
-        {PERKS.map(([icon, text]) => (
-          <View key={text} style={local.perk}>
-            <View style={local.perkIcon}><Ionicons name={icon} size={17} color="#05AFBD" /></View>
-            <Text style={local.perkText}>{text}</Text>
-            <Ionicons name="checkmark" size={20} color="#05BFC9" />
-          </View>
-        ))}
-      </Rise>
-      <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
-        {([['Yearly', '$29.99', 'a year', '$2.50 a month'], ['Monthly', '$4.99', 'a month', 'Billed monthly']] as const).map(([name, price, per, note], i) => (
-          <Rise key={name} delay={220 + i * 110} style={{ flex: 1 }}>
-            <Press onPress={() => setPlan(name)} style={[local.plan, plan === name && local.planOn]}>
-              <Text style={local.planName}>{name}</Text>
-              <Text style={local.planPrice}>{price}</Text>
-              <Text style={local.planPer}>{per}</Text>
-              <Text style={local.planNote}>{note}</Text>
-              {plan === name && <View style={local.planCheck}><Check size={24} /></View>}
-            </Press>
-            {name === 'Yearly' && <View style={local.save} pointerEvents="none"><Text style={local.saveText}>SAVE 50%</Text></View>}
-          </Rise>
-        ))}
-      </View>
+      <Perks />
+      <PlanCards plan={plan} onPick={setPlan} />
       {!state.trialStart && <Text style={local.small}>We remind you the day before it ends. Nothing is charged automatically.</Text>}
     </Page>
   );

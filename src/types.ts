@@ -46,4 +46,6 @@ export interface AppState {
   bedtime: { on: boolean; start: number; end: number };
   reminder: { on: boolean; time: number };
   plan: 'Yearly' | 'Monthly';
+  /** Has read Alex's note on Home */
+  welcomed: boolean;
 }

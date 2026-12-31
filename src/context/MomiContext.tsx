@@ -74,6 +74,7 @@ const initialState: AppState = {
   bedtime: { on: false, start: 22 * 60, end: 6 * 60 },
   reminder: { on: false, time: 20 * 60 },
   plan: 'Yearly',
+  welcomed: false,
 };
 
 const MomiContext = createContext<MomiContextValue | null>(null);

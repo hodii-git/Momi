@@ -229,7 +229,7 @@ Everyone who tracks their own screen time pays. Referee-only accounts never see 
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P3-01 | [ ] | RevenueCat and Play products: monthly and annual | server/README.md | Products load in a test build | O-5 |
+| P3-01 | [ ] | RevenueCat and Play products: monthly and annual (owner, 31 December: payments come later, do not start yet) | server/README.md | Products load in a test build | O-5 |
 | P3-02 | [ ] | Add the RevenueCat library; identify it with our `userId` | package.json, src/billing.ts | Build passes | P3-01, P1-18 |
 | P3-03 | [ ] | Paywall shows real store prices and buys | Flow.tsx (ScreenPaywall) | Test purchase unlocks | P3-02 |
 | P3-04 | [ ] | Lock after the 7-day trial unless subscribed | MomiContext.tsx (`locked`) | Expired locks, subscribed does not | P3-03 |
@@ -307,7 +307,7 @@ A section inside Community. You see it only if you share.
 | P5-01 | [~] | Feedback as a chat: send, see own messages and replies (built as screen 27, from Profile; not tried on a phone) | server/src/routes/feedback.ts, src/screens/Feedback.tsx | Round trip works | P1-14 |
 | P5-02 | [~] | Owner can list feedback and reply (a script the owner runs, `npm run feedback` in server/; no admin route) | server/src/inbox.ts, server/scripts/feedback.ts | Reply shows in the app | P5-01 |
 | P5-03 | [~] | Official in-app rating prompt after a good moment (7 days in a row within the limit; at least 120 days apart; 3 times at most; the store decides if a box shows; not tried on a phone) | src/rating.ts | Asked at most as the store allows | none |
-| P5-04 | [ ] | Show store rating in the app, only if the store permits a reliable source | server, Settings.tsx | Real number or nothing | O-6 |
+| P5-04 | [ ] | Show the store rating in the app (owner, 31 December: **yes, show it**). Only the store's real number from a reliable source, never an invented one; show nothing until the app is listed | server, Settings.tsx | Real number or nothing | O-6 |
 | P5-05 | [ ] | Share cards for streaks, ranks and awards | src/share.ts | Image shares from the phone | P4-21 |
 | P5-06 | [ ] | Community chat: messages API with rate limit | server/src/routes/chat.ts | Tests pass | P4-28 |
 | P5-07 | [ ] | Community chat screen with report and block | src/screens/Chat.tsx | Two phones talk | P5-06 |
@@ -333,7 +333,7 @@ A section inside Community. You see it only if you share.
 | O-3 | [-] | Dropped: no email sending |
 | O-4 | [-] | Firebase project for Android push (not needed) |
 | O-5 | [ ] | Google Play Console and RevenueCat accounts |
-| O-6 | [ ] | Say whether showing the store rating is still wanted if no official source exists |
+| O-6 | [x] | **Decided 31 December (owner): yes, show the store rating in the app.** See P5-04 |
 | O-7 | [ ] | Apple developer account |
 
 Put keys in Netlify's environment variables. Never paste them into the repository or this file.
@@ -432,3 +432,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | P2-31, P3-08 | No screen or notice mentions the email app; referee help line updated. Trial start kept by account and by hashed Android id (`POST /me/trial`, `trials` collection), past reminders skipped. Privacy wording extended (owner to approve). P2-28 skipped: owner will not use Netlify | `tsc` app and server, app tests, server tests in CI; reinstall not tried on a phone |
 | 31 Dec 2026 | P5-03 | src/rating.ts, src/ratingRule.ts, test/rating.test.ts, MomiContext.tsx, package.json (expo-store-review) | `tsc` and 4 unit tests pass; not tried on a phone or a store build | Owner to approve the "good moment" rule; check on a Play build |
 | 2026-12-31 | Owner requests | assets/icons/great.png, src/iconMood.ts, plugins/mood-icons.js, MomiUsageModule.kt, appIcon.ts; avatars.ts, MomiContext.tsx; "MOMI" changed to "Momi" in screens, notices, server pages, app name | New green-gradient launcher icon (after 6 pm, at most half the limit used; the celebrating Momi with the trophy, drawn from the rig on the green gradient); new installs start with a random animated friend, saved choices are kept; spelling Momi everywhere the person reads it. `tsc` (app and server) and all unit tests pass; not seen on a phone | Owner to approve the green rule;  |
+| 2026-12-31 | Owner: welcome note, subscription page, P5-04, O-6 | Alex's note on first Home (`WelcomeNote.tsx`, `state.welcomed`): no close or tap-outside, button opens after 10 seconds, Feedback link returns to the note until agreed. Subscription page redesigned like the paywall with trial days left (`Settings.tsx`; `Perks` and `PlanCards` shared from `Flow.tsx`). Feedback button added to the referee profile. Store rating decided (show it); payments postponed | Type check only; not rendered, not run on a phone |

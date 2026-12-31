@@ -22,6 +22,7 @@ import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from '
 import { ScreenAward } from './src/screens/Award';
 import { ScreenChallenges } from './src/screens/ChallengeList';
 import { ScreenFeedback } from './src/screens/Feedback';
+import { WelcomeNote } from './src/components/WelcomeNote';
 import { ScreenWall, ScreenWallPerson } from './src/screens/Wall';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoNotifications from 'expo-notifications';
@@ -185,6 +186,9 @@ const Router: React.FC = () => {
       {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
+      {!locked && !state.welcomed && ((state.screen === 5 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
+        <WelcomeNote onDone={() => set({ welcomed: true })} onFeedback={() => goTo(27)} />
+      )}
       {leaving && (
         <Popup title="Save your changes?" body="You have changes that are not saved yet." onClose={() => setLeaving(null)}>
           <TealButton label="Save changes" disabled={!guard.current?.valid} onPress={() => leave(true)} />
