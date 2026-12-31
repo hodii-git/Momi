@@ -18,7 +18,7 @@ const INK = '#0C1A4B';
 const SOFT = '#35436C';
 const WHAT = {
   boards: { title: 'Leaderboards', sub: 'Compare with others', seen: ['Your display name and picture', 'Your country and region', 'Your score: average time, improvement and streak'] },
-  wall: { title: 'Wall of Shame', sub: 'Share yours to see other people’s', seen: ['Your display name, picture and gender', 'Time in each limited app, per day', 'How many times you open each one, and for how long', 'Your limit and whether you went over', 'If your phone stops reporting for 3 days'] },
+  wall: { title: 'Shame Wall', sub: 'Share yours to see other people’s', seen: ['Your display name, picture and gender', 'Time in each limited app, per day', 'How many times you open each one, and for how long', 'Your limit and whether you went over', 'If your phone stops reporting for 3 days'] },
 } as const;
 
 /** The opt-in screen. Both switches start off, and nothing is sent until Save. */

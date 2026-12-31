@@ -21,6 +21,7 @@ import { inviteIn } from './src/api';
 import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from './src/screens/RefereeFlow';
 import { ScreenAward } from './src/screens/Award';
 import { ScreenChallenges } from './src/screens/ChallengeList';
+import { ScreenFeedback } from './src/screens/Feedback';
 import { ScreenWall, ScreenWallPerson } from './src/screens/Wall';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoNotifications from 'expo-notifications';
@@ -170,6 +171,8 @@ const Router: React.FC = () => {
         return <ScreenWall />;
       case 26:
         return <ScreenWallPerson />;
+      case 27:
+        return <ScreenFeedback />;
     }
   };
 

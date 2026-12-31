@@ -94,7 +94,7 @@ const DRIP = [[8, 18], [34, 30], [62, 14], [88, 24], [112, 36]];
 function Spray({ word, size, color, angle, style }: { word: string; size: number; color: string; angle: string; style: object }) {
   return (
     <View style={[{ position: 'absolute', transform: [{ rotate: angle }] }, style]}>
-      <Text style={{ fontSize: size, lineHeight: size * 1.05, fontWeight: '900', fontStyle: 'italic', letterSpacing: 2, color, textShadowColor: '#0B1020', textShadowOffset: { width: 3, height: 3 }, textShadowRadius: 0, includeFontPadding: false }}>{word}</Text>
+      <Text style={{ fontSize: size, lineHeight: size * 1.05, fontWeight: '900', fontStyle: 'italic', letterSpacing: 2, color, textShadowColor: '#FFFFFF', textShadowOffset: { width: 3, height: 3 }, textShadowRadius: 0, includeFontPadding: false }}>{word}</Text>
       {DRIP.slice(0, Math.ceil(word.length / 1.5)).map(([x, h], i) => (
         <View key={i} style={{ position: 'absolute', left: (x / 120) * size * word.length * 0.55, top: size * 0.92, width: 4, height: h * (size / 40), borderRadius: 2, backgroundColor: color }} />
       ))}
@@ -102,15 +102,15 @@ function Spray({ word, size, color, angle, style }: { word: string; size: number
   );
 }
 
-/** The Wall of Shame card: a night wall of brick with the words sprayed on. */
+/** The Shame Wall card: a cream brick wall with the words sprayed on. */
 export function WallScene() {
   const row = [0, 1, 2, 3, 4, 5];
   return (
-    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#2A2F42', overflow: 'hidden' }]} pointerEvents="none">
-      {row.map((r) => <View key={r} style={{ position: 'absolute', left: 0, right: 0, top: r * 26, height: 1.5, backgroundColor: '#3A4058' }} />)}
-      {row.map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => <View key={`${r}${c}`} style={{ position: 'absolute', top: r * 26, height: 26, left: c * 56 + (r % 2 ? 28 : 0), width: 1.5, backgroundColor: '#3A4058' }} />))}
-      <Spray word="WALL" size={36} color="#19E3EE" angle="-38deg" style={{ right: 18, top: 46 }} />
-      <Spray word="SHAME" size={40} color="#FF4F93" angle="-6deg" style={{ left: 10, top: 44 }} />
+    <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FBF1DC', overflow: 'hidden' }]} pointerEvents="none">
+      {row.map((r) => <View key={r} style={{ position: 'absolute', left: 0, right: 0, top: r * 26, height: 1.5, backgroundColor: '#EADBB8' }} />)}
+      {row.map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => <View key={`${r}${c}`} style={{ position: 'absolute', top: r * 26, height: 26, left: c * 56 + (r % 2 ? 28 : 0), width: 1.5, backgroundColor: '#EADBB8' }} />))}
+      <Spray word="WALL" size={36} color="#0795A8" angle="-38deg" style={{ right: 18, top: 46 }} />
+      <Spray word="SHAME" size={40} color="#E8336F" angle="-6deg" style={{ left: 10, top: 44 }} />
     </View>
   );
 }

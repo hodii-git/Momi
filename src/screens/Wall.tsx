@@ -1,5 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-/** The Wall of Shame (P4-25) and one person's page on it (P4-26). Locked until you share your own stats. */
+/** The Shame Wall (P4-25) and one person's page on it (P4-26). Locked until you share your own stats. */
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -105,7 +105,7 @@ export const ScreenWall: React.FC = () => {
     );
   }
   return (
-    <RefreshScroll scrollRef={scroll} style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={10} title="Wall of Shame" />}>
+    <RefreshScroll scrollRef={scroll} style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={10} title="Shame Wall" />}>
       <View style={s.cast}>
         <Momi mood="octopus.happy" size={96} />
         <Momi mood="toomuch" size={140} />
@@ -147,7 +147,7 @@ export const ScreenWallPerson: React.FC = () => {
   const block = () => setAsk({ title: `Block ${person?.name}?`, body: 'You will not see each other anywhere, and any connection between you ends.', action: 'Block', run: () => blockPerson(id).then(() => goTo(25, false)).catch((e: Error) => showToast(e.message)) });
   const name = person?.me ? 'You' : person?.name ?? '';
   return (
-    <RefreshScroll style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={25} title={person ? (person.me ? 'Your page' : person.name) : 'Wall of Shame'} />}>
+    <RefreshScroll style={{ flex: 1 }} contentContainerStyle={s.pad} header={<Header back={25} title={person ? (person.me ? 'Your page' : person.name) : 'Shame Wall'} />}>
       {!person && !error && <Text style={s.note}>Loading…</Text>}
       {!!error && <Press onPress={() => setAttempt(attempt + 1)} style={s.card}><Text style={s.note}>{`${error} Try again`}</Text></Press>}
       {person && (

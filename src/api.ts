@@ -77,6 +77,10 @@ export const people = async () => (API && (await readToken()) ? call<Person[]>('
 export const friends = async () => (API && (await readToken()) ? call<Friend[]>('GET', '/friends') : []);
 export const removePerson = (id: string) => call<void>('DELETE', `/links/${id}`);
 
+export type FeedbackLine = { from: 'user' | 'owner'; text: string; at: string };
+export const myFeedback = async () => (API && (await readToken()) ? call<FeedbackLine[]>('GET', '/feedback') : []);
+export const sendFeedback = (text: string) => call<void>('POST', '/feedback', { text });
+
 export type Sharing = { wall: boolean; boards: boolean; displayName: string; country: string; region: string };
 
 /** What this account shares now. An account that does not exist yet shares nothing. */

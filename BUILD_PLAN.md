@@ -18,7 +18,7 @@ The single source of truth for what MOMI is becoming, for developers and AI agen
 
 - **Two kinds of account.** A **user** tracks their own screen time and pays. A **referee** only watches someone and never pays.
 - **A user picks:** *On my own*, *Together* (compete and support each other) or *With a referee*. Together and With a referee **cannot be passed without sharing an invite link**.
-- **Community tab:** friends, leaderboards (friends, region, country, worldwide), daily, weekly and annual challenges, stars and badges, chat, and the **Wall of Shame**.
+- **Community tab:** friends, leaderboards (friends, region, country, worldwide), daily, weekly and annual challenges, stars and badges, chat, and the **Shame Wall** (called "Wall of Shame" in older rows).
 - **Wall of Shame is give-and-get.** You see other people only if you opt in to share your own stats. You can opt out at any time. What it shows is what a referee would get.
 - **Price:** monthly or annual subscription. Today's screen shows $4.99 a month, $29.99 a year, 7 days free.
 
@@ -304,8 +304,8 @@ A section inside Community. You see it only if you share.
 
 | ID | Status | Task | Where | Done when | Needs |
 |---|---|---|---|---|---|
-| P5-01 | [ ] | Feedback as a chat: send, see own messages and replies | server/src/routes/feedback.ts, src/screens/Feedback.tsx | Round trip works | P1-14 |
-| P5-02 | [ ] | Owner can list feedback and reply | server/src/routes/admin.ts | Reply shows in the app | P5-01 |
+| P5-01 | [~] | Feedback as a chat: send, see own messages and replies (built as screen 27, from Profile; not tried on a phone) | server/src/routes/feedback.ts, src/screens/Feedback.tsx | Round trip works | P1-14 |
+| P5-02 | [~] | Owner can list feedback and reply (a script the owner runs, `npm run feedback` in server/; no admin route) | server/src/inbox.ts, server/scripts/feedback.ts | Reply shows in the app | P5-01 |
 | P5-03 | [ ] | Official in-app rating prompt after a good moment | src/rating.ts | Asked at most as the store allows | none |
 | P5-04 | [ ] | Show store rating in the app, only if the store permits a reliable source | server, Settings.tsx | Real number or nothing | O-6 |
 | P5-05 | [ ] | Share cards for streaks, ranks and awards | src/share.ts | Image shares from the phone | P4-21 |
@@ -362,6 +362,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-31 | P5-01, P5-02, P4-25 (name and look) | Owner: the wall is called "Shame Wall" everywhere in the app, and its Community card is a cream brick wall instead of the night one. Feedback chat on Profile; the owner answers with `npm run feedback`; deleting an account deletes its messages | `tsc` app and server, app tests, server tests with MongoDB in CI; both screens seen in a browser, not on a phone |
 | 2026-12-31 | P4-23, P4-29, P4-30 (P2-28 row) | A winner gets one phone notification that opens the award. The wall says who "stopped reporting" after 3 quiet days (consent version 3; kind if they had cut down). Owner reviews reports with `npm run reports` in `server/` and can remove someone for good. P2-28 was already built locally; row corrected | `tsc` app and server, app tests; server tests with MongoDB in CI; nothing tried on a phone |
 | 2026-12-30 | Web preview | The blank page was `useLastNotificationResponse` throwing in a browser; skipped on web (`App.tsx`). Screens marked "web preview does not build" (P1-36) can now be looked at | Type check; home, progress, community, referee view and sharing screen rendered in a browser; Android bundle. Not run on a phone |
 | 2026-12-30 | P4-03, P4-05 | "What you share" screen (Profile settings and Community): two switches, off by default, lists what others see, display name, country (prefilled from sign-up) and optional region. Under 13 cannot switch on (checked in the app only; age is self-declared). Files: src/screens/Consent.tsx, api.ts, Settings.tsx, Community.tsx, server names.ts, accounts.ts | 19 server tests; screen loaded on its own in a browser against a local server and MongoDB (save on, then off); Android bundle. The full web preview is blank at f9c776d too, cause not found. Not run on a phone |

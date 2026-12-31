@@ -68,7 +68,7 @@ export const BottomTabBar: React.FC = () => {
   const both = !referee && state.onboarded && state.watching;
   if (referee ? ![16, 17, 21].includes(state.screen) : state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17 && state.screen < 22 && !(both && state.screen === 21))) return null;
 
-  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 || state.screen === 22 || state.screen >= 24 || (state.screen === 16 && state.page === 'friends') ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 || state.screen === 23 ? 6 : state.screen;
+  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 || state.screen === 22 || (state.screen >= 24 && state.screen <= 26) || (state.screen === 16 && state.page === 'friends') ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 || state.screen === 23 || state.screen === 27 ? 6 : state.screen;
 
   return (
     <>

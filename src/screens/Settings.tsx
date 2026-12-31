@@ -74,13 +74,14 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       <Group title="Account" delay={160}>
         <Row icon="💎" title="Subscription" value={`${state.plan} plan selected`} onPress={() => open('plan')} />
         <Row icon="🤝" title="Referee" value={state.invited ? 'Invite shared' : 'No one yet'} onPress={() => open('referee')} />
-        <Row icon="👀" title="What you share" value="Leaderboards and Wall of Shame" onPress={() => open('sharing')} />
+        <Row icon="👀" title="What you share" value="Leaderboards and Shame Wall" onPress={() => open('sharing')} />
         <Row icon="🎯" title="My habits and goals" value="Your answers from sign up" onPress={() => open('habits')} />
       </Group>
       <Group title="App" delay={240}>
         <Row icon="🔔" title="Daily reminder" value={state.reminder.on ? clock(state.reminder.time) : 'Off'} onPress={() => open('reminder')} />
         <Row icon="🔐" title="Permissions" value="What MOMI is allowed to do" onPress={() => open('permissions')} />
         <Row icon="🛡️" title="Privacy and my data" value="Export or erase" onPress={() => open('privacy')} />
+        <Row icon="💬" title="Send feedback" value="Chat with us" onPress={() => goTo(27)} />
         <Row icon="❓" title="How MOMI works" onPress={() => open('help')} />
         <Row icon="👋" title="Log out" value="Back to the welcome screen" onPress={() => setConfirm(logOut)} />
         <Row icon="🗑️" title="Erase everything" danger onPress={() => setConfirm(erase)} />
