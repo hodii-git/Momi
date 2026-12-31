@@ -1,4 +1,4 @@
-// Plan and rules: BUILD_PLAN.md at the repository root (P1-35). MOMI's own date picker: four shortcuts, then tap one day, or two for everything between.
+// Plan and rules: BUILD_PLAN.md at the repository root (P1-35). Momi's own date picker: four shortcuts, then tap one day, or two for everything between.
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';

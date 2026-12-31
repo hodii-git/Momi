@@ -1,5 +1,5 @@
 /**
- * Runs about every 15 minutes, also while MOMI is closed, with no Firebase: it uploads this phone's days
+ * Runs about every 15 minutes, also while Momi is closed, with no Firebase: it uploads this phone's days
  * and, for a referee, reads the people they watch and shows local notifications (rules: D-13).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';

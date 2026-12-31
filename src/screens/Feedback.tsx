@@ -36,7 +36,7 @@ export const ScreenFeedback: React.FC = () => {
     setSending(true);
     setError('');
     try {
-      await ensureAccount(state.answers.name || 'MOMI user', state.role === 'referee' ? 'referee' : 'user');
+      await ensureAccount(state.answers.name || 'Momi user', state.role === 'referee' ? 'referee' : 'user');
       await sendFeedback(text);
       setDraft('');
       setAttempt((n) => n + 1);
@@ -70,7 +70,7 @@ export const ScreenFeedback: React.FC = () => {
           <View key={l.at + l.from} style={[s.line, mine && { flexDirection: 'row-reverse' }]}>
             <Face mood={mine ? picture(state.featuredCrewId) : 'hi'} />
             <View style={[s.card, s.message, mine && s.mine]}>
-              <Text style={s.who}>{`${mine ? 'You' : 'MOMI'} · ${new Date(l.at).toLocaleDateString('en', { month: 'short', day: 'numeric' })}`}</Text>
+              <Text style={s.who}>{`${mine ? 'You' : 'Momi'} · ${new Date(l.at).toLocaleDateString('en', { month: 'short', day: 'numeric' })}`}</Text>
               <Text style={s.text}>{l.text}</Text>
             </View>
           </View>

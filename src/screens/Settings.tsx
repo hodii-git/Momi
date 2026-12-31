@@ -79,10 +79,10 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       </Group>
       <Group title="App" delay={240}>
         <Row icon="🔔" title="Daily reminder" value={state.reminder.on ? clock(state.reminder.time) : 'Off'} onPress={() => open('reminder')} />
-        <Row icon="🔐" title="Permissions" value="What MOMI is allowed to do" onPress={() => open('permissions')} />
+        <Row icon="🔐" title="Permissions" value="What Momi is allowed to do" onPress={() => open('permissions')} />
         <Row icon="🛡️" title="Privacy and my data" value="Export or erase" onPress={() => open('privacy')} />
         <Row icon="💬" title="Send feedback" value="Chat with us" onPress={() => goTo(27)} />
-        <Row icon="❓" title="How MOMI works" onPress={() => open('help')} />
+        <Row icon="❓" title="How Momi works" onPress={() => open('help')} />
         <Row icon="👋" title="Log out" value="Back to the welcome screen" onPress={() => setConfirm(logOut)} />
         <Row icon="🗑️" title="Erase everything" danger onPress={() => setConfirm(erase)} />
       </Group>
@@ -298,7 +298,7 @@ function Reminder() {
     if (!r.on) return;
     await Notifications.scheduleNotificationAsync({
       identifier: 'daily',
-      content: { title: 'MOMI', body: 'How did your screen time go today?' },
+      content: { title: 'Momi', body: 'How did your screen time go today?' },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: Math.floor(r.time / 60), minute: r.time % 60 },
     });
   };
@@ -346,7 +346,7 @@ function Referee() {
     }
   };
   const remove = (p: Person) => removePerson(p.id).then(() => {
-    // With the last one gone, MOMI goes back to saying there is no referee
+    // With the last one gone, Momi goes back to saying there is no referee
     if (list.length === 1) set({ invited: false });
     showToast('Removed.');
     load();
@@ -412,13 +412,13 @@ export const Settings: React.FC = () => {
     );
     case 'privacy': return (
       <Info title="Privacy and data">
-        <View style={local.card}><Text style={styles.cardDesc}>Screen time for your limited apps is saved in MOMI’s online database, with your name. People you link with can see your daily totals. Erase everything deletes it.</Text></View>
+        <View style={local.card}><Text style={styles.cardDesc}>Screen time for your limited apps is saved in Momi’s online database, with your name. People you link with can see your daily totals. Erase everything deletes it.</Text></View>
         <OutlineButton label="Read the privacy policy" onPress={() => setPolicy(true)} />
         <TealButton label="Export my data" onPress={() => Share.share({ message: JSON.stringify({ answers: state.answers, apps: state.apps.map((a) => a.label), dailyLimitMinutes: state.dailyLimitMinutes, role: state.role }, null, 2) })} />
       </Info>
     );
     default: return (
-      <Info title="How MOMI works">
+      <Info title="How Momi works">
         {[['Limits', 'Time in your limited apps is added up. At your limit, a stop screen covers them.'], ['Streaks', 'Each finished day under your limit adds one.'], ['Referee', 'Share an invite link with someone you trust. Each link works for one person. They see your daily totals and are told on their own phone.']].map(([t, d]) => (
           <View key={t} style={local.card}><Text style={styles.cardTitle}>{t}</Text><Text style={styles.cardDesc}>{d}</Text></View>
         ))}

@@ -48,7 +48,7 @@ export function useSessions(): Session[] {
 }
 
 export const PERMS = [
-  ['usage', 'Usage access', 'Lets MOMI read how long you spend in each app.'],
+  ['usage', 'Usage access', 'Lets Momi read how long you spend in each app.'],
   ['overlay', 'Display over other apps', 'Shows the stop screen when your limit is reached.'],
   ['battery', 'Run in the background', 'Stops your phone from switching the limit off.'],
   ['notify', 'Notifications', 'Trial reminders and the limit watcher.'],

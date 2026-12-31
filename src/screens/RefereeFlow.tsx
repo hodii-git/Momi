@@ -146,7 +146,7 @@ export const ScreenRefereeHome: React.FC = () => {
     <Page clouds plain center top={<View style={{ height: 36 }} />} footerStyle={local.footer} footer={state.onboarded ? undefined : <TealButton big label="Track my own screen time" onPress={track} />}>
       <Rise style={local.card}>
         <Text style={local.title}>{`Hi ${state.answers.name || 'there'}`}</Text>
-        <Text style={local.sub}>{list && !list.length ? (API ? 'No one yet. Ask them for an invite link, then tap it.' : 'No one yet. Connecting opens once MOMI’s server is live.') : 'The people you are watching out for.'}</Text>
+        <Text style={local.sub}>{list && !list.length ? (API ? 'No one yet. Ask them for an invite link, then tap it.' : 'No one yet. Connecting opens once Momi’s server is live.') : 'The people you are watching out for.'}</Text>
       </Rise>
       {!list?.length && <Rise delay={80} style={{ alignItems: 'center' }}><Momi mood="wink" size={220} /></Rise>}
       {list?.map((p) => (

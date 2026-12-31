@@ -16,7 +16,7 @@ class Alerts(private val context: Context) {
     manager.createNotificationChannel(NotificationChannel("alerts", "Limit warnings and daily check-ins", NotificationManager.IMPORTANCE_HIGH))
   }
 
-  /** Opens MOMI on a screen (momi://go/<number>, see src/links.ts): 5 home, 9 progress. Works from a closed app too. */
+  /** Opens Momi on a screen (momi://go/<number>, see src/links.ts): 5 home, 9 progress. Works from a closed app too. */
   private fun open(go: Int): PendingIntent = PendingIntent.getActivity(context, go,
     Intent(Intent.ACTION_VIEW, android.net.Uri.parse("momi://go/$go")).setPackage(context.packageName)
       .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP),

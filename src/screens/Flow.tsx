@@ -129,7 +129,7 @@ export const ScreenQuestions: React.FC = () => {
             })}
           </View>
         )}
-        {!ok && !!value && (q.key === 'age' || q.key === 'name') && <Text style={local.sub}>{q.key === 'age' ? 'MOMI is for ages 13 and up.' : 'Use at least two letters.'}</Text>}
+        {!ok && !!value && (q.key === 'age' || q.key === 'name') && <Text style={local.sub}>{q.key === 'age' ? 'Momi is for ages 13 and up.' : 'Use at least two letters.'}</Text>}
       </View>
     </Page>
   );

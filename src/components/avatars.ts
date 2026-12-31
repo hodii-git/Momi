@@ -26,5 +26,8 @@ export const PICTURES: Mood[] = ['idle', 'hi', 'happy', 'great', 'clap', 'talk',
 /** The friends a person can pick. 'locked' is the placeholder for one not yet earned. */
 export const FRIEND_PICTURES: FriendId[] = FRIENDS.map((f) => f.id).filter((id) => id !== 'locked');
 
+/** A new install starts with one of the animated friends, chosen at random. Anyone can change it in Edit profile. */
+export const randomFriend = (): FriendId => FRIEND_PICTURES[Math.floor(Math.random() * FRIEND_PICTURES.length)];
+
 export const isFriend = (id: string) => (FRIEND_PICTURES as string[]).includes(id);
 export const picture = (id: string): Avatar => (isFriend(id) || (PICTURES as string[]).includes(id) ? (id as Avatar) : 'idle');

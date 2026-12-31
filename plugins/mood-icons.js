@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const { withAndroidManifest, withDangerousMod } = require('expo/config-plugins');
 
-const NAMES = ['good', 'close', 'over'];
+const NAMES = ['good', 'great', 'close', 'over'];
 const alias = (name) => `.Icon_${name}`;
 
 const resources = (config) => withDangerousMod(config, ['android', (c) => {

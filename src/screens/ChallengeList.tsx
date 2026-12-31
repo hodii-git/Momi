@@ -32,7 +32,7 @@ export const ScreenChallenges: React.FC = () => {
   useEffect(() => {
     let current = true;
     setFailed(false);
-    if (!API) return setNote('Challenges need MOMI’s server, which this build is not connected to.');
+    if (!API) return setNote('Challenges need Momi’s server, which this build is not connected to.');
     challenges().then((found) => {
       if (!current) return;
       setList(found && found.current);

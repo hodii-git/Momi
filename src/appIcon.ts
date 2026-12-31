@@ -13,13 +13,13 @@ export async function updateIcon(state: State) {
     const [today] = await Usage.usage(1);
     if (!today) return;
     const used = state.apps.reduce((n, a) => n + minutesOf(today, a.pkg), 0);
-    Usage.icon(iconMood(used, state.dailyLimitMinutes));
+    Usage.icon(iconMood(used, state.dailyLimitMinutes, new Date().getHours()));
   } catch {
     // The icon is decoration: it must never stop anything else
   }
 }
 
-/** Switches when MOMI is left, not while it is being used: some phones close an app whose icon changes. */
+/** Switches when Momi is left, not while it is being used: some phones close an app whose icon changes. */
 export function useAppIcon(state: State) {
   const latest = useRef(state);
   latest.current = state;

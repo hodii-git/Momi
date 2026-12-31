@@ -6,12 +6,12 @@ import { useNotices } from './notices';
 import { dayKey } from './history';
 import { DAY } from './store';
 
-// While MOMI is open they go to the notification list only: the app shows its own message, so no system pop-up on top of it
+// While Momi is open they go to the notification list only: the app shows its own message, so no system pop-up on top of it
 Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: false, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
 });
 
-/** Usage warnings come from the watcher service, which runs while MOMI is closed. */
+/** Usage warnings come from the watcher service, which runs while Momi is closed. */
 const WATCHED = (id: string) => id === 'limit' || id === 'near' || id.includes('.');
 const WEEKLY = ['referee', 'reminder'];
 

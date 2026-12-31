@@ -97,7 +97,7 @@ const Router: React.FC = () => {
     try { ExpoNotifications.clearLastNotificationResponse(); } catch { /* an older build keeps it; the id above stops a repeat */ }
   }, [ready, tapped]);
 
-  // A notice that arrives while MOMI is open is drawn here in the app's own style (src/push.ts keeps the system pop-up away)
+  // A notice that arrives while Momi is open is drawn here in the app's own style (src/push.ts keeps the system pop-up away)
   const [banner, setBanner] = React.useState<ExpoNotifications.Notification | null>(null);
   React.useEffect(() => {
     const sub = ExpoNotifications.addNotificationReceivedListener(setBanner);

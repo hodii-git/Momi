@@ -115,7 +115,7 @@ export const Screen7Leaderboard: React.FC = () => {
     leaderboard(scope, period, 0).then((b) => {
       if (!current) return;
       setBoard(b);
-      setNote(!API ? 'Leaderboards need MOMI’s server, which this build is not connected to.' : !b ? 'Switch leaderboards on to join.' : b.needsPlace ? 'Add your country and region to see this board.'
+      setNote(!API ? 'Leaderboards need Momi’s server, which this build is not connected to.' : !b ? 'Switch leaderboards on to join.' : b.needsPlace ? 'Add your country and region to see this board.'
         : b.total ? '' : 'No one is ranked here yet. A period is ranked two days after it ends.');
     }).catch((e: Error) => { if (current) { setBoard(null); setNote(e.message); setFailed(true); } });
     return () => { current = false; };

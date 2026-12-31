@@ -19,7 +19,7 @@ export function useNotices(): Notice[] {
   const list: Notice[] = [];
   const used = state.apps.reduce((n, a) => n + minutesOf(days[0], a.pkg), 0);
   const left = state.dailyLimitMinutes - used;
-  if (perms && !allGranted(perms)) list.push({ id: 'perms', icon: '🔐', title: 'MOMI needs a permission', body: 'Without it your limits cannot work.', urgent: true, go: 14 });
+  if (perms && !allGranted(perms)) list.push({ id: 'perms', icon: '🔐', title: 'Momi needs a permission', body: 'Without it your limits cannot work.', urgent: true, go: 14 });
   if (left <= 0) list.push({ id: 'limit', icon: '⛔', title: 'Daily limit reached', body: `You have used ${fmtMins(used)} of ${fmtMins(state.dailyLimitMinutes)}.`, urgent: true, go: 9 });
   else if (left <= 15) list.push({ id: 'near', icon: '⏳', title: `${left} min left today`, body: 'Your apps will be blocked soon.', urgent: true, go: 9 });
   for (const a of state.apps) {

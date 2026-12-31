@@ -5,6 +5,7 @@ import Usage from '../../modules/momi-usage';
 import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { useSync } from '../sync';
+import { randomFriend } from '../components/avatars';
 import { useRating } from '../rating';
 import { clearDays } from '../storedDays';
 import { API, ensureAccount, signedIn, claimTrial } from '../api';
@@ -56,7 +57,7 @@ const initialState: AppState = {
   refereeDone: false,
   watching: false,
   relationship: 'Friend',
-  featuredCrewId: 'idle',
+  featuredCrewId: randomFriend(), // an install that already saved its own choice keeps it (see load below)
   answers: {},
   question: 0,
   focus: '',

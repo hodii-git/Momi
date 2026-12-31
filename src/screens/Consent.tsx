@@ -26,7 +26,7 @@ export function Consent() {
   const { state, set, goBack, showToast, guard } = useMomi();
   const [saved, setSaved] = useState<{ wall: boolean; boards: boolean; displayName: string; country: string; region: string }>();
   const [draft, setDraft] = useState({ wall: false, boards: false, displayName: '', country: String(state.answers.country || ''), region: '' });
-  const [problem, setProblem] = useState(API ? '' : 'Sharing needs MOMI’s server, which this build is not connected to.');
+  const [problem, setProblem] = useState(API ? '' : 'Sharing needs Momi’s server, which this build is not connected to.');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!API) return;

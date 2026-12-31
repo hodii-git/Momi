@@ -1,5 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
-/** MOMI's server. No emails or passwords: the phone makes itself an account and keeps the token. */
+/** Momi's server. No emails or passwords: the phone makes itself an account and keeps the token. */
 import Usage from '../modules/momi-usage';
 import { Platform, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -21,7 +21,7 @@ export type Friend = { id: string; userId: string; displayName: string; avatar: 
 export type Person = { id: string; type: InviteType; side: 'watcher' | 'watching'; userId: string; name: string };
 
 async function call<T>(method: string, path: string, body?: object): Promise<T> {
-  if (!API) throw new Error('MOMI’s server is not live yet.');
+  if (!API) throw new Error('Momi’s server is not live yet.');
   const token = await readToken();
   const stop = new AbortController();
   const timer = setTimeout(() => stop.abort(), 15000);
@@ -174,7 +174,7 @@ export async function shareInvite(type: InviteType, name: string) {
     const invite = await call<{ token: string; url: string }>('POST', '/invites', { type });
     link = MONGO ? `momi://invite/${invite.token}` : invite.url;
   }
-  const ask = type === 'friend' ? 'Add me on MOMI and let’s see who spends less time on their phone.' : type === 'partner' ? 'Join me on MOMI so we can keep each other off our phones.' : 'Be my MOMI referee and keep me honest about my screen time.';
+  const ask = type === 'friend' ? 'Add me on Momi and let’s see who spends less time on their phone.' : type === 'partner' ? 'Join me on Momi so we can keep each other off our phones.' : 'Be my Momi referee and keep me honest about my screen time.';
   const result = await Share.share({ message: link ? `${ask}\n${link}` : ask });
   return result?.action !== Share.dismissedAction;
 }

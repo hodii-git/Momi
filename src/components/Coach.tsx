@@ -15,7 +15,7 @@ const listeners = new Set<() => void>();
 export const nextVisit = () => { visit++; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
 
-/** MOMI's comment on the numbers, typed out letter by letter. */
+/** Momi's comment on the numbers, typed out letter by letter. */
 export function CoachText({ about = 'today', style, pkg }: { about?: 'today' | 'week'; style?: any; pkg?: string }) {
   const { state } = useMomi();
   const days = useUsage();

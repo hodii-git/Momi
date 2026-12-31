@@ -74,10 +74,10 @@ class MomiUsageModule : Module() {
       }
     }
 
-    // The launcher icon is one of three activity-aliases (plugins/mood-icons.js)
+    // The launcher icon is one of four activity-aliases (plugins/mood-icons.js)
     Function("icon") { name: String ->
       val pm = context.packageManager
-      val names = listOf("good", "close", "over")
+      val names = listOf("good", "great", "close", "over")
       // The new one goes on first, so there is never a moment with no icon
       for (n in listOf(name) + names.filter { it != name }) {
         if (n !in names) continue

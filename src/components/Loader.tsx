@@ -4,7 +4,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 const DOTS = ['#05BFC9', '#22D3DE', '#FF8FB1'];
 
-/** MOMI's loader: three drops that hop one after another. Used instead of any loading text. */
+/** Momi's loader: three drops that hop one after another. Used instead of any loading text. */
 export function Loader({ size = 14, style }: { size?: number; style?: any }) {
   const v = useRef(DOTS.map(() => new Animated.Value(0))).current;
   useEffect(() => {

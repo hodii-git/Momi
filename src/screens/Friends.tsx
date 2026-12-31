@@ -51,7 +51,7 @@ export function Friends() {
   return (
     <Page top={<Header title="Friends" back={7} />} footer={<TealButton label="Invite a friend" disabled={busy || !API} onPress={invite} />}>
       <Text style={styles.intro}>Friends compare average time a day. They never see your apps.</Text>
-      {!API ? <Text style={styles.note}>Friends need MOMI’s server, which this build is not connected to.</Text>
+      {!API ? <Text style={styles.note}>Friends need Momi’s server, which this build is not connected to.</Text>
         : problem ? <View style={{ gap: 10 }}><Text style={styles.note}>{problem}</Text><OutlineButton label="Try again" onPress={load} /></View>
         : !list ? <Text style={styles.note}>Loading…</Text>
         : !list.length ? <View style={{ alignItems: 'center' }}><Momi mood="panda.hi" size={150} /><Text style={styles.note}>No friends yet. Send someone your invite link.</Text></View>

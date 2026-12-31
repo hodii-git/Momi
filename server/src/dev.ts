@@ -7,4 +7,4 @@ import { readEnv } from './env.ts';
 const env = readEnv();
 const app = buildApp(() => database(env.mongoUri, env.mongoDb));
 const port = Number(process.env.PORT || 3000);
-serve({ fetch: app.fetch, port }, () => console.log(`MOMI API on http://localhost:${port}`));
+serve({ fetch: app.fetch, port }, () => console.log(`Momi API on http://localhost:${port}`));

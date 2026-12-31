@@ -1,4 +1,4 @@
-# MOMI API (serverless)
+# Momi API (serverless)
 
 Netlify functions between the app and MongoDB Atlas. There is no server to run or look after, and the app never connects to the database itself.
 

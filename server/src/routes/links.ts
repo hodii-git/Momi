@@ -87,7 +87,7 @@ export function linkRoutes(app: App, db: GetDb) {
   app.get('/i/:token', (c) => {
     const { token } = parse(Token, c.req.param());
     return c.html(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MOMI invite</title><style>body{font-family:system-ui;text-align:center;padding:48px 24px;color:#0C1A4B}a{display:inline-block;background:#05BFC9;color:#fff;padding:16px 32px;border-radius:99px;font-weight:800;text-decoration:none}</style>
-<h1>You have a MOMI invite</h1><p><a href="momi://invite/${token}">Open in MOMI</a></p><p>No MOMI yet? Install it first, then tap your link again.</p>`);
+<title>Momi invite</title><style>body{font-family:system-ui;text-align:center;padding:48px 24px;color:#0C1A4B}a{display:inline-block;background:#05BFC9;color:#fff;padding:16px 32px;border-radius:99px;font-weight:800;text-decoration:none}</style>
+<h1>You have a Momi invite</h1><p><a href="momi://invite/${token}">Open in Momi</a></p><p>No Momi yet? Install it first, then tap your link again.</p>`);
   });
 }
