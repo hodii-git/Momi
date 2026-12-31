@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { Ionicons } from '@expo/vector-icons';
 import Usage from '../../modules/momi-usage';
 import { EmptyState } from '../components/EmptyState';
 import { PrivacyPage } from '../components/PrivacyPage';
@@ -463,36 +464,78 @@ function Websites() {
     if (!state.sites.includes(site)) set({ sites: [...state.sites, site] });
     setText('');
   };
+  const quick = SITES.filter(([site]) => !state.sites.includes(site));
   return (
-    <Info title="Blocked websites">
+    <Page top={<Header title="Blocked websites" back={29} />}>
+      <LinearGradient colors={['#0FC9D3', '#16407A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={webs.hero}>
+        <View style={webs.heroIcon}><Ionicons name="shield-checkmark" size={40} color="#FFFFFF" /></View>
+        <Text style={webs.heroNumber}>{state.sites.length}</Text>
+        <Text style={webs.heroText}>{state.sites.length === 1 ? 'website kept shut' : 'websites kept shut'}</Text>
+        {ready && <View style={webs.on}><Ionicons name="checkmark-circle" size={16} color="#FFFFFF" /><Text style={webs.onText}>Blocker is on</Text></View>}
+      </LinearGradient>
       {!ready && (
-        <View style={webs.card}>
-          <Text style={webs.name}>Turn on the website blocker</Text>
-          <Text style={webs.note}>Momi needs Android’s Accessibility access to read the address bar of your browser. It reads nothing else and sends nothing from it.</Text>
-          <Text style={webs.note}>If the switch is greyed out: open Momi’s App info, tap ⋮, then Allow restricted settings.</Text>
-          <TealButton label="Allow in settings" onPress={() => Usage.openAccessibility()} />
+        <View style={webs.ask}>
+          <Text style={webs.name}>One switch to turn on</Text>
+          <Text style={webs.note}>Momi needs Android’s Accessibility access to read your browser’s address bar. It reads nothing else and sends nothing from it.</Text>
+          <Text style={webs.note}>Switch greyed out? Open Momi’s App info, tap ⋮, then Allow restricted settings.</Text>
+          <TealButton label="Turn it on" onPress={() => Usage.openAccessibility()} />
         </View>
       )}
-      <TextInput style={[webs.card, webs.input]} value={text} onChangeText={setText} onSubmitEditing={add} placeholder="instagram.com" placeholderTextColor="#94A3B8" autoCapitalize="none" autoCorrect={false} keyboardType="url" />
-      <TealButton label="Block website" onPress={add} />
-      {state.sites.map((site) => (
-        <View key={site} style={[webs.card, webs.row]}>
-          <Text style={[webs.name, { flex: 1 }]} numberOfLines={1}>{site}</Text>
-          <Press accessibilityLabel={`Unblock ${site}`} onPress={() => set({ sites: state.sites.filter((s) => s !== site) })}><Text style={webs.remove}>Remove</Text></Press>
+      <View style={webs.add}>
+        <Ionicons name="globe-outline" size={20} color="#008C9D" />
+        <TextInput style={webs.input} value={text} onChangeText={setText} onSubmitEditing={add} accessibilityLabel="Website" placeholder="Type a website" placeholderTextColor="#94A3B8" autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+        <Press accessibilityLabel="Block website" onPress={add} style={webs.plus}><Ionicons name="add" size={24} color="#FFFFFF" /></Press>
+      </View>
+      {quick.length > 0 && (
+        <View style={webs.quick}>
+          {quick.map(([site, name, icon]) => (
+            <Press key={site} accessibilityLabel={`Block ${site}`} onPress={() => set({ sites: [...state.sites, site] })} style={webs.chip}>
+              <Ionicons name={icon} size={16} color="#0C1A4B" />
+              <Text style={webs.chipText}>{name}</Text>
+              <Ionicons name="add" size={15} color="#008C9D" />
+            </Press>
+          ))}
         </View>
-      ))}
-      <Text style={webs.note}>Works in Chrome, Samsung Internet, Firefox, Edge, Brave, Opera and DuckDuckGo.</Text>
-    </Info>
+      )}
+      {state.sites.length > 0 && (
+        <View style={webs.list}>
+          {state.sites.map((site) => (
+            <View key={site} style={webs.row}>
+              <View style={webs.letter}><Text style={webs.letterText}>{site[0].toUpperCase()}</Text></View>
+              <Text style={[webs.name, { flex: 1 }]} numberOfLines={1}>{site}</Text>
+              <Press accessibilityLabel={`Unblock ${site}`} onPress={() => set({ sites: state.sites.filter((s) => s !== site) })} style={webs.bin}><Ionicons name="trash-outline" size={18} color="#D6336C" /></Press>
+            </View>
+          ))}
+        </View>
+      )}
+      <Text style={[webs.note, { textAlign: 'center' }]}>Works in Chrome, Samsung Internet, Firefox, Edge, Brave, Opera and DuckDuckGo.</Text>
+    </Page>
   );
 }
 
+const SITES = [['instagram.com', 'Instagram', 'logo-instagram'], ['tiktok.com', 'TikTok', 'logo-tiktok'], ['youtube.com', 'YouTube', 'logo-youtube'], ['facebook.com', 'Facebook', 'logo-facebook'], ['x.com', 'X', 'logo-twitter'], ['reddit.com', 'Reddit', 'logo-reddit']] as const;
+
 const webs = StyleSheet.create({
-  card: { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 2, borderColor: '#E8F3F5', padding: 16, gap: 10 },
-  input: { fontSize: 16, fontWeight: '800', color: '#0C1A4B' },
-  row: { flexDirection: 'row', alignItems: 'center' },
+  hero: { borderRadius: 30, alignItems: 'center', paddingVertical: 22, gap: 2 },
+  heroIcon: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  heroNumber: { color: '#FFFFFF', fontSize: 44, fontWeight: '900' },
+  heroText: { color: 'rgba(255,255,255,0.92)', fontSize: 14, fontWeight: '800' },
+  on: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, backgroundColor: 'rgba(255,255,255,0.22)', borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
+  onText: { color: '#FFFFFF', fontSize: 12.5, fontWeight: '900' },
+  ask: { backgroundColor: '#FFF6E5', borderRadius: 24, padding: 16, gap: 8 },
+  add: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF', borderRadius: 999, paddingLeft: 16, padding: 6, boxShadow: '0px 8px 20px rgba(20,150,170,0.14)' },
+  input: { flex: 1, minWidth: 0, fontSize: 15.5, fontWeight: '800', color: '#0C1A4B', paddingVertical: 8 },
+  plus: { width: 42, height: 42, borderRadius: 21, backgroundColor: '#05C3D1', alignItems: 'center', justifyContent: 'center' },
+  quick: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFFFFF', borderRadius: 999, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 12, paddingVertical: 8 },
+  chipText: { fontSize: 13, fontWeight: '800', color: '#0C1A4B' },
+  list: { backgroundColor: '#FFFFFF', borderRadius: 26, paddingHorizontal: 14, paddingVertical: 6, boxShadow: '0px 8px 20px rgba(20,150,170,0.10)' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
+  letter: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#E1F8FB', alignItems: 'center', justifyContent: 'center' },
+  letterText: { color: '#008C9D', fontSize: 17, fontWeight: '900' },
+  bin: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#FDECF2', alignItems: 'center', justifyContent: 'center' },
   name: { fontSize: 15.5, fontWeight: '900', color: '#0C1A4B' },
   note: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: '#35436C' },
-  remove: { fontSize: 13.5, fontWeight: '900', color: '#D6336C', padding: 4 },
 });
 
 function Info({ title, children }: { title: string; children: React.ReactNode }) {

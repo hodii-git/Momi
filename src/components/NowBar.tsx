@@ -6,7 +6,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press, Rise } from './Motion';
 import { Momi } from './Momi';
-import { Fade } from './Fade';
 import { useMomi, isReferee } from '../context/MomiContext';
 import { useUsage, minutesOf } from '../usage';
 
@@ -63,17 +62,7 @@ function useSessions(): Session[] {
   }];
 }
 
-/** The white panel at the bottom, rounded at the top, holding whatever is running and the tabs. */
-function Dock({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <Fade edge="bottom" height={34} />
-      <View style={styles.dock}>{children}</View>
-    </>
-  );
-}
-
-function Bar({ tabs }: { tabs: React.ReactNode }) {
+function Bar() {
   const sessions = useSessions();
   const [news, setNews] = useState<Session['started'] | null>(null);
   const before = useRef<Session[] | null>(null);
@@ -97,8 +86,6 @@ function Bar({ tabs }: { tabs: React.ReactNode }) {
 
   return (
     <>
-      {(sessions.length > 0 || !!tabs) && (
-        <Dock>
       {sessions.map((s) => (
         <Rise key={s.id} style={styles.wrap}>
           <Press onPress={s.open} accessibilityLabel={`${s.title}. ${s.detail}`}>
@@ -115,9 +102,6 @@ function Bar({ tabs }: { tabs: React.ReactNode }) {
           </Press>
         </Rise>
       ))}
-          {tabs}
-        </Dock>
-      )}
       {news && (
         <Modal transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setNews(null)}>
           <Pressable style={styles.shade} onPress={() => setNews(null)}>
@@ -134,15 +118,13 @@ function Bar({ tabs }: { tabs: React.ReactNode }) {
 }
 
 /** The running bar is only for someone who tracks their own time and has finished signing up. */
-export function NowBar({ tabs }: { tabs: React.ReactNode }) {
+export function NowBar() {
   const { state, locked } = useMomi();
-  if (state.onboarded && !locked && !isReferee(state)) return <Bar tabs={tabs} />;
-  return tabs ? <Dock>{tabs}</Dock> : null;
+  return state.onboarded && !locked && !isReferee(state) ? <Bar /> : null;
 }
 
 const styles = StyleSheet.create({
-  dock: { zIndex: 3, backgroundColor: '#FFFFFF', borderTopLeftRadius: 34, borderTopRightRadius: 34, boxShadow: '0px -8px 24px rgba(20,110,140,0.16)' },
-  wrap: { paddingHorizontal: 14, paddingTop: 14 },
+  wrap: { paddingHorizontal: 14, paddingBottom: 4, zIndex: 3 },
   bar: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 10, boxShadow: '0px 8px 20px rgba(20,64,122,0.22)' },
   icon: { width: 38, height: 38, borderRadius: 19, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
   title: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '900' },

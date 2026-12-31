@@ -27,19 +27,6 @@ export const ScreenFocus: React.FC = () => {
     <View style={{ flex: 1 }}>
       <Header title="Focus" right={<Bell />} />
       <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
-        <Text style={s.heading}>Blocking</Text>
-        {([
-          ['pause', 'pause', 'Pause blocking', 'Take a short break, then it comes back', ['#FFA63D', '#F2657A']],
-          ['sites', 'globe', 'Blocked websites', state.sites.length ? `${state.sites.length} blocked` : 'Keep yourself off sites too', ['#0FC9D3', '#16407A']],
-        ] as const).map(([page, icon, name, sub, colors], i) => (
-          <Rise key={page} delay={i * 70}>
-            <Press onPress={() => open(page, 16)} style={s.card}>
-              <LinearGradient colors={colors} style={s.tile}><Ionicons name={icon} size={26} color="#FFFFFF" /></LinearGradient>
-              <View style={{ flex: 1 }}><Text style={s.name}>{name}</Text><Text style={s.sub}>{sub}</Text></View>
-              <Ionicons name="chevron-forward" size={20} color="#008C9D" />
-            </Press>
-          </Rise>
-        ))}
         <Text style={s.heading}>Ways to focus</Text>
         {(Object.keys(TOOLS) as Tool[]).map((k, i) => (
           <Rise key={k} delay={80 + i * 70}>
@@ -50,6 +37,34 @@ export const ScreenFocus: React.FC = () => {
             </Press>
           </Rise>
         ))}
+        <Text style={s.heading}>Blocking</Text>
+        <Rise delay={220}>
+          <Press onPress={() => open('pause', 16)} style={s.card}>
+            <LinearGradient colors={['#FFA63D', '#F2657A']} style={s.tile}><Ionicons name="pause" size={26} color="#FFFFFF" /></LinearGradient>
+            <View style={{ flex: 1 }}><Text style={s.name}>Pause blocking</Text><Text style={s.sub}>Take a short break, then it comes back</Text></View>
+            <Ionicons name="chevron-forward" size={20} color="#008C9D" />
+          </Press>
+        </Rise>
+        <Rise delay={260}>
+          <Press onPress={() => open('sites', 16)} accessibilityLabel="Blocked websites">
+            <LinearGradient colors={['#0FC9D3', '#16407A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.web}>
+              <View style={s.webTop}>
+                <View style={s.webIcon}><Ionicons name="shield-checkmark" size={26} color="#FFFFFF" /></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.webName}>Blocked websites</Text>
+                  <Text style={s.webSub}>{state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut the sites that pull you in'}</Text>
+                </View>
+                <View style={s.webGo}><Ionicons name={state.sites.length ? 'chevron-forward' : 'add'} size={22} color="#16407A" /></View>
+              </View>
+              {state.sites.length > 0 && (
+                <View style={s.webChips}>
+                  {state.sites.slice(0, 3).map((site) => <View key={site} style={s.webChip}><Text style={s.webChipText} numberOfLines={1}>{site}</Text></View>)}
+                  {state.sites.length > 3 && <View style={s.webChip}><Text style={s.webChipText}>{`+${state.sites.length - 3}`}</Text></View>}
+                </View>
+              )}
+            </LinearGradient>
+          </Press>
+        </Rise>
         <Text style={s.heading}>Your limited apps</Text>
         <Rise delay={300}>
           <Press onPress={() => open('apps', 16)} style={[s.card, { flexDirection: 'column', alignItems: 'stretch' }]}>
@@ -82,6 +97,15 @@ export const ScreenFocusTool: React.FC = () => {
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', boxShadow: '0px 8px 20px rgba(20,150,170,0.10)' } as const;
 const s = StyleSheet.create({
+  web: { borderRadius: 26, padding: 16, gap: 14, boxShadow: '0px 10px 24px rgba(20,64,122,0.24)' },
+  webTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  webIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
+  webName: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
+  webSub: { color: 'rgba(255,255,255,0.9)', fontSize: 13, fontWeight: '700', marginTop: 2 },
+  webGo: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  webChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  webChip: { backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5, maxWidth: 150 },
+  webChipText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
   page: { paddingHorizontal: 20, paddingBottom: 28, gap: 12 },
   heading: { color: '#0C1A4B', fontSize: 16, fontWeight: '900', marginTop: 8 },
   card: { ...card, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
