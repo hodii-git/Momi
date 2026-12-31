@@ -1,7 +1,9 @@
 // Plan and rules: BUILD_PLAN.md at the repository root (P5-05). Read it before changing this file.
 /** "Your win cards" on Home: small versions of the share cards. Nothing to show means no section at all. */
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { shareCard } from '../share';
 import { Text } from './Text';
 import { Press, Rise } from './Motion';
 import { CARD, ShareCardArt, ShareSheet, type Card } from './ShareCard';
@@ -11,10 +13,9 @@ import { stats } from '../history';
 import { leaderboard, myAwards, type Award, type BoardPage } from '../api';
 import { periodText, sourceText } from '../awardText';
 
-const SCALE = 0.46;
 const BADGES = 6;
 
-export function WinCards() {
+export function useWinCards() {
   const { state } = useMomi();
   const [rank, setRank] = useState<BoardPage | null>(null);
   const [awards, setAwards] = useState<Award[]>([]);
@@ -22,9 +23,14 @@ export function WinCards() {
   // Offline or not joined: those cards are simply left out, and Home carries on
   useEffect(() => {
     let current = true;
-    leaderboard('world', 'week').then((b) => current && setRank(b)).catch(() => {});
-    myAwards().then((a) => current && setAwards(a?.awards ?? [])).catch(() => {});
-    return () => { current = false; };
+    const load = () => {
+      leaderboard('world', 'week').then((b) => current && setRank(b)).catch(() => {});
+      myAwards().then((a) => current && setAwards(a?.awards ?? [])).catch(() => {});
+    };
+    load();
+    // Reopening the app can bring new wins
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') load(); });
+    return () => { current = false; sub.remove(); };
   }, []);
 
   const won = stats(state.log, null);
@@ -34,19 +40,44 @@ export function WinCards() {
     ...[...awards].sort((a, b) => b.earnedAt.localeCompare(a.earnedAt)).slice(0, BADGES)
       .map((a) => ({ key: a.id, card: { kind: 'award', rank: a.rank, title: a.title, where: sourceText(a), when: periodText(a.period) } as Card })),
   ];
+  return cards;
+}
+
+function WinCard({ card, name, mood, width, onOpen }: { card: Card; name: string; mood: string; width: number; onOpen: () => void }) {
+  const { showToast } = useMomi();
+  const shot = useRef<React.ComponentRef<typeof View>>(null);
+  const scale = width / CARD.width;
+  const label = card.kind === 'streak' ? 'Streak card' : card.kind === 'rank' ? 'Leaderboard card' : `Badge card, ${card.title}`;
+  const send = () => shareCard(shot).catch((e) => showToast((e as Error).message || 'Could not share the card'));
+  return (
+    <View style={[s.thumb, { width, height: CARD.height * scale }]}>
+      <Press accessibilityRole="button" accessibilityLabel={label} onPress={onOpen}>
+        <View style={[s.full, { transform: [{ scale }] }]} pointerEvents="none"><ShareCardArt ref={shot} card={card} mood={mood} name={name} /></View>
+      </Press>
+      <Press accessibilityRole="button" accessibilityLabel={`Share ${label}`} onPress={send} style={[s.icon, { top: 48 * scale }]}>
+        <Ionicons name="share-social" size={20} color="#FFFFFF" />
+      </Press>
+    </View>
+  );
+}
+
+/** One under the other, each as wide as the page. */
+export function WinCards() {
+  const { state } = useMomi();
+  const cards = useWinCards();
+  const [open, setOpen] = useState<Card | null>(null);
+  const [width, setWidth] = useState(0);
   if (!cards.length) return null;
   const name = String(state.answers.name || '').trim().split(' ')[0];
 
   return (
     <Rise delay={400} style={{ gap: 8 }}>
       <Text style={s.head}>Your win cards</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 10 }}>
-        {cards.map(({ key, card }) => (
-          <Press key={key} accessibilityRole="button" accessibilityLabel={card.kind === 'streak' ? 'Streak card' : card.kind === 'rank' ? 'Leaderboard card' : `Badge card, ${card.title}`} onPress={() => setOpen(card)} style={s.thumb}>
-            <View style={s.full} pointerEvents="none"><ShareCardArt card={card} mood={picture(state.featuredCrewId)} name={name} /></View>
-          </Press>
+      <View style={{ gap: 12 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+        {width > 0 && cards.map(({ key, card }) => (
+          <WinCard key={key} card={card} name={name} mood={picture(state.featuredCrewId)} width={width} onOpen={() => setOpen(card)} />
         ))}
-      </ScrollView>
+      </View>
       {open && <ShareSheet card={open} onClose={() => setOpen(null)} />}
     </Rise>
   );
@@ -54,6 +85,7 @@ export function WinCards() {
 
 const s = StyleSheet.create({
   head: { fontSize: 15, fontWeight: '800', color: '#35436C' },
-  thumb: { width: CARD.width * SCALE, height: CARD.height * SCALE, borderRadius: 14, overflow: 'hidden' },
-  full: { width: CARD.width, height: CARD.height, transformOrigin: 'top left', transform: [{ scale: SCALE }] },
+  thumb: { borderRadius: 20, overflow: 'hidden' },
+  full: { width: CARD.width, height: CARD.height, transformOrigin: 'top left' },
+  icon: { position: 'absolute', right: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
 });

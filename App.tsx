@@ -22,6 +22,7 @@ import { ScreenRole, ScreenRefereeName, ScreenInvite, ScreenRefereeHome } from '
 import { ScreenAward } from './src/screens/Award';
 import { ScreenChallenges } from './src/screens/ChallengeList';
 import { ScreenFeedback } from './src/screens/Feedback';
+import { WinPopup } from './src/components/WinPopup';
 import { WelcomeNote } from './src/components/WelcomeNote';
 import { ScreenWall, ScreenWallPerson } from './src/screens/Wall';
 import { ScreenChat } from './src/screens/Chat';
@@ -189,6 +190,7 @@ const Router: React.FC = () => {
       {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
+      {ready && !locked && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
       {!locked && !state.welcomed && ((state.screen === 5 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
         <WelcomeNote onDone={() => set({ welcomed: true })} onFeedback={() => goTo(27)} />
       )}

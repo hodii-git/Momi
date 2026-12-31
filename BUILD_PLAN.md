@@ -362,6 +362,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-31 | P5-05 | Owner: win cards stacked full width with a share icon; a new streak day or badge opens a full-screen pop-up with glitter, win sound, X and Share. Files: WinCards.tsx, WinPopup.tsx, App.tsx, assets/sounds/win.wav, new expo-audio | Type check and web export. Pop-up, sound and sharing not tried on a phone |
 | 2026-12-31 | P5-05 | Owner: "Your win cards" row on Home between This week and View progress (streak, world week rank, newest 6 badges); hidden when there are none; the open card has an X. No pop-up or sound yet. Files: WinCards.tsx, ShareCard.tsx, Screens.tsx | Type check, Android bundle, web preview with a streak card. Not run on a phone |
 | 2026-12-31 | P4-29, P5-02 | Owner asked for an admin screen: web page at `/admin` on the real server only (not in the APK), password of 16+ characters, sign-in limit, one-hour pass, strict CSP, action log. Sees people, days, links, sharing, reports, chat, feedback, blocks, awards, challenges; can remove, restore, delete, moderate, reply. Someone removed can no longer post in chat. Files: server/src/admin.ts, adminPage.ts | 48 server tests; used in a browser against a local server. Not deployed |
 | 2026-12-31 | P1-35 | Referee view opens on today (was the last 7 days); a single day is charted with the six before it (`Progress.tsx`) | Type check, app tests, Android bundle. Not run on a phone |
