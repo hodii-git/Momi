@@ -47,7 +47,8 @@ test('boards hold only opted-in people, and opting out removes them', { skip: !u
   await db.collection('users').updateOne({ _id: low }, { $set: { displayName: 'Low' } });
   const read = async () => (await (await app.request('/boards?scope=world&period=day', { headers: { authorization: `Bearer ${token}` } })).json()) as { rows: { name: string }[]; mine: unknown; total: number };
   const live = closedPeriods(new Date())[0].period;
-  await db.collection('boards').insertOne({ scope: 'world', place: '', period: live, metric: 'leastTime', rows: [{ userId: low, value: 10, rank: 1 }, { userId: high, value: 90, rank: 2 }] });
+  // Upsert: on some real dates this is a period already built above
+  await db.collection('boards').updateOne({ scope: 'world', place: '', period: live, metric: 'leastTime' }, { $set: { rows: [{ userId: low, value: 10, rank: 1 }, { userId: high, value: 90, rank: 2 }] } }, { upsert: true });
   assert.deepEqual((await read()).rows.map((r) => r.name), ['Low']);
   assert.equal((await read()).mine, null);
   await db.collection('consents').insertOne({ userId: low, wall: false, boards: false, textVersion: '1', at: new Date() });
