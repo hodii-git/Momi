@@ -74,7 +74,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       <Group title="Account" delay={160}>
         <Row icon="💎" title="Subscription" value={`${state.plan} plan selected`} onPress={() => open('plan')} />
         <Row icon="🤝" title="Referee" value={state.invited ? 'Invite shared' : 'No one yet'} onPress={() => open('referee')} />
-        <Row icon="👀" title="What you share" value="Leaderboards and Shame Wall" onPress={() => open('sharing')} />
+        <Row icon="👀" title="What you share" value="Leaderboards and Wall of Shame" onPress={() => open('sharing')} />
         <Row icon="🎯" title="My habits and goals" value="Your answers from sign up" onPress={() => open('habits')} />
       </Group>
       <Group title="App" delay={240}>

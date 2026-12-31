@@ -102,15 +102,17 @@ function Spray({ word, size, color, angle, style }: { word: string; size: number
   );
 }
 
-/** The Shame Wall card: a cream brick wall with the words sprayed on. */
+/** The Wall of Shame card: a cream brick wall with the words sprayed on. */
 export function WallScene() {
   const row = [0, 1, 2, 3, 4, 5];
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: '#FBF1DC', overflow: 'hidden' }]} pointerEvents="none">
       {row.map((r) => <View key={r} style={{ position: 'absolute', left: 0, right: 0, top: r * 26, height: 1.5, backgroundColor: '#EADBB8' }} />)}
       {row.map((r) => [0, 1, 2, 3, 4, 5, 6, 7].map((c) => <View key={`${r}${c}`} style={{ position: 'absolute', top: r * 26, height: 26, left: c * 56 + (r % 2 ? 28 : 0), width: 1.5, backgroundColor: '#EADBB8' }} />))}
-      <Spray word="WALL" size={36} color="#0795A8" angle="-38deg" style={{ right: 18, top: 46 }} />
-      <Spray word="SHAME" size={40} color="#E8336F" angle="-6deg" style={{ left: 10, top: 44 }} />
+      <View style={{ alignItems: 'center', marginTop: 10, transform: [{ rotate: '-4deg' }] }}>
+        <Spray word="WALL OF" size={28} color="#0795A8" angle="0deg" style={{ position: 'relative' }} />
+        <Spray word="SHAME" size={44} color="#E8336F" angle="0deg" style={{ position: 'relative' }} />
+      </View>
     </View>
   );
 }

@@ -72,7 +72,7 @@ export const Screen10Community: React.FC = () => {
         <View style={{ position: 'absolute', left: 4, top: 26 }}><Momi mood="fox.happy" size={92} /></View>
         <View style={{ position: 'absolute', right: 4, top: 26 }}><Momi mood="hooray" size={100} /></View>
       </>} />
-      <Door title="Shame Wall" sub="Who is scrolling the most. Share to see" color="#FBF1DC" cloud={false} onPress={() => goTo(25)} scene={<>
+      <Door title="Wall of Shame" sub="Who is scrolling the most. Share to see" color="#FBF1DC" cloud={false} onPress={() => goTo(25)} scene={<>
         <WallScene />
         <View style={{ position: 'absolute', left: 24, bottom: -16 }}><Momi mood="octopus.happy" size={100} /></View>
         <View style={{ position: 'absolute', right: 24, bottom: -18 }}><Momi mood="sad" size={112} /></View>
