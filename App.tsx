@@ -190,7 +190,7 @@ const Router: React.FC = () => {
       {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
-      {ready && !locked && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
+      {ready && !locked && state.screen === 5 && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
       {!locked && !state.welcomed && ((state.screen === 5 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
         <WelcomeNote onDone={() => set({ welcomed: true })} onFeedback={() => goTo(27)} />
       )}
