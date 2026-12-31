@@ -451,7 +451,7 @@ const local = StyleSheet.create({
   heroPillText: { fontSize: 11.5, fontWeight: '900', color: '#4A2E00', letterSpacing: 0.8 },
   heroDays: { fontSize: 58, lineHeight: 66, fontWeight: '900', color: '#FFFFFF', marginTop: 10 },
   heroLabel: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
-  heroMomi: { position: 'absolute', right: -4, top: 30 },
+  heroMomi: { position: 'absolute', right: -4, top: 6 },
   heroTrack: { flexDirection: 'row', gap: 5, marginTop: 18 },
   heroStep: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.28)' },
   heroStepOn: { backgroundColor: '#FFD25A' },
