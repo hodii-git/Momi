@@ -110,5 +110,5 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 13, fontWeight: '800', color: '#14213D' },
   extra: { fontSize: 12, fontWeight: '800', color: '#8A4B12' },
   card: { backgroundColor: '#FFFFFF', borderRadius: 22, padding: 16, borderWidth: 1.5, borderColor: '#E8F3F5', gap: 10 },
-  title: { fontSize: 16, fontWeight: '900', color: '#14213D' },
+  title: { fontSize: 20, fontWeight: '800', color: '#0C1A4B' },
 });
