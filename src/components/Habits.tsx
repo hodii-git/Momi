@@ -65,7 +65,8 @@ export function AppChips({ app, onPick }: { app: string | null; onPick: (pkg: st
   );
 }
 
-export function HabitTracker({ app }: { app: string | null }) {
+/** `children` sit between the streak and the calendar. */
+export function HabitTracker({ app, children }: { app: string | null; children?: React.ReactNode }) {
   const { state } = useMomi();
   const s = stats(state.log, app);
   // Five weeks ending with this one, Monday first
@@ -79,8 +80,10 @@ export function HabitTracker({ app }: { app: string | null }) {
         <Text style={styles.extra}>Lv {s.level} · {s.xp % 100} / 100 XP · Best streak {s.best} · {s.wins} days won</Text>
       </StreakCard>
 
+      {children}
+
       <View style={styles.card}>
-        <Text style={styles.title}>Daily dots</Text>
+        <Text style={styles.title}>Daily habits</Text>
         <View style={styles.week}>{['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, i) => <Text key={i} style={[styles.num, styles.cell, { textAlign: 'center' }]}>{l}</Text>)}</View>
         <View style={styles.grid} key={app ?? 'all'}>
           {cells.map((ago, i) => {

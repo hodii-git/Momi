@@ -17,6 +17,7 @@ import { Alert, Mail, Trophy } from '../components/Art';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { useUsage, useSessions, minutesOf, Picked } from '../usage';
 import { DataPoints } from '../components/DataPoints';
+import { StatTiles } from '../components/StatTiles';
 import { byDay } from '../insights';
 import { trackedPackages } from '../syncDays';
 import { keyAgo, won } from '../history';
@@ -188,9 +189,7 @@ export const Screen9Progress: React.FC = () => {
       <View style={s.plain}>
         <Text style={s.head}>{one ? `${one.label} in numbers` : 'App Breakdown'}</Text>
         {one ? (
-          [[range.to === today ? 'Today' : 'Last day', `${fmtMins(lastDay)} of ${fmtMins(limit)}`], ['Daily average', fmtMins(Math.round(thisAverage))], ['Heaviest day', fmtMins(Math.max(0, ...totals))], ['Days within limit', `${under} of ${recordedTotals.length}`]].map(([k, v]) => (
-            <View key={k} style={s.row}><Text style={s.name}>{k}</Text><Text style={s.value}>{v}</Text></View>
-          ))
+          <StatTiles items={[['today-outline', range.to === today ? 'Today' : 'Last day', `${fmtMins(lastDay)} of ${fmtMins(limit)}`], ['timer-outline', 'Daily average', fmtMins(Math.round(thisAverage))], ['trending-up-outline', 'Heaviest day', fmtMins(Math.max(0, ...totals))], ['checkmark-circle-outline', 'Days within limit', `${under} of ${recordedTotals.length}`]]} />
         ) : (
           state.apps.map((a, i) => {
             const part = all ? Math.round((sum(keys.map((k) => minutes(k, a.pkg))) / all) * 100) : 0;
@@ -212,11 +211,12 @@ export const Screen9Progress: React.FC = () => {
 
       <DataPoints sessions={mine} app={one?.pkg ?? null} title={one ? `Every detail: ${one.label}` : 'Every detail'} note={stored.note} />
 
-      <View style={s.card}>
-        <Text style={s.head}>This week</Text>
-        <WeekDots app={one?.pkg ?? null} />
-      </View>
-      <HabitTracker app={one?.pkg ?? null} />
+      <HabitTracker app={one?.pkg ?? null}>
+        <View style={s.card}>
+          <Text style={s.head}>This week</Text>
+          <WeekDots app={one?.pkg ?? null} />
+        </View>
+      </HabitTracker>
 
       {(state.invited || state.selectedMode === 'referee') && <TealButton label="See what your referee sees →" onPress={() => goTo(8)} />}
       {picking && <RangeCalendar value={range} marked={recorded} onPick={(r) => { setPicking(false); setRange(r); }} onClose={() => setPicking(false)} />}
@@ -302,9 +302,7 @@ export function PersonProgress({ who, range, onRange, left, picker }: { who: Sub
 
       <View style={s.card}>
         <Text style={s.head}>In numbers</Text>
-        {[['Total', fmtMins(all)], ['Daily average', fmtMins(Math.round(all / Math.max(1, seen.length)))], ['Heaviest day', fmtMins(Math.max(0, ...totals))], ['Days within limit', `${within} of ${seen.length}`]].map(([k, v]) => (
-          <View key={k} style={s.row}><Text style={s.name}>{k}</Text><Text style={s.value}>{v}</Text></View>
-        ))}
+        <StatTiles items={[['time-outline', 'Total', fmtMins(all)], ['timer-outline', 'Daily average', fmtMins(Math.round(all / Math.max(1, seen.length)))], ['trending-up-outline', 'Heaviest day', fmtMins(Math.max(0, ...totals))], ['checkmark-circle-outline', 'Days within limit', `${within} of ${seen.length}`]]} />
       </View>
 
       {over && (
