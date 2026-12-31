@@ -3,7 +3,7 @@ import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import Svg, { Path, Circle } from 'react-native-svg';
-import { Fade } from './Fade';
+import { NowBar } from './NowBar';
 import { useFoot } from './foot';
 import { Ionicons } from '@expo/vector-icons';
 import { useMomi, isReferee } from '../context/MomiContext';
@@ -51,17 +51,20 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
   },
 ];
 
+const FOCUS = { label: 'Focus', screen: 29 as ScreenId, icon: (c: boolean) => <Ionicons name="timer" size={23} color={c ? COLORS.teal : '#7A8B9C'} /> };
+TABS.splice(2, 0, FOCUS);
+
 // A referee has Home, Notifications and Profile. No Community until they track their own time (D-4)
 const REFEREE_TABS: typeof TABS = [
   { ...TABS[0], screen: 21 },
   { label: 'Notifications', screen: 17, icon: (c) => <Ionicons name="notifications" size={22} color={c ? COLORS.teal : '#7A8B9C'} /> },
-  { ...TABS[3], screen: 16 },
+  { ...TABS[4], screen: 16 },
 ];
 
 // Their own app, plus the people they watch
-const BOTH_TABS: typeof TABS = [TABS[0], TABS[1], TABS[2],
+const BOTH_TABS: typeof TABS = [...TABS.slice(0, 4),
   { label: 'Referee', screen: 21, icon: (c) => <Ionicons name="eye" size={22} color={c ? COLORS.teal : '#7A8B9C'} /> },
-  TABS[3]];
+  TABS[4]];
 
 export const BottomTabBar: React.FC = () => {
   const { state, goTo, set } = useMomi();
@@ -69,14 +72,11 @@ export const BottomTabBar: React.FC = () => {
   const both = !referee && state.onboarded && state.watching;
   const hidden = referee ? ![16, 17, 21].includes(state.screen) : state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17 && state.screen < 22 && !(both && state.screen === 21));
   useFoot('tabs', !hidden);
-  if (hidden) return null;
-
-  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 || state.screen === 22 || (state.screen >= 24 && state.screen <= 26) || state.screen === 28 || (state.screen === 16 && state.page === 'friends') ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 16 || state.screen === 23 || state.screen === 27 ? 6 : state.screen;
+  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 || state.screen === 22 || (state.screen >= 24 && state.screen <= 26) || state.screen === 28 || (state.screen === 16 && state.page === 'friends') ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 30 ? 29 : state.screen === 16 || state.screen === 23 || state.screen === 27 ? 6 : state.screen;
 
   return (
-    <>
-    <Fade edge="bottom" height={34} />
-    <View style={styles.bar}>
+    <NowBar tabs={!hidden && (
+      <View style={styles.bar}>
       {(referee ? REFEREE_TABS : both ? BOTH_TABS : TABS).map((t) => {
         const active = activeTab === t.screen;
         return (
@@ -87,7 +87,7 @@ export const BottomTabBar: React.FC = () => {
         );
       })}
     </View>
-    </>
+    )} />
   );
 };
 
@@ -95,12 +95,9 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     justifyContent: 'space-around',
-    paddingVertical: 10,
+    paddingTop: 12,
     paddingBottom: 18,
-    zIndex: 2,
-    marginTop: -2,
-    backgroundColor: '#FAFEFF',
   },
-  btn: { alignItems: 'center', gap: 3, paddingHorizontal: 12 },
+  btn: { alignItems: 'center', gap: 3, paddingHorizontal: 4, minWidth: 52 },
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },
 });

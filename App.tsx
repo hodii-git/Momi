@@ -31,7 +31,7 @@ import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
 import { MomiProvider, useMomi, isReferee } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
-import { NowBar } from './src/components/NowBar';
+import { ScreenFocus, ScreenFocusTool } from './src/screens/Focus';
 import {
   Screen1Welcome,
   Screen2Mode,
@@ -179,6 +179,10 @@ const Router: React.FC = () => {
         return <ScreenFeedback />;
       case 28:
         return <ScreenChat />;
+      case 29:
+        return <ScreenFocus />;
+      case 30:
+        return <ScreenFocusTool />;
     }
   };
 
@@ -190,7 +194,6 @@ const Router: React.FC = () => {
       <StatusBar style="dark" />
       {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
-      <NowBar />
       {!locked && <BottomTabBar />}
       {ready && !locked && state.screen === 5 && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
       {!locked && !state.welcomed && ((state.screen === 5 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
