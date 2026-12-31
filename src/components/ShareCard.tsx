@@ -144,6 +144,8 @@ export const ShareCardArt = React.forwardRef<React.ComponentRef<typeof View>, { 
   );
 });
 
+export const CARD = { width: W, height: H };
+
 /** The card over the screen, with the button that sends it. Tapping outside closes it. */
 export function ShareSheet({ card, onClose }: { card: Card; onClose: () => void }) {
   const { state, showToast } = useMomi();
@@ -166,6 +168,7 @@ export function ShareSheet({ card, onClose }: { card: Card; onClose: () => void 
         <Frame clear>
           <View style={s.shade}>
             <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
+            <Press accessibilityRole="button" accessibilityLabel="Close card" onPress={onClose} style={s.close}><Ionicons name="close" size={26} color="#FFFFFF" /></Press>
             <Rise style={{ alignItems: 'center', gap: 16 }}>
               <View style={s.lift}><ShareCardArt ref={shot} card={card} mood={picture(state.featuredCrewId)} name={name} /></View>
               <TealButton big label={busy ? 'Preparing…' : 'Share'} disabled={busy} onPress={send} style={{ width: W }} />
@@ -194,6 +197,7 @@ export function ShareButton({ card, label = 'Share', light }: { card: Card; labe
 const s = StyleSheet.create({
   card: { width: W, height: H, overflow: 'hidden', paddingHorizontal: 16, paddingTop: 14 },
   lift: { borderRadius: 26, overflow: 'hidden', boxShadow: '0px 18px 40px rgba(0,0,0,0.45)' },
+  close: { position: 'absolute', top: 20, right: 20, zIndex: 2, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   shade: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   brand: { color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 3 },

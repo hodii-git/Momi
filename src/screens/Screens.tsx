@@ -9,6 +9,7 @@ import { useUsage, knownId, minutesOf } from '../usage';
 import { shareInvite } from '../api';
 import { won, stats, keyAgo } from '../history';
 import { WeekDots } from '../components/Habits';
+import { WinCards } from '../components/WinCards';
 import { useLimitEditor, Icon, ROW } from '../components/Limits';
 import { DAY } from '../store';
 import { AppPickerPage } from './Flow';
@@ -365,6 +366,8 @@ export const Screen5Home: React.FC = () => {
           <WeekDots />
         </Press>
       </Rise>
+
+      <WinCards />
 
       <Rise delay={430}><TealButton big label="View progress →" onPress={week} /></Rise>
     </RefreshScroll>
