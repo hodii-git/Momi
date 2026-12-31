@@ -2,7 +2,6 @@
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
 import { View, ScrollView, Share, Switch, StyleSheet, AppState } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Text, TextInput } from '../components/Text';
@@ -21,7 +20,8 @@ import { Confirm, Ask } from '../components/Confirm';
 import { PERMS, usePermissions } from '../usage';
 import { DAY, trialEnd, TRIAL_DAYS } from '../store';
 import { Person, people, removePerson, shareInvite, updateProfile } from '../api';
-import { AppList, Perks, PlanCards, QUESTIONS } from './Flow';
+import { AppList, QUESTIONS } from './Flow';
+import { Seal } from '../components/Art';
 import { styles, useStreak } from './Screens';
 import { StreakCard } from '../components/StreakCard';
 import { AwardsCard } from '../components/Awards';
@@ -315,33 +315,91 @@ function Reminder() {
   );
 }
 
+const PLANS = [
+  { name: 'Yearly', icon: '🏆', tile: '#FFF1D6', sub: '$2.50 a month', price: '$29.99' },
+  { name: 'Monthly', icon: '📅', tile: '#E1F8FB', sub: 'Billed monthly', price: '$4.99' },
+] as const;
+
+/** Managing the subscription: how much of the free week is left and which plan follows it. */
 function Plan() {
-  const { state } = useMomi();
-  const done = useSaved();
-  const [plan, setPlan, dirty] = useDraft(state.plan);
+  const { state, set, showToast } = useMomi();
   const started = !!state.trialStart;
-  const days = started ? Math.min(TRIAL_DAYS, daysLeft(state.trialStart)) : TRIAL_DAYS;
-  const ends = new Date(trialEnd(state.trialStart || Date.now())).toLocaleDateString('en', { weekday: 'long', month: 'short', day: 'numeric' });
+  const start = state.trialStart || Date.now();
+  const left = started ? Math.min(TRIAL_DAYS, daysLeft(start)) : TRIAL_DAYS;
+  const today = started ? Math.min(TRIAL_DAYS, TRIAL_DAYS - left + 1) : 0;
+  const date = (offset: number, options: Intl.DateTimeFormatOptions) => new Date(start + offset * DAY).toLocaleDateString('en', options);
+  const pick = (plan: 'Yearly' | 'Monthly') => {
+    if (plan === state.plan) return;
+    set({ plan });
+    showToast('Saved');
+  };
   return (
-    <FormPage title="Subscription" dirty={dirty} onSave={(stay) => done({ plan }, stay)}>
+    <Page plain top={<Header title="Subscription" back={6} />}>
+      <LinearGradient colors={['#FAFEFF', '#D6F7FA', '#E4FAFC', '#FAFEFF']} locations={[0, 0.38, 0.72, 1]} style={local.sky} pointerEvents="none" />
       <Rise>
-        <LinearGradient colors={['#1B2A6B', '#0A6E8C', '#05BFC9']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={local.planHero}>
-          <View style={local.heroPill}><Ionicons name="star" size={13} color="#4A2E00" /><Text style={local.heroPillText}>{started ? 'FREE TRIAL · ACTIVE' : 'FREE TRIAL · NOT STARTED'}</Text></View>
-          <Text style={local.heroDays}>{days}</Text>
-          <Text style={local.heroLabel}>{days === 1 ? 'day left' : 'days left'}</Text>
-          <View style={local.heroMomi}><Momi mood={days <= 2 ? 'wow' : 'happy'} size={132} /></View>
-          <View style={local.heroTrack} accessibilityLabel={`${days} of ${TRIAL_DAYS} days left`}>
-            {Array.from({ length: TRIAL_DAYS }, (_, i) => <View key={i} style={[local.heroStep, i < days && local.heroStepOn]} />)}
-          </View>
-          <Text style={local.heroEnds}>{started ? `Free until ${ends}` : 'Your 7 free days start when you do'}</Text>
-        </LinearGradient>
+        <View style={local.top}>
+          <Momi mood="happy" size={198} />
+          <Text style={local.days}>{left === 1 ? '1 free day left' : `${left} free days left`}</Text>
+          <View style={local.chip}><View style={local.dot} /><Text style={local.chipText}>{started ? 'Free trial is active' : 'Free trial not started'}</Text></View>
+        </View>
       </Rise>
-      <Text style={local.planHead}>You are on the free trial. Everything is unlocked.</Text>
-      <Perks />
-      <Text style={local.planHead}>Your plan for later</Text>
-      <PlanCards plan={plan} onPick={setPlan} />
-      <Text style={styles.subtitle}>Payments are not switched on yet, so nothing is charged.</Text>
-    </FormPage>
+      <View style={local.bar} accessibilityLabel={`${left} of ${TRIAL_DAYS} days left`}>
+        <View style={[local.barFill, { width: `${(left / TRIAL_DAYS) * 100}%` }]} />
+      </View>
+      <View style={local.weekCard}>
+        <Text style={local.weekTitle}>Your free week</Text>
+        <View style={local.week}>
+          {Array.from({ length: TRIAL_DAYS }, (_, i) => {
+            const day = i + 1;
+            const now = day === today;
+            return (
+              <View key={day} style={local.day}>
+                {day < today ? <Seal lost={false} size={36} /> : (
+                  <View style={[local.token, now && local.tokenNow, !now && day === TRIAL_DAYS && local.tokenGift]}>
+                    {now && <LinearGradient colors={['#FFB23E', '#FF7A2F']} style={local.tokenFill} />}
+                    <Text style={[local.tokenText, now && local.tokenTextNow]}>{!now && day === TRIAL_DAYS ? '🎁' : day}</Text>
+                  </View>
+                )}
+                <Text numberOfLines={1} style={[local.dayLabel, now && local.dayLabelNow]}>{now ? 'Today' : date(i, { weekday: 'short' })}</Text>
+              </View>
+            );
+          })}
+        </View>
+        <View style={local.note}>
+          <Text style={local.noteText}>
+            {started
+              ? `🔔 We remind you on ${date(TRIAL_DAYS - 1, { weekday: 'long' })}. It ends ${date(TRIAL_DAYS, { weekday: 'long', month: 'short', day: 'numeric' })}.`
+              : '🔔 Your 7 free days start when you do.'}
+          </Text>
+        </View>
+      </View>
+      <View style={local.weekCard}>
+        <Text style={local.weekTitle}>After your free week</Text>
+        {PLANS.map((p) => {
+          const on = state.plan === p.name;
+          return (
+            <Press key={p.name} onPress={() => pick(p.name)}>
+              <View style={[local.planRow, on && local.planRowOn]} accessibilityState={{ selected: on }}>
+                <View style={[local.planTile, { backgroundColor: p.tile }]}><Text style={local.planIcon}>{p.icon}</Text></View>
+                <View style={{ flex: 1 }}>
+                  <Text style={local.planName}>{p.name}</Text>
+                  <Text style={local.planSub}>{p.sub}</Text>
+                </View>
+                <Text style={local.planName}>{p.price}</Text>
+                <View style={[local.check, on && local.checkOn]}>{on && <Text style={local.checkText}>✓</Text>}</View>
+              </View>
+            </Press>
+          );
+        })}
+      </View>
+      <View style={local.free}>
+        <View style={local.leaf}><Text style={local.leafText}>🍃</Text></View>
+        <View style={{ flex: 1 }}>
+          <Text style={local.freeTitle}>You pay nothing today</Text>
+          <Text style={local.freeSub}>No card added. No automatic charge.</Text>
+        </View>
+      </View>
+    </Page>
   );
 }
 
@@ -446,17 +504,42 @@ export const Settings: React.FC = () => {
 };
 
 const local = StyleSheet.create({
-  planHero: { borderRadius: 28, padding: 20, overflow: 'hidden' },
-  heroPill: { flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start', backgroundColor: '#FFD25A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 5 },
-  heroPillText: { fontSize: 11.5, fontWeight: '900', color: '#4A2E00', letterSpacing: 0.8 },
-  heroDays: { fontSize: 58, lineHeight: 66, fontWeight: '900', color: '#FFFFFF', marginTop: 10 },
-  heroLabel: { fontSize: 18, fontWeight: '800', color: '#FFFFFF' },
-  heroMomi: { position: 'absolute', right: -4, top: 6 },
-  heroTrack: { flexDirection: 'row', gap: 5, marginTop: 18 },
-  heroStep: { flex: 1, height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.28)' },
-  heroStepOn: { backgroundColor: '#FFD25A' },
-  heroEnds: { fontSize: 13, fontWeight: '700', color: '#E2FBFD', marginTop: 10 },
-  planHead: { fontSize: 15, fontWeight: '800', color: '#0C1A4B', textAlign: 'center' },
+  sky: { position: 'absolute', top: 0, left: 0, right: 0, height: 520 },
+  top: { alignItems: 'center', gap: 6 },
+  days: { fontSize: 25, fontWeight: '900', color: '#0C1A4B', textAlign: 'center' },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#DDF8E6', borderRadius: 99, paddingHorizontal: 12, paddingVertical: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#17B45A' },
+  chipText: { fontSize: 13, fontWeight: '800', color: '#0E8A45' },
+  bar: { height: 12, borderRadius: 6, backgroundColor: '#FFFFFF', boxShadow: '0px 2px 8px rgba(20,150,170,0.14)' },
+  barFill: { height: 12, borderRadius: 6, backgroundColor: '#00B8B8' },
+  weekCard: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16, gap: 12, boxShadow: '0px 8px 22px rgba(20,150,170,0.1)' },
+  weekTitle: { fontSize: 17, fontWeight: '800', color: '#0C1A4B' },
+  week: { flexDirection: 'row', justifyContent: 'space-between' },
+  day: { width: 40, alignItems: 'center', gap: 5 },
+  token: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EDF5F7' },
+  tokenNow: { boxShadow: '0px 0px 0px 4px #FFE8CC' },
+  tokenGift: { backgroundColor: '#FFF1D6' },
+  tokenFill: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 18 },
+  tokenText: { fontSize: 14, fontWeight: '800', color: '#9AAAB8' },
+  tokenTextNow: { fontWeight: '900', color: '#FFFFFF' },
+  dayLabel: { fontSize: 11, fontWeight: '700', color: '#7A8B9C' },
+  dayLabelNow: { fontWeight: '900', color: '#E8760C' },
+  note: { backgroundColor: '#FFF6E3', borderRadius: 16, padding: 12 },
+  noteText: { fontSize: 13, fontWeight: '700', color: '#8A4B12' },
+  planRow: { flexDirection: 'row', alignItems: 'center', gap: 11, borderWidth: 2, borderColor: '#E8F3F5', borderRadius: 20, paddingVertical: 11, paddingHorizontal: 12 },
+  planRowOn: { borderColor: '#05C3D1', backgroundColor: '#EFFCFD' },
+  planTile: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  planIcon: { fontSize: 20 },
+  planName: { fontSize: 15.5, fontWeight: '900', color: '#0C1A4B' },
+  planSub: { fontSize: 12, fontWeight: '600', color: '#56688A' },
+  check: { width: 26, height: 26, borderRadius: 13, borderWidth: 2, borderColor: '#CFE0E6', alignItems: 'center', justifyContent: 'center' },
+  checkOn: { backgroundColor: '#00B8B8', borderColor: '#00B8B8' },
+  checkText: { fontSize: 14, fontWeight: '900', color: '#FFFFFF' },
+  free: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#DDF8E6', borderRadius: 24, paddingVertical: 14, paddingHorizontal: 16 },
+  leaf: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#17B45A', alignItems: 'center', justifyContent: 'center' },
+  leafText: { fontSize: 20 },
+  freeTitle: { fontSize: 16, fontWeight: '900', color: '#11663A' },
+  freeSub: { fontSize: 12.5, fontWeight: '700', color: '#2F7A52' },
   name: { backgroundColor: '#FFFFFF', borderRadius: 18, borderWidth: 2, borderColor: '#E8F3F5', paddingHorizontal: 18, paddingVertical: 14, fontSize: 17, fontWeight: '800', color: '#0C1A4B' },
   card: { backgroundColor: 'rgba(255,255,255,0.88)', borderRadius: 22, borderWidth: 1.5, borderColor: '#E8F3F5', padding: 16, gap: 8 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },
