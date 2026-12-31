@@ -8,6 +8,7 @@ import { RefreshScroll } from '../components/Refresh';
 import { Header } from '../components/Header';
 import { TealButton } from '../components/Common';
 import { Ranks } from '../components/Ranks';
+import { ShareButton } from '../components/ShareCard';
 import { Press } from '../components/Motion';
 import { Momi } from '../components/Momi';
 import { Avatar, picture } from '../components/avatars';
@@ -156,6 +157,12 @@ export const Screen7Leaderboard: React.FC = () => {
         <View style={styles.card}>
           {!!note && <Text style={[styles.small, styles.note]}>{note}</Text>}
           {failed && <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>}
+        </View>
+      )}
+      {!!board?.mine && (
+        <View style={[styles.card, { flexDirection: 'row', alignItems: 'center', gap: 10 }]}>
+          <Text style={[styles.name, { flex: 1 }]}>{`You are #${board.mine.rank} of ${board.total}`}</Text>
+          <ShareButton label="Share rank" card={{ kind: 'rank', rank: board.mine.rank, total: board.total, board: SCOPES.find(([k]) => k === scope)![1], period: PERIODS.find(([k]) => k === period)![1], value: fmtMins(Math.round(board.mine.value)), measure: 'A DAY' }} />
         </View>
       )}
       {!!rows.length && (

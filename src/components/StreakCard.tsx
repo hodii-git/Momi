@@ -2,9 +2,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
+import { ShareButton, type Card } from './ShareCard';
 
 /** The streak card from the design: flame, count, and an orange bar filling towards seven days. */
-export function StreakCard({ streak, children }: { streak: number; children?: React.ReactNode }) {
+export function StreakCard({ streak, children, share }: { streak: number; children?: React.ReactNode; share?: Card }) {
   const fill = useRef(new Animated.Value(0)).current;
   const flame = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.timing(fill, { toValue: Math.min(7, streak) / 7, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [streak]);
@@ -18,7 +19,8 @@ export function StreakCard({ streak, children }: { streak: number; children?: Re
     <View style={styles.card}>
       <View style={styles.row}>
         <Animated.Text style={[styles.flame, { transform: [{ scale: flame.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] }) }] }]}>🔥</Animated.Text>
-        <Text style={styles.title}>{streak} Day Streak</Text>
+        <Text style={[styles.title, { flex: 1 }]}>{streak} Day Streak</Text>
+        {!!share && streak > 0 && <ShareButton card={share} light />}
       </View>
       <View style={styles.track}><Animated.View style={[styles.fill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} /></View>
       {children}

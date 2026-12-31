@@ -7,6 +7,7 @@ import { RefreshScroll } from '../components/Refresh';
 import { Header } from '../components/Header';
 import { Press } from '../components/Motion';
 import { Medal } from '../components/Art';
+import { ShareButton } from '../components/ShareCard';
 import { useMomi } from '../context/MomiContext';
 import { myAwards, type Award } from '../api';
 import { PLACES, metricOf, periodText, sourceText } from '../awardText';
@@ -57,6 +58,7 @@ export const ScreenAward: React.FC = () => {
             <Medal rank={award.rank} size={140} />
             <Text style={s.big}>{PLACES[award.rank]}</Text>
             <Text style={s.name}>{award.title}</Text>
+            <ShareButton label="Share this badge" card={{ kind: 'award', rank: award.rank, title: award.title, where: sourceText(award), when: periodText(award.period) }} />
           </View>
           <View style={s.card}>
             {rows.map(([name, value]) => (

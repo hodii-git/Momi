@@ -75,7 +75,7 @@ export function HabitTracker({ app }: { app: string | null }) {
   return (
     <View style={{ gap: 12 }}>
 
-      <StreakCard streak={s.streak}>
+      <StreakCard streak={s.streak} share={{ kind: 'streak', streak: s.streak, best: s.best, wins: s.wins, level: s.level, app: state.apps.find((a) => a.pkg === app)?.label }}>
         <Text style={styles.extra}>Lv {s.level} · {s.xp % 100} / 100 XP · Best streak {s.best} · {s.wins} days won</Text>
       </StreakCard>
 

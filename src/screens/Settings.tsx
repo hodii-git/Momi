@@ -24,6 +24,7 @@ import { AppList, QUESTIONS } from './Flow';
 import { Seal } from '../components/Art';
 import { styles, useStreak } from './Screens';
 import { StreakCard } from '../components/StreakCard';
+import { stats } from '../history';
 import { AwardsCard } from '../components/Awards';
 import { StoreRating } from '../components/StoreRating';
 import { useLimitEditor } from '../components/Limits';
@@ -51,6 +52,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
   const { state, set, goTo, reset } = useMomi();
   const open = (page: string) => { set({ page }); goTo(16); };
   const paused = state.pausedUntil > Date.now();
+  const won = stats(state.log, null);
   const [confirm, setConfirm] = React.useState<Ask | null>(null);
   const logOut: Ask = { title: 'Log out?', body: 'Your limits keep working and nothing is deleted. Screen time already saved online stays there, and the app may still save new days.', action: 'Log out', run: () => { set({ history: [] }); goTo(1, false); } };
   const erase: Ask = {
@@ -65,7 +67,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
         <Text style={styles.badgePill}>{state.trialStart ? `Free trial: ${daysLeft(state.trialStart)} days left` : 'Not started yet'}</Text>
         <OutlineButton label="Edit profile" onPress={() => open('edit')} style={{ marginTop: 10, alignSelf: 'stretch' }} />
       </Rise>
-      <StreakCard streak={streak} />
+      <StreakCard streak={streak} share={{ kind: 'streak', streak, best: won.best, wins: won.wins, level: won.level }} />
       <AwardsCard />
       <StoreRating />
       <Group title="Screen time" delay={80}>
