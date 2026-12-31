@@ -479,3 +479,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | P7-02 (plan) | Owner approved blocking limited apps during Pomodoro work rounds; work listed in the row. Nothing built | Plan only |
 | 2026-12-31 | P7-05 (owner design) | Focus tab: lotus icon, active underline, main page matching the owner's sheet (four cards; blocking and apps cards kept below). Bear is cut from the sheet and soft: owner to send full-size art. Inner screens not done; Focus Goals says coming soon |
 | 2026-12-31 | P7-05, P7-07 (owner) | The design's meditating bear now breathes and sways (`ZenBear.tsx`); tomato and lotus cards use the design's own art. Cut from a small sheet, so soft until full-size art arrives |
+| 2026-12-31 | P7-05 (owner) | Focus page: the design's pale bubbles, soft card panel and wave above the tab bar, fading into the bar. Blocking and apps start below the first screenful |

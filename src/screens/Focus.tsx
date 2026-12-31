@@ -1,5 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root (P7-05). Read it before changing this file.
-import React from 'react';
+import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -10,6 +10,7 @@ import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
 import { Icon } from '../components/Limits';
 import { TealButton, MomiLogo } from '../components/Common';
+import { Bubbles, FocusWave } from '../components/FocusSky';
 import { ZenBear } from '../components/ZenBear';
 import { CardArt, Lock, Target } from '../components/FocusArt';
 import { useMomi } from '../context/MomiContext';
@@ -34,10 +35,14 @@ export const ScreenFocus: React.FC = () => {
   const { state, set, goTo, showToast } = useMomi();
   const { width } = useWindowDimensions();
   const art = Math.min(width, 460);
+  // The first screenful is the design's page on its own; blocking and apps start below it
+  const [view, setView] = useState(0);
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
-    <LinearGradient colors={['#FBFEFF', '#E4F8FB', '#FAFEFF']} locations={[0, 0.4, 0.75]} style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
+    <LinearGradient colors={['#F4FDFF', '#C8F5FA', '#E4F9FD', '#F6FDFF']} locations={[0, 0.27, 0.52, 1]} style={{ flex: 1 }}>
+      <FocusWave />
+      <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} onLayout={(e) => setView(e.nativeEvent.layout.height)}>
+        <View style={{ minHeight: view, gap: 12 }}>
         <View style={s.top}>
           <MomiLogo fontSize={22} />
           <View style={s.bell}><Bell /></View>
@@ -45,6 +50,8 @@ export const ScreenFocus: React.FC = () => {
           <Text style={s.motto}>Be present. Do more.</Text>
         </View>
         <View style={s.bear}><ZenBear width={art} /></View>
+        <Bubbles />
+        <View style={s.panel}>
         {CARDS.map((c, i) => (
           <Rise key={c.key} delay={60 + i * 60}>
             <Press onPress={() => (c.key === 'goals' ? showToast('Focus goals are coming soon') : open(c.key, 30))} style={s.tool}>
@@ -54,6 +61,8 @@ export const ScreenFocus: React.FC = () => {
             </Press>
           </Rise>
         ))}
+        </View>
+        </View>
         <Text style={s.heading}>Blocking</Text>
         <Rise delay={220}><PauseCard onPress={() => open('pause', 16)} /></Rise>
         <Rise delay={260}>
@@ -127,6 +136,7 @@ const s = StyleSheet.create({
   bell: { position: 'absolute', right: -6, top: 4 },
   title: { fontSize: 32, fontWeight: '900', color: '#0C1A4B', marginTop: 2 },
   motto: { fontSize: 15, fontWeight: '600', color: '#22315C' },
+  panel: { marginHorizontal: -12, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 10, gap: 10, borderTopLeftRadius: 30, borderTopRightRadius: 30, backgroundColor: 'rgba(255,255,255,0.55)' },
   bear: { marginTop: -10, marginBottom: -20, marginHorizontal: -20 },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FFFFFF', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 18, borderWidth: 1, borderColor: '#EAF4F8', boxShadow: '0px 6px 16px rgba(20,120,160,0.10)' },
   toolIcon: { width: 52, alignItems: 'center' },
