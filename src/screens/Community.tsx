@@ -67,6 +67,11 @@ export const Screen10Community: React.FC = () => {
         <View style={{ position: 'absolute', right: 6, bottom: -2 }}><Momi mood="peacock" size={126} /></View>
         <View style={{ position: 'absolute', alignSelf: 'center', bottom: -10 }}><Momi mood="hi" size={154} /></View>
       </>} />
+      <Door title="Community chat" sub="Cheer each other on" color="#E8EEFF" onPress={() => goTo(28)} scene={<>
+        <View style={{ position: 'absolute', left: 18, bottom: -10 }}><Momi mood="owl.happy" size={104} /></View>
+        <View style={{ position: 'absolute', right: 18, bottom: -10 }}><Momi mood="monkey.hi" size={110} /></View>
+        <View style={{ position: 'absolute', alignSelf: 'center', top: 16, backgroundColor: '#FFFFFF', borderRadius: 18, borderBottomLeftRadius: 4, paddingHorizontal: 16, paddingVertical: 10 }}><Ionicons name="chatbubbles" size={34} color="#05C3D1" /></View>
+      </>} />
       <Door title="Challenges" sub="Right now, today, this week and beyond" color="#E6F8FA" onPress={() => goTo(24)} scene={<>
         <ChallengesScene />
         <View style={{ position: 'absolute', left: 4, top: 26 }}><Momi mood="fox.happy" size={92} /></View>

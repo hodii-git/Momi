@@ -24,6 +24,7 @@ import { ScreenChallenges } from './src/screens/ChallengeList';
 import { ScreenFeedback } from './src/screens/Feedback';
 import { WelcomeNote } from './src/components/WelcomeNote';
 import { ScreenWall, ScreenWallPerson } from './src/screens/Wall';
+import { ScreenChat } from './src/screens/Chat';
 import { StatusBar } from 'expo-status-bar';
 import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
@@ -174,6 +175,8 @@ const Router: React.FC = () => {
         return <ScreenWallPerson />;
       case 27:
         return <ScreenFeedback />;
+      case 28:
+        return <ScreenChat />;
     }
   };
 

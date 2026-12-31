@@ -84,6 +84,18 @@ export type FeedbackLine = { from: 'user' | 'owner'; text: string; at: string };
 export const myFeedback = async () => (API && (await readToken()) ? call<FeedbackLine[]>('GET', '/feedback') : []);
 export const sendFeedback = (text: string) => call<void>('POST', '/feedback', { text });
 
+export type ChatMessage = { id: string; userId: string; name: string; avatar: string; text: string; at: number; mine: boolean };
+export const chatPage = (before?: number) => call<{ messages: ChatMessage[]; more: boolean }>('GET', `/chat${before ? `?before=${before}` : ''}`);
+export const chatSend = (text: string) => call<ChatMessage>('POST', '/chat', { text });
+export const chatDelete = (id: string) => call<void>('DELETE', `/chat/${id}`);
+export const chatReport = (id: string, reason: string) => call('POST', `/chat/${id}/report`, { reason });
+/** The display name this account chats under, or '' when it has not chosen one. */
+export const chatName = async () => ((await readToken()) ? (await call<{ displayName?: string }>('GET', '/me')).displayName ?? '' : '');
+export async function joinChat(displayName: string, name: string, role: Role, avatar: string) {
+  await ensureAccount(name, role);
+  await call('PATCH', '/me', { displayName, avatar });
+}
+
 export type Sharing = { wall: boolean; boards: boolean; displayName: string; country: string; region: string };
 
 /** What this account shares now. An account that does not exist yet shares nothing. */
