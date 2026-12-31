@@ -42,7 +42,15 @@ export type Subject = {
   recorded: (key: string) => boolean;
 };
 
-const lastWeek = (): Range => ({ from: keyAgo(6), to: keyAgo(0), mode: 'custom' });
+/** A referee starts on today; the calendar opens any other stretch. */
+const todayOnly = (): Range => rangeFor('day', new Date());
+/** A single day is charted with the six days before it, so it has a week around it. */
+const chartOf = (r: Range): Range => {
+  if (r.from !== r.to) return r;
+  const first = dateOf(r.to);
+  first.setDate(first.getDate() - 6);
+  return { from: keyOf(first), to: r.to, mode: 'custom' };
+};
 
 /** This phone's owner, as their referee sees them. */
 export function useMySubject(range: Range): Subject {
