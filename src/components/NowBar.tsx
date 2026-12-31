@@ -64,6 +64,8 @@ function useSessions(): Session[] {
 
 function Bar() {
   const sessions = useSessions();
+  const { state } = useMomi();
+  const onPausePage = state.screen === 16 && state.page === 'pause';
   const [news, setNews] = useState<Session['started'] | null>(null);
   const before = useRef<Session[] | null>(null);
   const ids = sessions.map((s) => s.id).join();
@@ -86,7 +88,8 @@ function Bar() {
 
   return (
     <>
-      {sessions.map((s) => (
+      {/* The pause page already says all of this, and the card would cover its buttons */}
+      {(onPausePage ? [] : sessions).map((s) => (
         <Rise key={s.id} style={styles.wrap}>
           <Press onPress={s.open} accessibilityLabel={`${s.title}. ${s.detail}`}>
             <LinearGradient colors={s.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.bar}>

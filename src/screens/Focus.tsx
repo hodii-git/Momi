@@ -11,6 +11,7 @@ import { Page } from '../components/Page';
 import { Icon } from '../components/Limits';
 import { TealButton } from '../components/Common';
 import { useMomi } from '../context/MomiContext';
+import { PauseCard } from '../components/PauseCard';
 
 /** Layouts only: none of these timers runs yet (P7-02 to P7-04). */
 const TOOLS = {
@@ -38,13 +39,7 @@ export const ScreenFocus: React.FC = () => {
           </Rise>
         ))}
         <Text style={s.heading}>Blocking</Text>
-        <Rise delay={220}>
-          <Press onPress={() => open('pause', 16)} style={s.card}>
-            <LinearGradient colors={['#FFA63D', '#F2657A']} style={s.tile}><Ionicons name="pause" size={26} color="#FFFFFF" /></LinearGradient>
-            <View style={{ flex: 1 }}><Text style={s.name}>Pause blocking</Text><Text style={s.sub}>Take a short break, then it comes back</Text></View>
-            <Ionicons name="chevron-forward" size={20} color="#008C9D" />
-          </Press>
-        </Rise>
+        <Rise delay={220}><PauseCard onPress={() => open('pause', 16)} /></Rise>
         <Rise delay={260}>
           <Press onPress={() => open('sites', 16)} accessibilityLabel="Blocked websites">
             <LinearGradient colors={['#0FC9D3', '#16407A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.web}>

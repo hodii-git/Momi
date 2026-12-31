@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { PausePage } from '../components/PauseCard';
 import { Ionicons } from '@expo/vector-icons';
 import Usage from '../../modules/momi-usage';
 import { EmptyState } from '../components/EmptyState';
@@ -563,15 +564,7 @@ export const Settings: React.FC = () => {
     case 'referee': return <Referee />;
     case 'sharing': return <Consent />;
     case 'friends': return <Friends />;
-    case 'pause': return (
-      <Info title="Pause blocking">
-        <Text style={styles.subtitle}>{paused ? `Paused until ${new Date(state.pausedUntil).toLocaleString()}` : 'The stop screen is active.'}</Text>
-        {([['15 minutes', 15], ['30 minutes', 30], ['1 hour', 60], ['Rest of today', 0]] as const).map(([label, mins]) => (
-          <OutlineButton key={label} label={label} onPress={() => { set({ pausedUntil: mins ? Date.now() + mins * 60000 : new Date().setHours(24, 0, 0, 0) }); }} />
-        ))}
-        <TealButton label="Resume now" disabled={!paused} onPress={() => { set({ pausedUntil: 0 }); }} />
-      </Info>
-    );
+    case 'pause': return <Info title="Pause blocking"><PausePage /></Info>;
     case 'permissions': return (
       <Info title="Permissions">
         {PERMS.map(([k, title, why]) => (
