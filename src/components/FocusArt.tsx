@@ -1,4 +1,5 @@
 import React from 'react';
+import { Image, ImageSourcePropType } from 'react-native';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 
 /** The four icons on the Focus page and the lotus on its tab, from the owner's design. */
@@ -15,13 +16,8 @@ export function Lotus({ size = 46, color }: { size?: number; color?: string }) {
   );
 }
 
-export const Tomato = () => (
-  <Svg width={46} height={46} viewBox="0 0 48 48">
-    <Circle cx={24} cy={27} r={18} fill="#F4473A" />
-    <Ellipse cx={16} cy={22} rx={5} ry={3.5} fill="#FF8A75" />
-    <Path d="M24 16L10 17l8-6-4-7 9 5 1-7 3 8 8-4-4 8 7 4z" fill="#3FA845" />
-  </Svg>
-);
+/** The tomato and lotus on the cards are lifted from the owner's design. */
+export const CardArt = ({ source }: { source: ImageSourcePropType }) => <Image source={source} style={{ width: 60, height: 52, marginHorizontal: -4 }} resizeMode="contain" />;
 
 export const Lock = () => (
   <Svg width={46} height={46} viewBox="0 0 48 48">

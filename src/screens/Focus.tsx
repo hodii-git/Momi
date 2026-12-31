@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root (P7-05). Read it before changing this file.
 import React from 'react';
-import { View, ScrollView, StyleSheet, Image, useWindowDimensions } from 'react-native';
+import { View, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../components/Text';
@@ -10,7 +10,8 @@ import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
 import { Icon } from '../components/Limits';
 import { TealButton, MomiLogo } from '../components/Common';
-import { Lotus, Tomato, Lock, Target } from '../components/FocusArt';
+import { ZenBear } from '../components/ZenBear';
+import { CardArt, Lock, Target } from '../components/FocusArt';
 import { useMomi } from '../context/MomiContext';
 import { PauseCard } from '../components/PauseCard';
 
@@ -23,8 +24,8 @@ const TOOLS = {
 type Tool = keyof typeof TOOLS;
 
 const CARDS = [
-  { key: 'meditation', name: 'Meditation', sub: 'Calm your mind', icon: <Lotus /> },
-  { key: 'pomodoro', name: 'Pomodoro', sub: 'Focus in cycles', icon: <Tomato /> },
+  { key: 'meditation', name: 'Meditation', sub: 'Calm your mind', icon: <CardArt source={require('../../assets/focus-lotus.webp')} /> },
+  { key: 'pomodoro', name: 'Pomodoro', sub: 'Focus in cycles', icon: <CardArt source={require('../../assets/focus-tomato.webp')} /> },
   { key: 'monk', name: 'Monk Mode', sub: 'Block distractions', icon: <Lock /> },
   { key: 'goals', name: 'Focus Goals', sub: 'Set & achieve goals', icon: <Target /> },
 ] as const;
@@ -43,7 +44,7 @@ export const ScreenFocus: React.FC = () => {
           <Text style={s.title}>Focus</Text>
           <Text style={s.motto}>Be present. Do more.</Text>
         </View>
-        <Image source={require('../../assets/focus-bear.webp')} style={[s.bear, { width: art, height: art / 1.5 }]} resizeMode="contain" accessibilityLabel="A bear meditating" />
+        <View style={s.bear}><ZenBear width={art} /></View>
         {CARDS.map((c, i) => (
           <Rise key={c.key} delay={60 + i * 60}>
             <Press onPress={() => (c.key === 'goals' ? showToast('Focus goals are coming soon') : open(c.key, 30))} style={s.tool}>
@@ -126,7 +127,7 @@ const s = StyleSheet.create({
   bell: { position: 'absolute', right: -6, top: 4 },
   title: { fontSize: 32, fontWeight: '900', color: '#0C1A4B', marginTop: 2 },
   motto: { fontSize: 15, fontWeight: '600', color: '#22315C' },
-  bear: { alignSelf: 'center', marginTop: -10, marginBottom: -20 },
+  bear: { marginTop: -10, marginBottom: -20, marginHorizontal: -20 },
   tool: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FFFFFF', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 18, borderWidth: 1, borderColor: '#EAF4F8', boxShadow: '0px 6px 16px rgba(20,120,160,0.10)' },
   toolIcon: { width: 52, alignItems: 'center' },
   toolName: { fontSize: 17, fontWeight: '900', color: '#0C1A4B' },

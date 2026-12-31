@@ -478,3 +478,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | Owner design (pause) | New pause card on Focus and new pause page with countdown (`PauseCard.tsx`), also what Profile's row opens; the row itself unchanged | `tsc`, web preview looked at; not on a phone |
 | 2026-12-31 | P7-02 (plan) | Owner approved blocking limited apps during Pomodoro work rounds; work listed in the row. Nothing built | Plan only |
 | 2026-12-31 | P7-05 (owner design) | Focus tab: lotus icon, active underline, main page matching the owner's sheet (four cards; blocking and apps cards kept below). Bear is cut from the sheet and soft: owner to send full-size art. Inner screens not done; Focus Goals says coming soon |
+| 2026-12-31 | P7-05, P7-07 (owner) | The design's meditating bear now breathes and sways (`ZenBear.tsx`); tomato and lotus cards use the design's own art. Cut from a small sheet, so soft until full-size art arrives |
