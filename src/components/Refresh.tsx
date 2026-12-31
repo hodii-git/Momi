@@ -35,8 +35,8 @@ export function RefreshScroll({ children, style, header, scrollRef, ...p }: Scro
         {!!header && <><View style={{ zIndex: 2, backgroundColor: '#FAFEFF' }}>{header}</View><Fade edge="top" /></>}
         <GestureDetector gesture={scroll}>
           <ScrollView {...p} ref={scrollRef} contentContainerStyle={[p.contentContainerStyle, !!header && { paddingTop: 22 }]} style={style} overScrollMode="never" bounces={false} scrollEventThrottle={16} onScroll={(e) => { y.current = e.nativeEvent.contentOffset.y; }}>
-            {pull > 30 && !busy && <View style={{ height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}
-            {busy && <Loader />}
+            {pull > 30 && !busy && <View style={{ zIndex: 3, height: Math.min(56, pull / 3), overflow: 'hidden', opacity: Math.min(1, pull / PULL) }}><Loader /></View>}
+            {busy && <Loader style={{ zIndex: 3 }} />}
             {children}
           </ScrollView>
         </GestureDetector>

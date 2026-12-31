@@ -11,8 +11,9 @@ export const BG = '#FAFEFF';
  * or right before a bottom bar: it takes no room and never covers the bar itself.
  */
 export const Fade = ({ edge, height = 26 }: { edge: 'top' | 'bottom'; height?: number }) => (
-  <View pointerEvents="none" style={[{ height, zIndex: 2 }, edge === 'top' ? { marginBottom: -height } : { marginTop: -height }]}>
+  <View pointerEvents="none" style={[{ height, zIndex: 2 }, edge === 'top' ? { marginTop: -1, marginBottom: 1 - height } : { marginTop: -height }]}>
     <LinearGradient style={{ flex: 1 }}
-      colors={edge === 'top' ? [BG, 'rgba(244,252,252,0.82)', 'rgba(244,252,252,0)'] : ['rgba(244,252,252,0)', 'rgba(244,252,252,0.82)', BG]} />
+      colors={edge === 'top' ? [BG, 'rgba(244,252,252,0.82)', 'rgba(244,252,252,0)'] : ['rgba(244,252,252,0)', 'rgba(244,252,252,0.82)', BG, BG]}
+      locations={edge === 'top' ? undefined : [0, 0.6, 0.9, 1]} />
   </View>
 );

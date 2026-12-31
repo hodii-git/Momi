@@ -117,6 +117,6 @@ export function WallScene() {
 
 const s = StyleSheet.create({
   typing: { position: 'absolute', bottom: 8, left: 0, right: 0, alignItems: 'center' },
-  bubble: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, minWidth: 190, maxWidth: 300, boxShadow: '0px 6px 16px rgba(20,150,170,0.18)' },
+  bubble: { alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.6)', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, minWidth: 190, maxWidth: 300 },
   typed: { fontSize: 13.5, fontWeight: '800', color: '#0C1A4B', flexShrink: 1 },
 });

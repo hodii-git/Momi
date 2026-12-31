@@ -12,7 +12,7 @@ export function PrivacyPage({ onClose }: { onClose: () => void }) {
   }, [onClose]);
   return (
     <Page top={<Text style={s.title}>Privacy policy</Text>} footer={<OutlineButton label="Close" onPress={onClose} />}>
-      <Text style={s.body}>{`Last updated ${PRIVACY_DATE}`}</Text>
+      <Text style={[s.body, { paddingHorizontal: 16 }]}>{`Last updated ${PRIVACY_DATE}`}</Text>
       {PRIVACY.map(([head, body]) => (
         <View key={head} style={s.card}><Text style={s.head}>{head}</Text><Text style={s.body}>{body}</Text></View>
       ))}

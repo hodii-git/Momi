@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { DESIGN_WIDTH } from './Frame';
-import { useWaveOnScreen, WAVE_FOOT } from './foot';
+import { useFoot, WAVE_FOOT } from './foot';
 
 const W = DESIGN_WIDTH;
 const PERIOD = W * 2;
@@ -63,7 +63,7 @@ function Layer({ d, id, top, bottom, ms, reverse }: { d: string; id: string; top
 
 /** The moving wave along the bottom of a screen, with a faint haze rising off it. */
 export const Wave: React.FC = () => {
-  useWaveOnScreen();
+  useFoot('wave');
   return (
   <View style={styles.wrap} pointerEvents="none">
     <Svg width={W} height={WAVE_HEIGHT + 60} style={styles.layer}>

@@ -1,16 +1,30 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+/** What reaches the bottom of the screen, so the strip behind the phone's own buttons is the same colour. */
 import { useEffect, useSyncExternalStore } from 'react';
 
-/** The colour the wave ends on, so the strip behind the phone's own buttons can carry it on. */
-export const WAVE_FOOT = '#C6F3FC';
+/** Listed from the top layer down: the first one on screen wins. */
+const FEET = {
+  tabs: '#FAFEFF',
+  wave: '#C6F3FC',
+  /** The cloud along the bottom of Sky, as it looks over the gradient behind it */
+  sky: '#DFF8FA',
+} as const;
+export type Foot = keyof typeof FEET;
+export const WAVE_FOOT = FEET.wave;
 
-let waves = 0;
+const on: Record<Foot, number> = { tabs: 0, wave: 0, sky: 0 };
 const listeners = new Set<() => void>();
-const count = (by: number) => { waves += by; listeners.forEach((l) => l()); };
+const count = (kind: Foot, by: number) => { on[kind] += by; listeners.forEach((l) => l()); };
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+const colour = () => { const kind = (Object.keys(FEET) as Foot[]).find((k) => on[k] > 0); return kind ? FEET[kind] : null; };
 
-/** Called by the wave while it is on screen. */
-export function useWaveOnScreen() {
-  useEffect(() => { count(1); return () => count(-1); }, []);
+/** Called by whatever sits at the bottom, while it is on screen. */
+export function useFoot(kind: Foot, shown = true) {
+  useEffect(() => {
+    if (!shown) return;
+    count(kind, 1);
+    return () => count(kind, -1);
+  }, [kind, shown]);
 }
-export const useHasWave = () => useSyncExternalStore(subscribe, () => waves > 0, () => waves > 0);
+
+export const useFootColor = () => useSyncExternalStore(subscribe, colour, colour);
