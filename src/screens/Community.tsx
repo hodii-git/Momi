@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { EmptyState } from '../components/EmptyState';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -153,7 +154,8 @@ export const Screen7Leaderboard: React.FC = () => {
       <Tabs items={SCOPES} value={scope} onPick={(s) => pick(s, period)} />
       <Tabs items={PERIODS} value={period} onPick={(p) => pick(scope, p)} />
 
-      {(!!note || failed) && (
+      {!failed && !!note && note !== 'Loading…' && <EmptyState title="Nothing on this board yet" text={note} mood="fox" />}
+      {(failed || note === 'Loading…') && (
         <View style={styles.card}>
           {!!note && <Text style={[styles.small, styles.note]}>{note}</Text>}
           {failed && <Press onPress={() => setAttempt(attempt + 1)}><Text style={styles.more}>Try again</Text></Press>}

@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** Every challenge on show, grouped by how long it lasts, with how many people are in each (P4-31). */
+import { EmptyState } from '../components/EmptyState';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -63,7 +64,7 @@ export const ScreenChallenges: React.FC = () => {
         <Momi mood="hooray" size={140} />
         <Momi mood="owl.clap" size={96} />
       </View>
-      {!!note && (
+      {!failed && list?.length === 0 ? <EmptyState title="No challenges yet" text={note || 'New ones show up here.'} mood="lion" /> : !!note && (
         <Press onPress={() => failed && setAttempt(attempt + 1)} style={s.card}>
           <Text style={[s.small, { flex: 1 }]}>{note}{failed ? ' Tap to try again.' : ''}</Text>
         </Press>

@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { EmptyState } from '../components/EmptyState';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
@@ -13,7 +14,7 @@ export const Notifications: React.FC = () => {
   const notices = useNotices();
   return (
     <Page top={<Header title="Notifications" back={isReferee(state) ? 21 : 5} />}>
-      {notices.length === 0 && <Text style={styles.body}>You are all caught up.</Text>}
+      {notices.length === 0 && <EmptyState title="You are all caught up" text="New notices will show up here." mood="owl.happy" />}
       {notices.map((n, i) => (
         <Rise key={n.id} delay={i * 70}>
           <Press onPress={() => { set({ page: n.page ?? 'edit', focus: '' }); goTo(n.go); }} style={[styles.card, n.urgent && styles.urgent]}>

@@ -1,4 +1,5 @@
 import { Header } from '../components/Header';
+import { EmptyState } from '../components/EmptyState';
 import { PrivacyPage } from '../components/PrivacyPage';
 import { Confirm } from '../components/Confirm';
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
@@ -146,9 +147,9 @@ export const ScreenRefereeHome: React.FC = () => {
     <Page clouds plain center top={<View style={{ height: 36 }} />} footerStyle={local.footer} footer={state.onboarded ? undefined : <TealButton big label="Track my own screen time" onPress={track} />}>
       <Rise style={local.card}>
         <Text style={local.title}>{`Hi ${state.answers.name || 'there'}`}</Text>
-        <Text style={local.sub}>{list && !list.length ? (API ? 'No one yet. Ask them for an invite link, then tap it.' : 'No one yet. Connecting opens once Momi’s server is live.') : 'The people you are watching out for.'}</Text>
+        <Text style={local.sub}>The people you are watching out for.</Text>
       </Rise>
-      {!list?.length && <Rise delay={80} style={{ alignItems: 'center' }}><Momi mood="wink" size={220} /></Rise>}
+      {list && !list.length && <EmptyState title="No one yet" text={API ? 'Ask them for an invite link, then tap it.' : 'Connecting opens once Momi’s server is live.'} mood="wink" />}
       {list?.map((p) => (
         <Press key={p.id} accessibilityRole="button" onPress={() => setOpen(p)} style={[styles.modeCard, { marginTop: 12 }]}>
           <Momi mood="hi" size={70} />

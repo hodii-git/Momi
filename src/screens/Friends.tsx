@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { EmptyState } from '../components/EmptyState';
 import React, { useCallback, useEffect, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
@@ -54,7 +55,7 @@ export function Friends() {
       {!API ? <Text style={styles.note}>Friends need Momi’s server, which this build is not connected to.</Text>
         : problem ? <View style={{ gap: 10 }}><Text style={styles.note}>{problem}</Text><OutlineButton label="Try again" onPress={load} /></View>
         : !list ? <Text style={styles.note}>Loading…</Text>
-        : !list.length ? <View style={{ alignItems: 'center' }}><Momi mood="panda.hi" size={150} /><Text style={styles.note}>No friends yet. Send someone your invite link.</Text></View>
+        : !list.length ? <EmptyState title="No friends yet" text="Send someone your invite link." mood="panda.hi" />
         : sorted.map((f) => {
           const r = rankOf(f);
           return (

@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root (P1-37, P1-38). Every number that comes from sessions, for the days and app on screen.
+import { EmptyState } from './EmptyState';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
@@ -15,7 +16,7 @@ const gap = (m: number) => (m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}
 export function DataPoints({ sessions, app, title, note }: { sessions: Session[]; app?: string | null; title: string; note?: string }) {
   const i = insights(sessions, app);
   if (!i.opens) return (
-    <View style={s.card}><Text style={s.head}>{title}</Text><Text style={s.note}>{note || 'No sessions in these days yet.'}</Text></View>
+    <EmptyState title={title} text={note || 'No sessions in these days yet.'} mood="owl" />
   );
   const one = i.activeDays === 1;
   const rows: [string, string][] = [

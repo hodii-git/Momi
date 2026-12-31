@@ -1,4 +1,5 @@
 /** A full ranking: everyone, a page at a time, with a button that takes you straight to your own row. */
+import { EmptyState } from './EmptyState';
 import React, { useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -36,7 +37,7 @@ export function Ranks({ title, sub, rows, empty, scroll }: { title: string; sub?
           <Press accessibilityLabel="Find me" onPress={find} style={s.find}><Ionicons name="locate" size={16} color="#FFFFFF" /><Text style={s.findText}>Find me</Text></Press>
         )}
       </View>
-      {!rows.length && <Text style={s.small}>{empty}</Text>}
+      {!rows.length && !!empty && <EmptyState title={empty} text="Check back soon." mood="panda" />}
       {/* One view draws a whole page of faces: a view for each row would be more than a phone can run at once */}
       {Array.from({ length: Math.ceil(Math.min(shown, rows.length) / PAGE) }, (_, page) => {
         const part = rows.slice(page * PAGE, Math.min(shown, (page + 1) * PAGE));

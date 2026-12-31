@@ -21,7 +21,7 @@ button.danger{color:#d92d4b;border-color:#ffd0d8;background:#fff5f6}input{width:
 .stat{border-radius:20px;padding:16px;color:#fff;background:linear-gradient(140deg,#08d3ce,#0a7db8)}.stat:nth-child(3n+2){background:linear-gradient(140deg,#ffb02e,#f2416b)}.stat:nth-child(3n){background:linear-gradient(140deg,#8b7bff,#361570)}
 .stat strong{display:block;font-size:32px;font-weight:900}.stat span{font-size:12px;font-weight:800}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.acts:empty{display:none}
-.empty{text-align:center;color:#7a86a8;background:#fff;border:1.5px dashed var(--line);border-radius:20px;padding:22px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;background:linear-gradient(#e3fafc,#fff);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 8px 22px #1496aa1f}.empty img{width:96px}.empty strong{font-size:17px;font-weight:900}.empty span{color:#5c6890}
 .login{max-width:360px;margin:8vh auto;background:#fff;border-radius:28px;padding:26px;text-align:center;box-shadow:0 18px 44px #1496aa2b}
 .login img{width:140px}.login input{margin:8px 0 12px;text-align:center}.login button{width:100%;padding:13px}
 #msg{color:#c2410c;font-weight:700;text-align:center}`;
@@ -45,6 +45,7 @@ async function act(a){
   if(a.ask==='confirm'&&!confirm(a.label+'? This cannot be taken back.'))return;
   try{await call('/admin/act',{action:a.action,id:a.id,...(text?{text}:{})});if(a.action==='erase')at={view:'people',q:''};show()}catch(e){fail(e)}}
 const actions=(list)=>{const box=el('div',null,'acts');(list||[]).forEach(a=>box.append(button(a.label,()=>act(a),a.danger?'danger':'')));return box};
+const EMPTY={overview:['All clear','Nothing needs you right now.'],people:['No people found','Try another name or id.'],reports:['No reports here','Reports from the community show up here.'],chat:['It’s quiet in chat','Messages show up here.'],feedback:['No feedback here','Messages from people show up here.'],blocks:['No blocks','Nobody has blocked anyone.'],activity:['No activity yet','New activity shows up here.'],log:['Nothing done yet','Your actions here are recorded.'],person:['Nothing saved here','This person has nothing in this section.']};
 let turn=0;
 async function show(){
   const mine=++turn,head=$('head'),main=$('main');head.textContent='';main.textContent='';$('msg').textContent='';
@@ -63,7 +64,7 @@ async function show(){
     if(mine!==turn)return;
     data.sections.forEach(sec=>{
       main.append(el('h2',sec.title),actions(sec.actions));
-      if(!sec.rows.length){main.append(el('div','Nothing here yet.','empty'));return}
+      if(!sec.rows.length){const box=el('div',null,'empty'),art=el('img'),say=EMPTY[at.view==='person'?'person':at.view]||EMPTY.person;art.src='${MOMI_ART}';art.alt='';box.append(art,el('strong',sec.title==='Open reports'?'No open reports':say[0]),el('span',say[1]));main.append(box);return}
       if(sec.title==='Right now'){const stats=el('div',null,'stats');Object.entries(sec.rows[0].cells).forEach(([k,v])=>{const t=el('div',null,'stat');t.append(el('strong',String(v)),el('span',words(k)));stats.append(t)});main.append(stats);return}
       const grid=el('div',null,'grid');main.append(grid);
       sec.rows.forEach(row=>{

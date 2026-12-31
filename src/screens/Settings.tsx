@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import { EmptyState } from '../components/EmptyState';
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -438,7 +439,7 @@ function Referee() {
           <OutlineButton label="Remove" onPress={() => setRemoving(p)} />
         </View>
       ))}
-      {!list.length && <Text style={styles.subtitle}>No one has joined yet. Each link works for one person.</Text>}
+      {!list.length && <EmptyState title="No referee yet" text="Each link works for one person." mood="bear.hi" />}
       {removing && <Confirm onClose={() => setRemoving(null)} ask={{ title: `Remove ${removing.name || 'your referee'}?`, body: 'They will no longer see your progress.', action: 'Remove', run: () => remove(removing) }} />}
     </Info>
   );

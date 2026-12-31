@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** The Wall of Shame (P4-25) and one person's page on it (P4-26). Locked until you share your own stats. */
+import { EmptyState } from '../components/EmptyState';
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -158,7 +159,7 @@ export const ScreenWallPerson: React.FC = () => {
               <Text style={s.shout}>{headline(name, person.me, stats, dayKey(new Date()))}</Text>
               <Text style={s.pace}>{pace(person.me, person.gender, stats)}</Text>
             </>
-          ) : <Text style={s.note}>Nothing has arrived from their phone in the last few days.</Text>}
+          ) : <EmptyState title="No recent days" text="Nothing has arrived from their phone in the last few days." mood="monkey" />}
         </View>
       )}
       {person && stats && (

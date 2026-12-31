@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** The community chat (P5-07): one room, with report, block and delete on every message. */
+import { EmptyState } from '../components/EmptyState';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -179,11 +180,7 @@ export const ScreenChat: React.FC = () => {
             {!messages && !error && <Text style={s.note}>Loading…</Text>}
             {!!error && <Press onPress={refresh} style={s.card}><Text style={s.error}>{`${error} Try again`}</Text></Press>}
             {messages?.length === 0 && (
-              <Rise style={{ alignItems: 'center', gap: 8, paddingTop: 50 }}>
-                <Momi mood="hi" size={150} />
-                <Text style={s.title}>It’s quiet in here</Text>
-                <Text style={s.note}>Be the first to say something.</Text>
-              </Rise>
+              <EmptyState title="It’s quiet in here" text="Be the first to say something." />
             )}
             {messages?.map((m, i) => {
               const before = messages[i - 1];

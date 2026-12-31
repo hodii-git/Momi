@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** Stars and badges on the profile (P4-21). The counts are the server's, never worked out here. */
+import { EmptyState } from './EmptyState';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
@@ -47,7 +48,7 @@ export function AwardsCard() {
       {failed ? (
         <Press onPress={() => setAttempt(attempt + 1)}><Text style={s.note}>Could not load your badges. Try again</Text></Press>
       ) : !list.length ? (
-        <Text style={s.note}>Finish in the top three of a leaderboard or a challenge to earn your first star.</Text>
+        <EmptyState title="No badges yet" text="Finish in the top three of a leaderboard or a challenge to earn your first star." mood="lion.happy" />
       ) : (
         (all ? list : list.slice(0, SHOWN)).map((a) => (
           <Press key={a.id} accessibilityRole="button" onPress={() => open(a.id)} style={s.row}>

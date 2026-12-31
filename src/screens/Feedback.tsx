@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 /** Feedback as a chat: what I sent and what came back (P5-01). */
+import { EmptyState } from '../components/EmptyState';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/Text';
@@ -58,11 +59,7 @@ export const ScreenFeedback: React.FC = () => {
       </View>
       {!lines && !error && <Text style={[s.note, { textAlign: 'center' }]}>Loading…</Text>}
       {lines?.length === 0 && (
-        <View style={[s.card, s.empty]}>
-          <Momi mood="octopus.happy" size={110} />
-          <Text style={s.title}>No messages yet</Text>
-          <Text style={[s.note, { textAlign: 'center' }]}>Found a bug, or want something new? Write it below.</Text>
-        </View>
+        <EmptyState title="No messages yet" text="Found a bug, or want something new? Write it below." mood="octopus.happy" />
       )}
       {lines?.map((l) => {
         const mine = l.from === 'user';
