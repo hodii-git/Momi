@@ -28,7 +28,7 @@ export function moderationRoutes(app: App, db: GetDb) {
     const body = parse(Report, await readBody(c));
     const aboutUserId = await other(d, fromUserId, body.userId);
     // One open report for each pair, however often the button is pressed
-    await collection(d, 'reports').updateOne({ fromUserId, aboutUserId, status: 'open' },
+    await collection(d, 'reports').updateOne({ fromUserId, aboutUserId, status: 'open', messageId: { $exists: false } },
       { $set: { reason: body.reason }, $setOnInsert: { createdAt: new Date() } }, { upsert: true });
     return c.json({ reported: true });
   });

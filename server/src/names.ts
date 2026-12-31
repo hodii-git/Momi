@@ -4,6 +4,9 @@ import { z } from 'zod';
 
 const matcher = new RegExpMatcher({ ...englishDataset.build(), ...englishRecommendedTransformers });
 
+/** True for swear words and slurs, however they are spelt. */
+export const rude = (text: string) => matcher.hasMatch(text);
+
 /** A country or region, used to group the boards. Empty clears it. */
 export const Place = z.string().trim().max(60).refine((place) => !matcher.hasMatch(place), 'Choose a different place name.');
 

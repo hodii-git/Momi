@@ -7,6 +7,7 @@ import { accountRoutes } from './routes/accounts.ts';
 import { awardRoutes } from './routes/awards.ts';
 import { boardRoutes } from './routes/boards.ts';
 import { moderationRoutes } from './routes/moderation.ts';
+import { chatRoutes } from './routes/chat.ts';
 import { challengeRoutes, entryRoutes } from './routes/challenges.ts';
 import { consentRoutes } from './routes/consent.ts';
 import { feedbackRoutes } from './routes/feedback.ts';
@@ -39,5 +40,6 @@ export function buildApp(db: GetDb) {
   wallRoutes(app, db);
   ratingRoutes(app, db);
   feedbackRoutes(app, db);
+  chatRoutes(app, db);
   return app;
 }

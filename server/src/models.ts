@@ -44,9 +44,15 @@ export type Award = {
   userId: ObjectId; source: 'board' | 'challenge'; sourceId: ObjectId; title: string; period: string;
   rank: 1 | 2 | 3; stats: Record<string, number>; earnedAt: Date;
 };
-export type Report = { fromUserId: ObjectId; aboutUserId: ObjectId; reason: string; status: 'open' | 'closed'; createdAt: Date };
+export type Report = { messageId?: ObjectId; text?: string; fromUserId: ObjectId; aboutUserId: ObjectId; reason: string; status: 'open' | 'closed'; createdAt: Date };
 export type Block = { userId: ObjectId; blockedUserId: ObjectId; createdAt: Date };
-export type Message = { userId: ObjectId; text: string; createdAt: Date };
+export type Message = {
+  _id?: ObjectId; userId: ObjectId; text: string; createdAt: Date;
+  /** The text without case, spaces or punctuation, to catch repeats */
+  key?: string;
+  /** Taken down after enough reports */
+  hidden?: boolean;
+};
 export type Feedback = { userId: ObjectId; from: 'user' | 'owner'; text: string; createdAt: Date };
 export type Subscription = { userId: ObjectId; plan: 'Monthly' | 'Yearly'; state: 'trial' | 'active' | 'expired'; expiresAt: Date; updatedAt: Date };
 
