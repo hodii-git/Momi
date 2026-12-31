@@ -116,7 +116,7 @@ export const ShareCardArt = React.forwardRef<React.ComponentRef<typeof View>, { 
 
       <View style={s.stage}>
         <View style={s.halo}><View style={s.disc} /></View>
-        {live ? <Momi mood={mood as Avatar} size={150} /> : <Image source={ART[mood] ?? ART.happy} style={s.art} resizeMode="contain" />}
+        {live ? <Momi mood={mood as Avatar} size={122} /> : <Image source={ART[mood] ?? ART.happy} style={s.art} resizeMode="contain" />}
         {card.kind === 'award' && <View style={s.medal}><Medal rank={card.rank} size={82} /></View>}
         {card.kind === 'streak' && <Text style={s.flame}>🔥</Text>}
         {card.kind === 'rank' && card.rank <= 3 && <Text style={s.crown}>👑</Text>}
@@ -209,25 +209,25 @@ const s = StyleSheet.create({
   close: { position: 'absolute', top: 20, right: 20, zIndex: 2, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   shade: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { color: '#FFFFFF', fontSize: 20, fontWeight: '900', letterSpacing: 3 },
+  brand: { color: '#FFFFFF', fontSize: 20, fontWeight: '900' },
   tag: { maxWidth: 180, backgroundColor: 'rgba(255,255,255,0.2)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.45)', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 4 },
-  tagText: { color: '#FFFFFF', fontSize: 10.5, fontWeight: '900', letterSpacing: 1.2 },
+  tagText: { color: '#FFFFFF', fontSize: 10.5, fontWeight: '900' },
   stage: { height: 172, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   halo: { position: 'absolute', width: 158, height: 158, borderRadius: 79, borderWidth: 2, borderColor: 'rgba(255,255,255,0.55)', alignItems: 'center', justifyContent: 'center' },
   disc: { width: 138, height: 138, borderRadius: 69, backgroundColor: 'rgba(255,255,255,0.22)' },
-  art: { width: 172, height: 172 },
+  art: { width: 136, height: 136 },
   medal: { position: 'absolute', right: 34, bottom: -6 },
   flame: { position: 'absolute', right: 56, bottom: 0, fontSize: 46 },
   crown: { position: 'absolute', top: -4, fontSize: 34 },
   huge: { color: '#FFFFFF', fontSize: 76, lineHeight: 82, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.22)', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 10 },
-  big: { color: '#FFFFFF', fontSize: 38, lineHeight: 46, fontWeight: '900', letterSpacing: 1 },
+  big: { color: '#FFFFFF', fontSize: 38, lineHeight: 46, fontWeight: '900' },
   title: { color: '#FFFFFF', fontSize: 16, lineHeight: 21, fontWeight: '700', textAlign: 'center', height: 42, paddingHorizontal: 12 },
-  caption: { color: 'rgba(255,255,255,0.94)', fontSize: 11.5, fontWeight: '900', letterSpacing: 1.6 },
+  caption: { color: 'rgba(255,255,255,0.94)', fontSize: 11.5, fontWeight: '900' },
   stats: { position: 'absolute', left: 16, right: 16, bottom: 36, flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.28)', borderRadius: 18, paddingVertical: 9 },
   stat: { flex: 1, alignItems: 'center', paddingHorizontal: 6, gap: 1 },
   divider: { borderLeftWidth: 1, borderLeftColor: 'rgba(255,255,255,0.28)' },
   statValue: { color: '#FFFFFF', fontSize: 16, fontWeight: '900' },
-  statLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 9, fontWeight: '900', letterSpacing: 1.1 },
+  statLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 9, fontWeight: '900' },
   foot: { position: 'absolute', left: 16, right: 16, bottom: 12, textAlign: 'center', color: 'rgba(255,255,255,0.8)', fontSize: 11, fontWeight: '700' },
   button: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#01B7C2', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   buttonText: { color: '#FFFFFF', fontSize: 13, fontWeight: '900' },
