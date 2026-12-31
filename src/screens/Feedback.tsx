@@ -79,7 +79,6 @@ export const ScreenFeedback: React.FC = () => {
       {!!error && <Press onPress={() => setAttempt(attempt + 1)} style={s.card}><Text style={s.error}>{`${error} Try again`}</Text></Press>}
       <View style={[s.card, { gap: 12, marginTop: 6 }]}>
         <TextInput value={draft} onChangeText={setDraft} placeholder="Write to us" placeholderTextColor="#8C98B5" accessibilityLabel="Your message" multiline maxLength={1000} style={s.input} />
-        <Text style={s.count}>{`${draft.length} / 1000 · up to 20 messages a day`}</Text>
         <TealButton label={sending ? 'Sending…' : 'Send'} onPress={send} disabled={sending || !draft.trim()} />
       </View>
     </RefreshScroll>
@@ -90,7 +89,6 @@ const s = StyleSheet.create({
   pad: { paddingHorizontal: 20, paddingBottom: 28, gap: 12 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 22, padding: 16, borderWidth: 1, borderColor: '#D7EEF2', boxShadow: '0px 6px 18px rgba(20,150,170,0.12)' },
   empty: { alignItems: 'center', gap: 6, paddingVertical: 24 },
-  count: { fontSize: 11.5, color: SOFT, textAlign: 'right' },
   intro: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 17, fontWeight: '900', color: INK },
   note: { fontSize: 13.5, color: SOFT },

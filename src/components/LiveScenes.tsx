@@ -50,11 +50,9 @@ function Typing() {
     }, phase === 'type' ? 65 : phase === 'hold' ? 1500 : 28);
     return () => clearTimeout(t);
   }, [line, chars, phase]);
-  const done = phase === 'hold';
   return (
     <View style={s.bubble}>
-      <Ionicons name={done ? 'checkmark-circle' : 'flash'} size={16} color={done ? '#16A34A' : '#00A9B5'} />
-      <Text style={s.typed} numberOfLines={1}>{LINES[line].slice(0, chars)}<Text style={{ color: '#00A9B5' }}>{phase === 'hold' ? '' : '|'}</Text></Text>
+      <Text style={s.typed} numberOfLines={1}>{LINES[line].slice(0, chars) || ' '}</Text>
     </View>
   );
 }
@@ -119,6 +117,6 @@ export function WallScene() {
 
 const s = StyleSheet.create({
   typing: { position: 'absolute', bottom: 8, left: 0, right: 0, alignItems: 'center' },
-  bubble: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, minWidth: 190, maxWidth: 300, boxShadow: '0px 6px 16px rgba(20,150,170,0.18)' },
+  bubble: { alignItems: 'center', backgroundColor: '#FFFFFF', borderRadius: 999, paddingHorizontal: 14, paddingVertical: 7, minWidth: 190, maxWidth: 300, boxShadow: '0px 6px 16px rgba(20,150,170,0.18)' },
   typed: { fontSize: 13.5, fontWeight: '800', color: '#0C1A4B', flexShrink: 1 },
 });

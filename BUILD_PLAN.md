@@ -362,6 +362,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-31 | UI (owner) | Feedback chat no longer shows a counter or the daily limit; the Challenges card types its goals with no bolt, tick or cursor. The user’s chat picture is their profile picture | `tsc`; both screens seen in a browser, not on a phone |
 | 2026-12-31 | P5-01, P5-02, P4-25 (look) | Owner: the Community card for the Wall of Shame is a cream brick wall instead of the night one (name stays "Wall of Shame"). Feedback chat on Profile; the owner answers with `npm run feedback`; deleting an account deletes its messages | `tsc` app and server, app tests, server tests with MongoDB in CI; both screens seen in a browser, not on a phone |
 | 2026-12-31 | P4-23, P4-29, P4-30 (P2-28 row) | A winner gets one phone notification that opens the award. The wall says who "stopped reporting" after 3 quiet days (consent version 3; kind if they had cut down). Owner reviews reports with `npm run reports` in `server/` and can remove someone for good. P2-28 was already built locally; row corrected | `tsc` app and server, app tests; server tests with MongoDB in CI; nothing tried on a phone |
 | 2026-12-30 | Web preview | The blank page was `useLastNotificationResponse` throwing in a browser; skipped on web (`App.tsx`). Screens marked "web preview does not build" (P1-36) can now be looked at | Type check; home, progress, community, referee view and sharing screen rendered in a browser; Android bundle. Not run on a phone |
