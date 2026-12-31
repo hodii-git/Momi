@@ -70,6 +70,7 @@ const initialState: AppState = {
   log: {},
   page: 'edit',
   pausedUntil: 0,
+  sites: [],
   offDays: [],
   bedtime: { on: false, start: 22 * 60, end: 6 * 60 },
   reminder: { on: false, time: 20 * 60 },
@@ -158,10 +159,10 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const pkgs = state.apps.flatMap((a) => { const id = knownId(a.pkg); return id ? KNOWN[id] : [a.pkg]; });
     const bed = state.bedtime;
     Usage.watch(pkgs, active ? trialEnd(state.trialStart) : 0, JSON.stringify({
-      minutes: state.dailyLimitMinutes, pausedUntil: state.pausedUntil, offDays: state.offDays, bedStart: bed.on ? bed.start : -1, bedEnd: bed.on ? bed.end : -1,
+      minutes: state.dailyLimitMinutes, pausedUntil: state.pausedUntil, sites: state.sites, offDays: state.offDays, bedStart: bed.on ? bed.start : -1, bedEnd: bed.on ? bed.end : -1,
       groups: state.apps.filter((a) => state.appLimits[a.pkg]).map((a) => { const id = knownId(a.pkg); return { pkgs: id ? KNOWN[id] : [a.pkg], limit: state.appLimits[a.pkg] }; }),
     }));
-  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart, state.pausedUntil, state.offDays, state.bedtime, state.appLimits]);
+  }, [ready, active, state.apps, state.dailyLimitMinutes, state.trialStart, state.pausedUntil, state.sites, state.offDays, state.bedtime, state.appLimits]);
   // A permission switched off later brings the permissions screen back
   useEffect(() => {
     if (ready && state.onboarded && perms && !allGranted(perms) && state.screen !== 14 && state.screen !== 1) setState((p) => ({ ...p, screen: 14 }));

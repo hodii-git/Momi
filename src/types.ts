@@ -42,6 +42,8 @@ export interface AppState {
   log: import('./history').Log;
   page: string;
   pausedUntil: number;
+  /** Websites to block, as bare host names */
+  sites: string[];
   offDays: number[];
   bedtime: { on: boolean; start: number; end: number };
   reminder: { on: boolean; time: number };

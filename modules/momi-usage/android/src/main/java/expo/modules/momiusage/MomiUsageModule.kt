@@ -88,6 +88,16 @@ class MomiUsageModule : Module() {
       }
     }
 
+    Function("sitesReady") {
+      val on = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+      on.split(':').any { it.startsWith(context.packageName + "/") && it.endsWith("SiteService") }
+    }
+
+    Function("openAccessibility") {
+      context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+      Unit
+    }
+
     Function("watch") { apps: List<String>, until: Double, options: String ->
       context.getSharedPreferences("momi", Context.MODE_PRIVATE).edit()
         .putStringSet("apps", apps.toSet()).putLong("until", until.toLong()).putString("options", options).apply()

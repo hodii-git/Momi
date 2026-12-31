@@ -346,6 +346,16 @@ Anything running in the background must be visible on every screen, like a music
 |---|---|---|---|---|---|
 | P7-01 | [~] | Now bar and popup for blocking: on, and paused with countdown and play button (built; type check and web preview, not on a phone) | NowBar.tsx, App.tsx | Seen and resumed on a phone | - |
 | P7-05 | [~] | Focus tab: blocking control, layouts for Pomodoro, monk mode and meditation, limited apps card; rounded bottom panel (built; web preview, not on a phone). The timers themselves are P7-02 to P7-04 | Focus.tsx, BottomTabBar.tsx | Checked on a phone | P7-01 |
+| P7-06 | [~] | Website blocking: list of sites on Focus and Profile, blocked in the main browsers; not part of sign-up (owner, 31 December) (built; APK not tried on a phone) | SiteService.kt, Settings.tsx, Focus.tsx | A listed site is covered on a phone, and pausing opens it | - |
+| P7-07 | [ ] | Momi meditating, without a phone (other friends may follow) | friends art, momi.html (both copies) | Shown on the meditation page | art from owner or approved drawing |
+| P7-08 | [ ] | Own icon for the Pomodoro timer | Focus.tsx | Owner approves | - |
+| P7-09 | [ ] | Redesign the Pomodoro, monk mode and meditation layouts (owner: current ones are ugly) | Focus.tsx | Owner approves | - |
+| P7-10 | [ ] | Focus schedules: block during work or class hours (suggested, not yet approved) | n/a | Owner approves first | - |
+| P7-11 | [ ] | Pause before opening: a short wait and a question (suggested, not yet approved) | n/a | Owner approves first | - |
+| P7-12 | [ ] | One-minute breathing exercise (suggested, not yet approved) | n/a | Owner approves first | P7-04 |
+| P7-13 | [ ] | Bedtime wind-down card on Focus (suggested, not yet approved) | Focus.tsx | Owner approves first | - |
+| P7-14 | [ ] | Focus sounds while a timer runs (suggested, not yet approved) | n/a | Owner approves first | P7-02 |
+| P7-15 | [ ] | Phone-free challenge with a share card (suggested, not yet approved) | n/a | Owner approves first | - |
 | P7-02 | [ ] | Pomodoro timer, shown in the Now bar with start and stop popups | NowBar.tsx | Bar and popups work while it runs | P7-01, owner's details |
 | P7-03 | [ ] | Monk mode, shown in the Now bar with start and stop popups | NowBar.tsx | Bar and popups work while it runs | P7-01, owner's details |
 | P7-04 | [ ] | Meditation timer, shown in the Now bar with start and stop popups | NowBar.tsx | Bar and popups work while it runs | P7-01, owner's details |
@@ -463,3 +473,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | Progress screen | Owner: card headings were too big, now 16. Files: Progress.tsx, DataPoints.tsx, Habits.tsx | Type check, web screenshot |
 | 2026-12-31 | P7-01 | Now bar above the tabs for blocking on or paused, with countdown, play or pause button and a popup on each change; Phase 7 added for later timers. Files: src/components/NowBar.tsx, App.tsx, Settings.tsx | Type check and web preview; not on a phone. The popup shows only while the app is open |
 | 2026-12-31 | P7-05 | Focus tab with blocking card, three tool layouts (not working yet) and apps card; bottom panel rounded and padded. Files: src/screens/Focus.tsx, BottomTabBar.tsx, NowBar.tsx, App.tsx, types.ts | Type check and web preview; not on a phone |
+| 2026-12-31 | P7-06 | Website blocking (Android accessibility service), Websites page, entries on Focus and Profile; Focus status card replaced by a Pause blocking card; rows P7-07 to P7-15 added. Files: SiteService.kt, manifest, MomiUsageModule.kt, Settings.tsx, Focus.tsx, MomiContext.tsx, types.ts | Type check, web preview, APK build; not on a phone. Privacy policy text and Play Store declaration for accessibility still needed |

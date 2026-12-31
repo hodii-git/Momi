@@ -1,4 +1,5 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
+import Usage from '../../modules/momi-usage';
 import { EmptyState } from '../components/EmptyState';
 import { PrivacyPage } from '../components/PrivacyPage';
 import React from 'react';
@@ -74,6 +75,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
       <Group title="Screen time" delay={80}>
         <Row icon="⏱️" title="Time limits" value={`${fmtMins(state.dailyLimitMinutes)} total`} onPress={() => open('limit')} />
         <Row icon="📱" title="Limited apps" value={`${state.apps.length} chosen`} onPress={() => open('apps')} />
+        <Row icon="🌐" title="Blocked websites" value={state.sites.length ? `${state.sites.length} blocked` : 'None yet'} onPress={() => open('sites')} />
         <Row icon="⏸️" title="Pause blocking" value={paused ? `Paused until ${new Date(state.pausedUntil).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : 'Off'} onPress={() => open('pause')} />
         <Row icon="🌙" title="Bedtime" value={state.bedtime.on ? `${clock(state.bedtime.start)} to ${clock(state.bedtime.end)}` : 'Off'} onPress={() => open('bedtime')} />
         <Row icon="🏖️" title="Days off" value={state.offDays.length ? state.offDays.map((d) => DAYS[d]).join(', ') : 'None'} onPress={() => open('days')} />
@@ -446,6 +448,53 @@ function Referee() {
 }
 
 /** Screens with nothing to save. */
+/** Blocked for as long as they are on the list, unless blocking is paused. Never asked about during sign-up. */
+function Websites() {
+  const { state, set, showToast } = useMomi();
+  const [text, setText] = React.useState('');
+  const [ready, setReady] = React.useState(() => !!Usage.sitesReady?.());
+  React.useEffect(() => {
+    const sub = AppState.addEventListener('change', (a) => a === 'active' && setReady(!!Usage.sitesReady?.()));
+    return () => sub.remove();
+  }, []);
+  const add = () => {
+    const site = text.trim().toLowerCase().replace(/^[a-z]+:\/\//, '').split(/[/?#]/)[0].replace(/^www\./, '');
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(site)) return showToast('Type a website, like instagram.com');
+    if (!state.sites.includes(site)) set({ sites: [...state.sites, site] });
+    setText('');
+  };
+  return (
+    <Info title="Blocked websites">
+      {!ready && (
+        <View style={webs.card}>
+          <Text style={webs.name}>Turn on the website blocker</Text>
+          <Text style={webs.note}>Momi needs Android’s Accessibility access to read the address bar of your browser. It reads nothing else and sends nothing from it.</Text>
+          <Text style={webs.note}>If the switch is greyed out: open Momi’s App info, tap ⋮, then Allow restricted settings.</Text>
+          <TealButton label="Allow in settings" onPress={() => Usage.openAccessibility()} />
+        </View>
+      )}
+      <TextInput style={[webs.card, webs.input]} value={text} onChangeText={setText} onSubmitEditing={add} placeholder="instagram.com" placeholderTextColor="#94A3B8" autoCapitalize="none" autoCorrect={false} keyboardType="url" />
+      <TealButton label="Block website" onPress={add} />
+      {state.sites.map((site) => (
+        <View key={site} style={[webs.card, webs.row]}>
+          <Text style={[webs.name, { flex: 1 }]} numberOfLines={1}>{site}</Text>
+          <Press accessibilityLabel={`Unblock ${site}`} onPress={() => set({ sites: state.sites.filter((s) => s !== site) })}><Text style={webs.remove}>Remove</Text></Press>
+        </View>
+      ))}
+      <Text style={webs.note}>Works in Chrome, Samsung Internet, Firefox, Edge, Brave, Opera and DuckDuckGo.</Text>
+    </Info>
+  );
+}
+
+const webs = StyleSheet.create({
+  card: { backgroundColor: '#FFFFFF', borderRadius: 22, borderWidth: 2, borderColor: '#E8F3F5', padding: 16, gap: 10 },
+  input: { fontSize: 16, fontWeight: '800', color: '#0C1A4B' },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  name: { fontSize: 15.5, fontWeight: '900', color: '#0C1A4B' },
+  note: { fontSize: 13, lineHeight: 19, fontWeight: '600', color: '#35436C' },
+  remove: { fontSize: 13.5, fontWeight: '900', color: '#D6336C', padding: 4 },
+});
+
 function Info({ title, children }: { title: string; children: React.ReactNode }) {
   return <Page top={<Header title={title} back={6} />}>{children}</Page>;
 }
@@ -463,6 +512,7 @@ export const Settings: React.FC = () => {
     case 'habits': return <Habits />;
     case 'limit': return <Limits />;
     case 'apps': return <Apps />;
+    case 'sites': return <Websites />;
     case 'bedtime': return <Bedtime />;
     case 'days': return <Days />;
     case 'reminder': return <Reminder />;

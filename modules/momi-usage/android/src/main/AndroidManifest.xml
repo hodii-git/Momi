@@ -10,6 +10,10 @@
     <service android:name=".LimitService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Screen time limit chosen by the user"/>
     </service>
+    <service android:name=".SiteService" android:exported="true" android:label="Momi website blocker" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter><action android:name="android.accessibilityservice.AccessibilityService"/></intent-filter>
+      <meta-data android:name="android.accessibilityservice" android:resource="@xml/momi_sites"/>
+    </service>
     <receiver android:name=".BootReceiver" android:exported="false">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
     </receiver>

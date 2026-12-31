@@ -22,24 +22,24 @@ type Tool = keyof typeof TOOLS;
 
 export const ScreenFocus: React.FC = () => {
   const { state, set, goTo } = useMomi();
-  const paused = state.pausedUntil > Date.now();
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
     <View style={{ flex: 1 }}>
       <Header title="Focus" right={<Bell />} />
       <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
-        <Rise>
-          <Press onPress={() => open('pause', 16)}>
-            <LinearGradient colors={paused ? ['#FFA63D', '#F2657A'] : ['#0FC9D3', '#16407A']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.block}>
-              <View style={s.round}><Ionicons name={paused ? 'pause' : 'shield-checkmark'} size={26} color="#FFFFFF" /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={s.blockTitle}>{paused ? 'Blocking is paused' : 'Blocking is ready'}</Text>
-                <Text style={s.blockSub}>{paused ? 'Tap to turn it back on' : 'Tap to pause or manage it'}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={22} color="#FFFFFF" />
-            </LinearGradient>
-          </Press>
-        </Rise>
+        <Text style={s.heading}>Blocking</Text>
+        {([
+          ['pause', 'pause', 'Pause blocking', 'Take a short break, then it comes back', ['#FFA63D', '#F2657A']],
+          ['sites', 'globe', 'Blocked websites', state.sites.length ? `${state.sites.length} blocked` : 'Keep yourself off sites too', ['#0FC9D3', '#16407A']],
+        ] as const).map(([page, icon, name, sub, colors], i) => (
+          <Rise key={page} delay={i * 70}>
+            <Press onPress={() => open(page, 16)} style={s.card}>
+              <LinearGradient colors={colors} style={s.tile}><Ionicons name={icon} size={26} color="#FFFFFF" /></LinearGradient>
+              <View style={{ flex: 1 }}><Text style={s.name}>{name}</Text><Text style={s.sub}>{sub}</Text></View>
+              <Ionicons name="chevron-forward" size={20} color="#008C9D" />
+            </Press>
+          </Rise>
+        ))}
         <Text style={s.heading}>Ways to focus</Text>
         {(Object.keys(TOOLS) as Tool[]).map((k, i) => (
           <Rise key={k} delay={80 + i * 70}>
@@ -83,10 +83,6 @@ export const ScreenFocusTool: React.FC = () => {
 const card = { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', boxShadow: '0px 8px 20px rgba(20,150,170,0.10)' } as const;
 const s = StyleSheet.create({
   page: { paddingHorizontal: 20, paddingBottom: 28, gap: 12 },
-  block: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 26, padding: 18 },
-  round: { width: 50, height: 50, borderRadius: 25, backgroundColor: 'rgba(255,255,255,0.24)', alignItems: 'center', justifyContent: 'center' },
-  blockTitle: { color: '#FFFFFF', fontSize: 18, fontWeight: '900' },
-  blockSub: { color: 'rgba(255,255,255,0.92)', fontSize: 13, fontWeight: '700', marginTop: 2 },
   heading: { color: '#0C1A4B', fontSize: 16, fontWeight: '900', marginTop: 8 },
   card: { ...card, flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 },
   tile: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
