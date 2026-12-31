@@ -71,6 +71,7 @@ export function chatRoutes(app: App, db: GetDb) {
     const d = await db(), userId = await userOf(d, c);
     const text = tidy(parse(Send, await readBody(c)).text);
     const user = await collection(d, 'users').findOne({ _id: userId });
+    if (user?.removed) throw new ApiError(403, 'removed', 'You can no longer post in the community.');
     if (!user?.displayName) throw new ApiError(403, 'name_needed', 'Choose a display name before you post.');
     const wrong = problem(text);
     if (wrong) throw new ApiError(400, 'not_allowed', wrong);

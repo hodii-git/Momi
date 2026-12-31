@@ -65,10 +65,13 @@ export type Setting = { _id: string; average?: number; count?: number };
 /** Request counts, shared by all functions. Deleted when the window ends. */
 export type Rate = { key: string; count: number; expiresAt: Date };
 
+/** One thing the owner did on the admin screen. */
+export type Audit = { action: string; target: string; ip: string; at: Date };
+
 export type Collections = {
   users: User; sessions: Session; links: Link; days: DayStats; devices: Device;
   consents: Consent; boards: Board; challenges: Challenge; entries: Entry; awards: Award;
-  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription; rates: Rate; trials: Trial; settings: Setting;
+  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription; rates: Rate; trials: Trial; settings: Setting; audit: Audit;
 };
 
 export const collection = <K extends keyof Collections>(db: Db, name: K): Collection<Collections[K]> =>

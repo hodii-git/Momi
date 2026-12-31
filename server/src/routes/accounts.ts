@@ -18,6 +18,22 @@ const Trial = z.object({ startedAt: z.number().int().positive(), device: z.strin
 
 const Id = z.object({ id: z.string().regex(/^[a-f0-9]{24}$/) });
 
+/** Removes a person and everything about them. Add every new collection here. */
+export async function erase(d: Db, userId: ObjectId) {
+  await collection(d, 'links').deleteMany({ $or: [{ fromUserId: userId }, { toUserId: userId }] });
+  await collection(d, 'days').deleteMany({ userId });
+  await removeFromBoards(d, userId);
+  await collection(d, 'consents').deleteMany({ userId });
+  await collection(d, 'entries').deleteMany({ userId });
+  await collection(d, 'awards').deleteMany({ userId });
+  await collection(d, 'messages').deleteMany({ userId });
+  await collection(d, 'blocks').deleteMany({ $or: [{ userId }, { blockedUserId: userId }] });
+  await collection(d, 'reports').deleteMany({ $or: [{ fromUserId: userId }, { aboutUserId: userId }] });
+  await collection(d, 'feedback').deleteMany({ userId });
+  await collection(d, 'sessions').deleteMany({ userId });
+  await collection(d, 'users').deleteOne({ _id: userId });
+}
+
 export function accountRoutes(app: App, db: GetDb) {
   app.post('/accounts', async (c) => {
     await limit(db, c, 'account', 20);
@@ -77,19 +93,8 @@ export function accountRoutes(app: App, db: GetDb) {
 
   // Add every new collection here, so deleting an account leaves nothing behind
   app.delete('/me', async (c) => {
-    const d = await db(), userId = await userOf(d, c);
-    await collection(d, 'links').deleteMany({ $or: [{ fromUserId: userId }, { toUserId: userId }] });
-    await collection(d, 'days').deleteMany({ userId });
-    await removeFromBoards(d, userId);
-    await collection(d, 'consents').deleteMany({ userId });
-    await collection(d, 'entries').deleteMany({ userId });
-    await collection(d, 'awards').deleteMany({ userId });
-    await collection(d, 'messages').deleteMany({ userId });
-    await collection(d, 'blocks').deleteMany({ $or: [{ userId }, { blockedUserId: userId }] });
-    await collection(d, 'reports').deleteMany({ $or: [{ fromUserId: userId }, { aboutUserId: userId }] });
-    await collection(d, 'feedback').deleteMany({ userId });
-    await collection(d, 'sessions').deleteMany({ userId });
-    await collection(d, 'users').deleteOne({ _id: userId });
+    const d = await db();
+    await erase(d, await userOf(d, c));
     return c.body(null, 204);
   });
 }

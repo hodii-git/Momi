@@ -38,6 +38,7 @@ export const INDEXES: Record<keyof Collections, IndexDescription[]> = {
   messages: [{ key: { createdAt: -1 } }, { key: { userId: 1, createdAt: -1 } }],
   feedback: [{ key: { userId: 1, createdAt: 1 } }],
   subscriptions: [unique({ userId: 1 })],
+  audit: [{ key: { at: -1 } }],
   trials: [], settings: [], rates: [unique({ key: 1 }), expires],
 };
 

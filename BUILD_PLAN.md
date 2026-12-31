@@ -362,6 +362,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2026-12-31 | P4-29, P5-02 | Owner asked for an admin screen: web page at `/admin` on the real server only (not in the APK), password of 16+ characters, sign-in limit, one-hour pass, strict CSP, action log. Sees people, days, links, sharing, reports, chat, feedback, blocks, awards, challenges; can remove, restore, delete, moderate, reply. Someone removed can no longer post in chat. Files: server/src/admin.ts, adminPage.ts | 48 server tests; used in a browser against a local server. Not deployed |
 | 2026-12-31 | P1-35 | Referee view opens on today (was the last 7 days); a single day is charted with the six before it (`Progress.tsx`) | Type check, app tests, Android bundle. Not run on a phone |
 | 2026-12-31 | P5-07 | Chat writing box no longer sits under the fade above the tab bar (`Chat.tsx` bottom padding 30 to 42) | Type check; chat rendered in a browser against a local server. Not run on a phone |
 | 2026-12-31 | UI (owner screenshots) | Challenges goal pill see-through; Home’s refresh loader was hidden under the Home background, now on top; no hairline above the tab bar; the strip behind the phone’s buttons takes the colour of what is at the bottom (tabs, wave or sky); privacy policy no longer mentions the direct database connection (owner’s decision; the risk itself remains), its date line lines up with the cards | `tsc`; browser preview only, the phone strip and hairline need a phone |

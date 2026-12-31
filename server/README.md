@@ -16,3 +16,12 @@ cp .env.example .env     # your MongoDB connection string
 npm run dev              # http://localhost:3000/health
 npm test                 # database tests run only when MONGODB_URI is set
 ```
+
+## The owner's admin screen
+
+A web page at `/admin`: counts, people, reports, chat, feedback, blocks, activity and a log of what was done.
+
+- Set `ADMIN_PASSWORD` (16 characters or more, random) in Netlify or `server/.env`. Without it the page does not exist.
+- On your own computer: `MONGODB_URI="..." ADMIN_PASSWORD="..." npm start`, then open `http://localhost:3000/admin`.
+- It is not part of the app. It does not protect the database while the app connects to MongoDB directly: anyone with
+  the APK can read and change the data without it.
