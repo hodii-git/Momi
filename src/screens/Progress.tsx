@@ -370,7 +370,7 @@ const s = StyleSheet.create({
   bar: { width: 29, borderTopLeftRadius: 15, borderTopRightRadius: 15 },
   barLabels: { position: 'relative', left: 0, right: 0, marginLeft: 38, marginRight: 4, marginTop: 10 },
   barLabel: { width: 40, minWidth: 40, flexShrink: 0, textAlign: 'center', fontSize: 14, fontWeight: '600', color: SOFT },
-  head: { fontSize: 20, fontWeight: '800', color: INK },
+  head: { fontSize: 16, fontWeight: '800', color: INK },
   row: { flexDirection: 'row', alignItems: 'center', gap: 18, minHeight: 40 },
   name: { flex: 1, fontSize: 16, fontWeight: '700', color: SOFT },
   value: { fontSize: 18, fontWeight: '800', color: INK },

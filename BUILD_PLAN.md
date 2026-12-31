@@ -448,3 +448,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | Empty states | Owner: one EmptyState card everywhere there is nothing to list, and the same look on the admin page. Files: EmptyState.tsx, 12 screens/components, adminPage.ts | Type checks, web export, web screenshot of the card alone. Screens not each seen in place or run on a phone |
 | 2026-12-31 | Progress screen | Owner: streak card above This week; "Daily dots" renamed "Daily habits"; number lists redrawn as tiles. Files: StatTiles.tsx, DataPoints.tsx, Progress.tsx, Habits.tsx | Type check, web screenshots with sample data. Not run on a phone |
 | 2026-12-31 | Progress screen | Owner: "Daily habits" heading the same size as "This week". File: Habits.tsx | Type check, web screenshot |
+| 2026-12-31 | Progress screen | Owner: card headings were too big, now 16. Files: Progress.tsx, DataPoints.tsx, Habits.tsx | Type check, web screenshot |

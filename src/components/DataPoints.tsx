@@ -50,7 +50,7 @@ export function DataPoints({ sessions, app, title, note }: { sessions: Session[]
 
 const s = StyleSheet.create({
   card: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 18, gap: 14, shadowColor: '#14213D', shadowOpacity: 0.06, shadowRadius: 12, elevation: 2 },
-  head: { fontSize: 20, fontWeight: '800', color: INK },
+  head: { fontSize: 16, fontWeight: '800', color: INK },
   panel: { backgroundColor: '#F4FBFC', borderRadius: 20, padding: 14, gap: 10 },
   name: { fontSize: 14, fontWeight: '800', color: SOFT },
   chart: { flexDirection: 'row', alignItems: 'flex-end', height: 82 },
