@@ -9,6 +9,7 @@ import { useFoot } from './foot';
 import { Ionicons } from '@expo/vector-icons';
 import { useMomi, isReferee } from '../context/MomiContext';
 import { COLORS } from './Common';
+import { Lotus } from './FocusArt';
 import { Press } from './Motion';
 import { ScreenId } from '../types';
 
@@ -52,7 +53,7 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
   },
 ];
 
-const FOCUS = { label: 'Focus', screen: 29 as ScreenId, icon: (c: boolean) => <Ionicons name="timer" size={23} color={c ? COLORS.teal : '#7A8B9C'} /> };
+const FOCUS = { label: 'Focus', screen: 29 as ScreenId, icon: (c: boolean) => <Lotus size={24} color={c ? COLORS.teal : '#7A8B9C'} /> };
 TABS.splice(2, 0, FOCUS);
 
 // A referee has Home, Notifications and Profile. No Community until they track their own time (D-4)
@@ -88,6 +89,7 @@ export const BottomTabBar: React.FC = () => {
           <Press key={t.label} onPress={() => { set({ focus: '', watch: null }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>
             {t.icon(active)}
             <Text style={[styles.label, active && { color: COLORS.teal }]}>{t.label}</Text>
+            <View style={[styles.line, active && { backgroundColor: COLORS.teal }]} />
           </Press>
         );
       })}
@@ -103,11 +105,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingVertical: 10,
-    paddingBottom: 18,
+    paddingBottom: 12,
     zIndex: 2,
     marginTop: -2,
     backgroundColor: '#FAFEFF',
   },
   btn: { alignItems: 'center', gap: 3, paddingHorizontal: 4, minWidth: 52 },
+  line: { width: 30, height: 3, borderRadius: 2 },
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },
 });

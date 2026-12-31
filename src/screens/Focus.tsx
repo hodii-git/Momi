@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root (P7-05). Read it before changing this file.
 import React from 'react';
-import { View, ScrollView, StyleSheet } from 'react-native';
+import { View, ScrollView, StyleSheet, Image, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../components/Text';
@@ -9,7 +9,8 @@ import { Press, Rise } from '../components/Motion';
 import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
 import { Icon } from '../components/Limits';
-import { TealButton } from '../components/Common';
+import { TealButton, MomiLogo } from '../components/Common';
+import { Lotus, Tomato, Lock, Target } from '../components/FocusArt';
 import { useMomi } from '../context/MomiContext';
 import { PauseCard } from '../components/PauseCard';
 
@@ -21,20 +22,34 @@ const TOOLS = {
 } as const;
 type Tool = keyof typeof TOOLS;
 
+const CARDS = [
+  { key: 'meditation', name: 'Meditation', sub: 'Calm your mind', icon: <Lotus /> },
+  { key: 'pomodoro', name: 'Pomodoro', sub: 'Focus in cycles', icon: <Tomato /> },
+  { key: 'monk', name: 'Monk Mode', sub: 'Block distractions', icon: <Lock /> },
+  { key: 'goals', name: 'Focus Goals', sub: 'Set & achieve goals', icon: <Target /> },
+] as const;
+
 export const ScreenFocus: React.FC = () => {
-  const { state, set, goTo } = useMomi();
+  const { state, set, goTo, showToast } = useMomi();
+  const { width } = useWindowDimensions();
+  const art = Math.min(width, 460);
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
-    <View style={{ flex: 1 }}>
-      <Header title="Focus" right={<Bell />} />
+    <LinearGradient colors={['#FBFEFF', '#E4F8FB', '#FAFEFF']} locations={[0, 0.4, 0.75]} style={{ flex: 1 }}>
       <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
-        <Text style={s.heading}>Ways to focus</Text>
-        {(Object.keys(TOOLS) as Tool[]).map((k, i) => (
-          <Rise key={k} delay={80 + i * 70}>
-            <Press onPress={() => open(k, 30)} style={s.card}>
-              <LinearGradient colors={TOOLS[k].colors} style={s.tile}><Ionicons name={TOOLS[k].icon} size={26} color="#FFFFFF" /></LinearGradient>
-              <View style={{ flex: 1 }}><Text style={s.name}>{TOOLS[k].name}</Text><Text style={s.sub}>{TOOLS[k].short}</Text></View>
-              <View style={s.soon}><Text style={s.soonText}>SOON</Text></View>
+        <View style={s.top}>
+          <MomiLogo fontSize={22} />
+          <View style={s.bell}><Bell /></View>
+          <Text style={s.title}>Focus</Text>
+          <Text style={s.motto}>Be present. Do more.</Text>
+        </View>
+        <Image source={require('../../assets/focus-bear.webp')} style={[s.bear, { width: art, height: art / 1.5 }]} resizeMode="contain" accessibilityLabel="A bear meditating" />
+        {CARDS.map((c, i) => (
+          <Rise key={c.key} delay={60 + i * 60}>
+            <Press onPress={() => (c.key === 'goals' ? showToast('Focus goals are coming soon') : open(c.key, 30))} style={s.tool}>
+              <View style={s.toolIcon}>{c.icon}</View>
+              <View style={{ flex: 1 }}><Text style={s.toolName}>{c.name}</Text><Text style={s.toolSub}>{c.sub}</Text></View>
+              <Ionicons name="chevron-forward" size={22} color="#14336B" />
             </Press>
           </Rise>
         ))}
@@ -70,7 +85,7 @@ export const ScreenFocus: React.FC = () => {
           </Press>
         </Rise>
       </ScrollView>
-    </View>
+    </LinearGradient>
   );
 };
 
@@ -107,6 +122,15 @@ const s = StyleSheet.create({
   tile: { width: 52, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   name: { color: '#0C1A4B', fontSize: 15.5, fontWeight: '900' },
   sub: { color: '#35436C', fontSize: 13, fontWeight: '600', marginTop: 2 },
+  top: { alignItems: 'center', paddingTop: 8 },
+  bell: { position: 'absolute', right: -6, top: 4 },
+  title: { fontSize: 32, fontWeight: '900', color: '#0C1A4B', marginTop: 2 },
+  motto: { fontSize: 15, fontWeight: '600', color: '#22315C' },
+  bear: { alignSelf: 'center', marginTop: -10, marginBottom: -20 },
+  tool: { flexDirection: 'row', alignItems: 'center', gap: 16, backgroundColor: '#FFFFFF', borderRadius: 22, paddingVertical: 12, paddingHorizontal: 18, borderWidth: 1, borderColor: '#EAF4F8', boxShadow: '0px 6px 16px rgba(20,120,160,0.10)' },
+  toolIcon: { width: 52, alignItems: 'center' },
+  toolName: { fontSize: 17, fontWeight: '900', color: '#0C1A4B' },
+  toolSub: { fontSize: 13, fontWeight: '600', color: '#35436C' },
   soon: { backgroundColor: '#E1F8FB', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
   soonText: { color: '#008C9D', fontSize: 10.5, fontWeight: '900' },
   appRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
