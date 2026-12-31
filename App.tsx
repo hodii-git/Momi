@@ -31,6 +31,7 @@ import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
 import { MomiProvider, useMomi, isReferee } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
+import { NowBar } from './src/components/NowBar';
 import {
   Screen1Welcome,
   Screen2Mode,
@@ -189,6 +190,7 @@ const Router: React.FC = () => {
       <StatusBar style="dark" />
       {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
+      <NowBar />
       {!locked && <BottomTabBar />}
       {ready && !locked && state.screen === 5 && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
       {!locked && !state.welcomed && ((state.screen === 5 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
@@ -247,7 +249,7 @@ const styles = StyleSheet.create({
   toastTitle: { color: '#0C1A4B', fontWeight: '900', fontSize: 14.5 },
   bannerBody: { color: '#35436C', fontWeight: '600', fontSize: 13, marginTop: 2 },
   toast: {
-    position: 'absolute', bottom: 92, left: 20, right: 20,
+    position: 'absolute', bottom: 158, left: 20, right: 20,
     flexDirection: 'row', alignItems: 'center', gap: 12,
     backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingVertical: 12,
     borderRadius: 22, borderWidth: 2, borderColor: '#E8F3F5',

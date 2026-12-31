@@ -474,9 +474,9 @@ export const Settings: React.FC = () => {
       <Info title="Pause blocking">
         <Text style={styles.subtitle}>{paused ? `Paused until ${new Date(state.pausedUntil).toLocaleString()}` : 'The stop screen is active.'}</Text>
         {([['15 minutes', 15], ['30 minutes', 30], ['1 hour', 60], ['Rest of today', 0]] as const).map(([label, mins]) => (
-          <OutlineButton key={label} label={label} onPress={() => { set({ pausedUntil: mins ? Date.now() + mins * 60000 : new Date().setHours(24, 0, 0, 0) }); showToast('Blocking paused'); }} />
+          <OutlineButton key={label} label={label} onPress={() => { set({ pausedUntil: mins ? Date.now() + mins * 60000 : new Date().setHours(24, 0, 0, 0) }); }} />
         ))}
-        <TealButton label="Resume now" disabled={!paused} onPress={() => { set({ pausedUntil: 0 }); showToast('Blocking is back on'); }} />
+        <TealButton label="Resume now" disabled={!paused} onPress={() => { set({ pausedUntil: 0 }); }} />
       </Info>
     );
     case 'permissions': return (

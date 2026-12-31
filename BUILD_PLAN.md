@@ -338,6 +338,17 @@ A section inside Community. You see it only if you share.
 
 Put keys in Netlify's environment variables. Never paste them into the repository or this file.
 
+### Phase 7: Live sessions (owner, 31 December 2026)
+
+Anything running in the background must be visible on every screen, like a music player: a bar above the tabs with what is running, time left and one button, and a big popup when it starts or stops. `src/components/NowBar.tsx` holds it; each feature below adds one `Session`.
+
+| ID | Status | Task | Where | Done when | Needs |
+|---|---|---|---|---|---|
+| P7-01 | [~] | Now bar and popup for blocking: on, and paused with countdown and play button (built; type check and web preview, not on a phone) | NowBar.tsx, App.tsx | Seen and resumed on a phone | - |
+| P7-02 | [ ] | Pomodoro timer, shown in the Now bar with start and stop popups | NowBar.tsx | Bar and popups work while it runs | P7-01, owner's details |
+| P7-03 | [ ] | Monk mode, shown in the Now bar with start and stop popups | NowBar.tsx | Bar and popups work while it runs | P7-01, owner's details |
+| P7-04 | [ ] | Meditation timer, shown in the Now bar with start and stop popups | NowBar.tsx | Bar and popups work while it runs | P7-01, owner's details |
+
 ## 9. Open decisions for the owner
 
 Build the suggestion only after the owner agrees.
@@ -449,3 +460,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | Progress screen | Owner: streak card above This week; "Daily dots" renamed "Daily habits"; number lists redrawn as tiles. Files: StatTiles.tsx, DataPoints.tsx, Progress.tsx, Habits.tsx | Type check, web screenshots with sample data. Not run on a phone |
 | 2026-12-31 | Progress screen | Owner: "Daily habits" heading the same size as "This week". File: Habits.tsx | Type check, web screenshot |
 | 2026-12-31 | Progress screen | Owner: card headings were too big, now 16. Files: Progress.tsx, DataPoints.tsx, Habits.tsx | Type check, web screenshot |
+| 2026-12-31 | P7-01 | Now bar above the tabs for blocking on or paused, with countdown, play or pause button and a popup on each change; Phase 7 added for later timers. Files: src/components/NowBar.tsx, App.tsx, Settings.tsx | Type check and web preview; not on a phone. The popup shows only while the app is open |

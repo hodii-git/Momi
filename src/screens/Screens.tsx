@@ -340,7 +340,7 @@ export const Screen5Home: React.FC = () => {
               <View style={{ flexDirection: 'row', gap: 3 }}>
                 {[0, 1, 2, 3, 4].map((i) => <Ionicons key={i} name={i < hearts ? 'heart' : 'heart-outline'} size={25} color={i < hearts ? (over ? '#FF6B8B' : '#FFFFFF') : 'rgba(255,255,255,0.55)'} />)}
               </View>
-              <Text style={home.small}>{over ? 'Your apps are blocked' : hearts > 1 ? 'You’re on track!' : 'Last heart, go easy!'}</Text>
+              <Text style={home.small}>{over ? state.pausedUntil > Date.now() ? 'Blocking is paused' : 'Your apps are blocked' : hearts > 1 ? 'You’re on track!' : 'Last heart, go easy!'}</Text>
             </View>
           </View>
           <View style={home.quest}>
@@ -355,7 +355,7 @@ export const Screen5Home: React.FC = () => {
         <View style={[home.badge, over && { backgroundColor: COLORS.redFg }]}><Ionicons name={over ? 'hand-left' : 'leaf'} size={22} color="#FFFFFF" /></View>
         <View style={{ flex: 1 }}>
           <Text style={[home.statusTitle, over && { color: COLORS.redFg }]}>{over ? 'Limit reached' : `${left < 60 ? `${left}m` : fmtMins(left)} remaining`}</Text>
-          <Text style={[home.statusSub, over && { color: COLORS.redFg }]}>{over ? 'Your apps are blocked.' : 'You’re on track!'}</Text>
+          <Text style={[home.statusSub, over && { color: COLORS.redFg }]}>{over ? (state.pausedUntil > Date.now() ? 'Blocking is paused.' : 'Your apps are blocked.') : 'You’re on track!'}</Text>
         </View>
         <Ionicons name={over ? 'close-circle' : 'checkmark-circle'} size={30} color={over ? COLORS.redFg : '#17B45A'} />
       </Rise>
