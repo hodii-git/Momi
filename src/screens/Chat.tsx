@@ -283,7 +283,7 @@ const s = StyleSheet.create({
   who: { fontSize: 12.5, fontWeight: '900' },
   text: { fontSize: 15, lineHeight: 21, fontWeight: '500', color: INK },
   time: { fontSize: 10.5, fontWeight: '600', color: '#8C98B5', alignSelf: 'flex-end' },
-  foot: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 30, gap: 8 },
+  foot: { paddingHorizontal: 14, paddingTop: 6, paddingBottom: 42, gap: 8 }, // the fade above the tab bar is 34 tall
   starter: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: '#FFFFFF', borderWidth: 1.5, borderColor: '#D7EEF2' },
   starterText: { fontSize: 13, fontWeight: '800', color: INK },
   count: { alignSelf: 'flex-end', fontSize: 11.5, fontWeight: '700', color: SOFT, marginRight: 62 },
