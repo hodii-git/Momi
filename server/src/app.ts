@@ -12,6 +12,7 @@ import { consentRoutes } from './routes/consent.ts';
 import { feedbackRoutes } from './routes/feedback.ts';
 import { linkRoutes } from './routes/links.ts';
 import { peopleRoutes } from './routes/people.ts';
+import { ratingRoutes } from './routes/rating.ts';
 import { statsRoutes } from './routes/stats.ts';
 import { wallRoutes } from './routes/wall.ts';
 
@@ -36,6 +37,7 @@ export function buildApp(db: GetDb) {
   entryRoutes(app, db);
   awardRoutes(app, db);
   wallRoutes(app, db);
+  ratingRoutes(app, db);
   feedbackRoutes(app, db);
   return app;
 }

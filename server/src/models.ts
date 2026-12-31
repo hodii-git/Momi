@@ -53,13 +53,16 @@ export type Subscription = { userId: ObjectId; plan: 'Monthly' | 'Yearly'; state
 /** When the free trial first started, by account or by phone (a hashed Android id). Outlives the account on purpose. */
 export type Trial = { _id: string; startedAt: Date };
 
+/** Values the owner sets by hand, e.g. _id 'storeRating' with the real average and count from Play Console. */
+export type Setting = { _id: string; average?: number; count?: number };
+
 /** Request counts, shared by all functions. Deleted when the window ends. */
 export type Rate = { key: string; count: number; expiresAt: Date };
 
 export type Collections = {
   users: User; sessions: Session; links: Link; days: DayStats; devices: Device;
   consents: Consent; boards: Board; challenges: Challenge; entries: Entry; awards: Award;
-  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription; rates: Rate; trials: Trial;
+  reports: Report; blocks: Block; messages: Message; feedback: Feedback; subscriptions: Subscription; rates: Rate; trials: Trial; settings: Setting;
 };
 
 export const collection = <K extends keyof Collections>(db: Db, name: K): Collection<Collections[K]> =>

@@ -77,6 +77,9 @@ export const people = async () => (API && (await readToken()) ? call<Person[]>('
 export const friends = async () => (API && (await readToken()) ? call<Friend[]>('GET', '/friends') : []);
 export const removePerson = (id: string) => call<void>('DELETE', `/links/${id}`);
 
+export type StoreRating = { average: number; count: number };
+export const storeRating = async () => (API ? call<StoreRating | null>('GET', '/rating') : null);
+
 export type FeedbackLine = { from: 'user' | 'owner'; text: string; at: string };
 export const myFeedback = async () => (API && (await readToken()) ? call<FeedbackLine[]>('GET', '/feedback') : []);
 export const sendFeedback = (text: string) => call<void>('POST', '/feedback', { text });

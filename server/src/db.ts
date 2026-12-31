@@ -38,7 +38,7 @@ export const INDEXES: Record<keyof Collections, IndexDescription[]> = {
   messages: [{ key: { createdAt: -1 } }],
   feedback: [{ key: { userId: 1, createdAt: 1 } }],
   subscriptions: [unique({ userId: 1 })],
-  trials: [], rates: [unique({ key: 1 }), expires],
+  trials: [], settings: [], rates: [unique({ key: 1 }), expires],
 };
 
 /** Safe to run at every start: MongoDB leaves an index that already exists alone. */
