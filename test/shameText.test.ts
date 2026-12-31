@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { headline, pace, theirs, visit } from '../src/shameText.ts';
+import { headline, pace, quiet, theirs, visit } from '../src/shameText.ts';
 
 const s = { date: '2026-12-30', minutes: 431, vsWeek: 18, vsWeeks: -5, daysAYear: 101, averageMinutes: 400 };
 
@@ -15,4 +15,9 @@ test('his, her, their and the year at this pace', () => {
   assert.equal(pace(false, 'Prefer not to say', { ...s, daysAYear: 0, averageMinutes: 2 }), 'At this rate they are set to spend 12 hours of their year scrolling.');
   assert.equal(visit(45), '45s');
   assert.equal(visit(900), '15m');
+});
+
+test('going quiet is only ever called stopped reporting', () => {
+  assert.equal(quiet('Nia', '2026-12-27', false), 'Nia stopped reporting on Dec 27.');
+  assert.equal(quiet('Nia', '2026-12-27', true), 'Nia stopped reporting on Dec 27. They had been cutting down. Hope they’re doing well.');
 });

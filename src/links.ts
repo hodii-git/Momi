@@ -4,7 +4,7 @@ import type { ScreenId } from './types';
 /** Where a tap should land. Notifications and links share one shape so a cold start and a warm start go the same way. */
 export type Target = { go: ScreenId; page?: string; watch?: { userId: string; name: string } };
 
-const SCREENS = 21;
+const SCREENS = 26;
 const screen = (n: unknown): ScreenId | null => (typeof n === 'number' && Number.isInteger(n) && n >= 1 && n <= SCREENS ? (n as ScreenId) : null);
 
 /**

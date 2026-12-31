@@ -21,4 +21,10 @@ export function periodText(period: string) {
   return date(from);
 }
 
+/** Awards not yet told about, from the last week only, so an old history is not announced all at once. */
+export const newAwards = <T extends { id: string; earnedAt: string }>(all: T[], told: string[], now: Date) =>
+  all.filter((a) => !told.includes(a.id) && now.getTime() - Date.parse(a.earnedAt) < 7 * 86_400_000);
+
+export const winText = (a: Saved & { rank: 1 | 2 | 3 }) => ({ title: `You took ${PLACES[a.rank]} 🏅`, body: `${a.title} · ${periodText(a.period)}` });
+
 export const sourceText = (a: Saved) => (a.source === 'board' ? 'Leaderboard' : 'Challenge');

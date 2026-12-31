@@ -7,7 +7,8 @@ import * as BackgroundTask from 'expo-background-task';
 import * as Notifications from 'expo-notifications';
 import * as TaskManager from 'expo-task-manager';
 import Usage from '../modules/momi-usage';
-import { people, personDays, signedIn } from './api';
+import { myAwards, people, personDays, signedIn } from './api';
+import { newAwards, winText } from './awardText';
 import { dayKey } from './history';
 import { mergeUsage } from './merge';
 import { updateIcon } from './appIcon';
@@ -21,6 +22,7 @@ const TASK = 'momi-check';
 const SENT = 'momi.alerts';
 
 const SILENT = 'momi.silent';
+const WON = 'momi.won';
 
 const notify = (title: string, body: string, data: Record<string, string>) => Notifications.scheduleNotificationAsync({ content: { title, body, data }, trigger: null });
 
@@ -36,6 +38,17 @@ async function check() {
   }
   if (!(await signedIn())) return;
   const now = new Date(), today = dayKey(now);
+  // Told once for each award; a failure here must not stop the referee alerts below
+  await (async () => {
+    const told: string[] = JSON.parse((await AsyncStorage.getItem(WON)) || '[]');
+    const fresh = newAwards((await myAwards())?.awards ?? [], told, now);
+    for (const award of fresh) {
+      const t = winText(award);
+      await notify(t.title, t.body, { url: `momi://go/23?page=${award.id}` });
+      told.push(award.id);
+      await AsyncStorage.setItem(WON, JSON.stringify(told));
+    }
+  })().catch(() => {});
   const sent: Record<string, string[]> = JSON.parse((await AsyncStorage.getItem(SENT)) || '{}');
   const quiet: Record<string, string> = JSON.parse((await AsyncStorage.getItem(SILENT)) || '{}');
   for (const person of (await people()).filter((p) => p.side === 'watching')) {

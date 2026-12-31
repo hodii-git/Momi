@@ -20,5 +20,11 @@ export function pace(me: boolean, gender: string, s: Stats) {
   return `At this rate ${who} set to spend ${span} of ${whose} year scrolling.`;
 }
 
+/** For someone whose phone has gone quiet. */
+export function quiet(name: string, since: string, improved: boolean) {
+  const from = new Date(`${since}T12:00:00Z`).toLocaleDateString('en', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return `${name} stopped reporting on ${from}.${improved ? ' They had been cutting down. Hope they’re doing well.' : ''}`;
+}
+
 /** How long one visit lasts. */
 export const visit = (secs: number) => (secs < 60 ? `${secs}s` : secs < 3600 ? `${Math.round(secs / 60)}m` : time(Math.round(secs / 60)));

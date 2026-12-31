@@ -91,7 +91,7 @@ export async function mySharing(): Promise<Sharing> {
 
 export async function saveSharing({ wall, boards, displayName, country, region }: Sharing, who: { name: string; role: Role; avatar: string; gender?: string }) {
   await ensureAccount(who.name, who.role);
-  const consent = () => call('PUT', '/me/consent', { wall, boards, textVersion: '2' });
+  const consent = () => call('PUT', '/me/consent', { wall, boards, textVersion: '3' });
   const profile = () => call('PATCH', '/me', { avatar: who.avatar, country, region, ...(wall && who.gender && { gender: who.gender }), ...(displayName && { displayName }) });
   // Switching off goes first, so it holds even if the rest fails. Switching on goes last, once the name is accepted.
   if (!wall && !boards) { await consent(); await profile(); } else { await profile(); await consent(); }
@@ -134,7 +134,7 @@ export type Awards = { stars: number; first: number; second: number; third: numb
 export const myAwards = async () => (API && (await readToken()) ? call<Awards>('GET', '/awards') : null);
 
 export type WallRow = { userId: string; name: string; avatar: string; value: number; me: boolean };
-export type WallData = { from: string; to: string; people?: number; most: WallRow[]; worse: WallRow[]; apps: { app: string; rows: WallRow[] }[] };
+export type WallData = { from: string; to: string; people?: number; left?: { userId: string; name: string; avatar: string; since: string; improved: boolean }[]; most: WallRow[]; worse: WallRow[]; apps: { app: string; rows: WallRow[] }[] };
 
 /** 'locked' until this account shares with the wall; nothing of anyone else is asked for before that. */
 export async function wall(): Promise<WallData | 'locked'> {

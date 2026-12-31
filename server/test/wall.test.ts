@@ -5,7 +5,8 @@ import { ObjectId } from 'mongodb';
 import { buildApp } from '../src/app.ts';
 import { connect, ensureIndexes } from '../src/db.ts';
 import { closedPeriods } from '../src/jobs/boards.ts';
-import { wallLists } from '../src/routes/wall.ts';
+import { gone, wallLists } from '../src/routes/wall.ts';
+import { decide, openReports } from '../src/review.ts';
 
 const day = (offset: number, from: string) => new Date(Date.parse(`${from}T00:00:00Z`) + offset * 86_400_000).toISOString().slice(0, 10);
 /** A week of days from `from`, plus 14 before it. */
@@ -38,6 +39,14 @@ test('every app anyone has gets a list, named as their phones report it', () => 
   assert.deepEqual(lists.apps.map((a) => [a.app, a.rows.map((r) => r.userId)]), [['Facebook', ['b', 'a']], ['Snapchat', ['a']]]);
 });
 
+test('stopped reporting after 3 quiet days, kindly if they had cut down, forgotten after 30', () => {
+  const days = Array.from({ length: 21 }, (_, i) => ({ date: day(i, '2026-12-01'), apps: { a: i < 14 ? 300 : 100 }, receivedAt: new Date(`${day(i, '2026-12-01')}T20:00:00Z`) }));
+  const at = (iso: string) => gone(days, Date.parse(iso));
+  assert.equal(at('2026-12-23T12:00:00Z'), null);
+  assert.deepEqual(at('2026-12-25T12:00:00Z'), { since: '2026-12-21', improved: true });
+  assert.equal(at('2027-01-25T12:00:00Z'), null);
+});
+
 const uri = process.env.MONGODB_URI;
 
 test('wall: 403 until you share, and opting out removes you at once', { skip: !uri && 'set MONGODB_URI to run' }, async (t) => {
@@ -63,6 +72,19 @@ test('wall: 403 until you share, and opting out removes you at once', { skip: !u
   const both = (await sam.send('GET', '/wall')).json;
   assert.deepEqual(both.most.map((r: any) => r.name).sort(), ['Alex', 'Sam']);
   assert.equal(both.most.filter((r: any) => r.me).length, 1);
+  // Gone quiet: shown only to the wording that mentions it
+  await db.collection('days').updateMany({}, { $set: { receivedAt: new Date(Date.now() - 5 * 86_400_000) } });
+  assert.deepEqual((await sam.send('GET', '/wall')).json.left, []);
+  await alex.send('PUT', '/me/consent', { wall: true, boards: false, textVersion: '3' });
+  assert.deepEqual((await sam.send('GET', '/wall')).json.left.map((r: any) => r.name), ['Alex']);
+  // The owner reads a report and removes the person, who cannot switch sharing back on
+  const alexId = String((await db.collection('users').findOne({ displayName: 'Alex' }))!._id);
+  await sam.send('POST', '/reports', { userId: alexId, reason: 'Offensive name' });
+  assert.deepEqual((await openReports(db)).map((r) => [r.name, r.from, r.reason]), [['Alex', 'Sam', 'Offensive name']]);
+  await decide(db, alexId, 'remove');
+  assert.deepEqual(await openReports(db), []);
+  await alex.share(true);
+  assert.equal((await alex.send('GET', '/wall')).status, 403);
   await alex.share(false);
   assert.deepEqual((await sam.send('GET', '/wall')).json.most.map((r: any) => r.name), ['Sam']);
   assert.equal((await alex.send('GET', '/wall')).status, 403);

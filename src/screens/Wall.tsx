@@ -14,7 +14,7 @@ import { Avatar, picture } from '../components/avatars';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { Confirm, type Ask } from '../components/Confirm';
 import { API, blockedPeople, blockPerson, reportPerson, unblockPerson, wall, wallPerson, type WallData, type WallPerson } from '../api';
-import { headline, pace, theirs, visit } from '../shameText';
+import { headline, pace, quiet, theirs, visit } from '../shameText';
 import { dayKey } from '../history';
 
 const INK = '#0C1A4B';
@@ -94,6 +94,12 @@ export const ScreenWall: React.FC = () => {
           </ScrollView>
         )}
         <Ranks key={tab + (tab === 'apps' ? chosen?.app : '')} title={tab === 'apps' && chosen ? chosen.app : TABS.find((t) => t[0] === tab)![1]} sub={SAYS[tab]} rows={rows} empty="Nobody is on this list yet." scroll={scroll} />
+        {(data.left ?? []).map((l) => (
+          <Press key={l.userId} onPress={open(l.userId)} style={s.gone}>
+            <Face mood={picture(l.avatar)} size={44} />
+            <Text style={s.goneText}>{quiet(l.name, l.since, l.improved)}</Text>
+          </Press>
+        ))}
         <Press onPress={sharing}><Text style={s.more}>Change what you share</Text></Press>
       </>
     );
@@ -182,6 +188,8 @@ export const ScreenWallPerson: React.FC = () => {
 };
 
 const s = StyleSheet.create({
+  gone: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#FFFFFF', borderRadius: 20, padding: 14, marginTop: 10 },
+  goneText: { flex: 1, color: INK, fontSize: 13 },
   moderate: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 28 },
   pad: { paddingHorizontal: 20, paddingBottom: 28, gap: 14 },
   card: { backgroundColor: '#FFFFFF', borderRadius: 24, padding: 16, gap: 10, boxShadow: '0px 6px 18px rgba(20,150,170,0.08)' },

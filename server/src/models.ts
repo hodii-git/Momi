@@ -5,7 +5,9 @@ export type Role = 'user' | 'referee';
 export type LocalDate = string;
 
 export type User = {
-  _id?: ObjectId; name?: string; displayName?: string; avatar?: string; role: Role;
+  _id?: ObjectId; name?: string;
+  /** Taken off the wall and every ranking by the owner; they cannot switch sharing back on */
+  removed?: boolean; displayName?: string; avatar?: string; role: Role;
   timeZone?: string; country?: string; region?: string; answers?: Record<string, unknown>;
   trialStartedAt?: Date; createdAt: Date; gender?: string;
 };

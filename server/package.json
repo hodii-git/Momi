@@ -7,6 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "reports": "tsx scripts/reports.ts",
     "dev": "tsx watch --env-file-if-exists=.env src/dev.ts",
     "start": "node --env-file-if-exists=.env --import tsx src/dev.ts",
     "typecheck": "tsc --noEmit",

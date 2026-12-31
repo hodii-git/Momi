@@ -34,7 +34,9 @@ export function rank(rows: { userId: ObjectId; value: number }[], metric: Metric
 export async function optedIn(db: Db, what: 'boards' | 'wall' = 'boards'): Promise<ObjectId[]> {
   const all = await collection(db, 'consents').find({}).sort({ at: 1, _id: 1 }).toArray();
   const last = new Map(all.map((c) => [String(c.userId), c]));
-  return [...last.values()].filter((c) => c[what]).map((c) => c.userId);
+  // Never anyone the owner removed, whatever they have switched on since
+  const removed = new Set((await collection(db, 'users').find({ removed: true }).toArray()).map((u) => String(u._id)));
+  return [...last.values()].filter((c) => c[what] && !removed.has(String(c.userId))).map((c) => c.userId);
 }
 
 /** Builds each board that does not exist yet. Safe to run often: the same input gives the same board. */

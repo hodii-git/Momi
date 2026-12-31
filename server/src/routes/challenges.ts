@@ -111,7 +111,7 @@ export function entryRoutes(app: App, db: GetDb) {
       for (const { e, p } of all) {
         const user = users.get(String(e.userId)), me = String(e.userId) === String(userId);
         // My own row is always there for me, even when nobody else may see my name
-        if (!me && (blocked.has(String(e.userId)) || !(sharing.get(String(e.userId)) && user?.displayName))) { hidden++; continue; }
+        if (!me && (blocked.has(String(e.userId)) || !(sharing.get(String(e.userId)) && !user?.removed && user?.displayName))) { hidden++; continue; }
         named.push({ name: user?.displayName ?? '', avatar: user?.avatar ?? '', me, state: p.state, used: p.used });
       }
       return c.json({

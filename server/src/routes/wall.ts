@@ -22,6 +22,38 @@ type Row = { userId: string; name: string; avatar: string; value: number };
 
 const top = (rows: Row[]) => rows.sort((a, b) => b.value - a.value || a.userId.localeCompare(b.userId)).slice(0, TOP);
 
+/** Days without a report before the wall says so, and after how long it stops saying it. */
+const SILENT_AFTER = 3, FORGET_AFTER = 30;
+
+/**
+ * Whether someone has stopped reporting, going by when their phone last sent anything. "Stopped reporting" is all
+ * that can be known: it may be a flat battery, so it never says they deleted the app.
+ */
+export function gone(days: { date: string; apps: Record<string, number>; receivedAt: Date }[], now: number) {
+  if (!days.length) return null;
+  const last = Math.max(...days.map((d) => d.receivedAt.getTime()));
+  const quiet = (now - last) / DAY_MS;
+  if (quiet < SILENT_AFTER || quiet > FORGET_AFTER) return null;
+  const sorted = [...days].sort((a, b) => b.date.localeCompare(a.date));
+  const average = (list: typeof days) => list.reduce((n, d) => n + Object.values(d.apps).reduce((a, b) => a + b, 0), 0) / list.length;
+  const before = sorted.slice(7, 21);
+  // Kind to someone who had cut down: their last week against the two before
+  return { since: new Date(last).toISOString().slice(0, 10), improved: before.length >= 7 && average(sorted.slice(0, 7)) < average(before) };
+}
+
+async function silent(d: Db, hidden: Set<string>, now: number) {
+  const out: { userId: string; name: string; avatar: string; since: string; improved: boolean }[] = [];
+  for (const id of await optedIn(d, 'wall')) {
+    // Only a yes to the wording that mentions this (version 3) covers it
+    if (hidden.has(String(id)) || Number((await consentOf(d, id)).textVersion) < 3) continue;
+    const days = await collection(d, 'days').find({ userId: id }, { projection: { sessions: 0 } }).sort({ date: -1 }).limit(21).toArray();
+    const left = gone(days, now);
+    const user = left && await collection(d, 'users').findOne({ _id: id });
+    if (left && user?.displayName) out.push({ userId: String(id), name: user.displayName, avatar: user.avatar ?? '', ...left });
+  }
+  return out;
+}
+
 const Id = z.object({ userId: z.string().regex(/^[a-f0-9]{24}$/) });
 
 /** The lists for one week. Someone with a missing day is left out, never counted as zero. */
@@ -80,7 +112,8 @@ export function wallRoutes(app: App, db: GetDb) {
     const everyone = (await sharers(d, from, to)).filter((p) => !hidden.has(p.userId));
     const lists = wallLists(everyone, from, to);
     const mark = (rows: Row[]) => rows.map((r) => ({ ...r, me: r.userId === String(viewer) }));
-    return c.json({ from, to, people: everyone.length, most: mark(lists.most), worse: mark(lists.worse), apps: lists.apps.map((a) => ({ app: a.app, rows: mark(a.rows) })) });
+    const left = await silent(d, new Set([...hidden, String(viewer)]), Date.now());
+    return c.json({ from, to, left, people: everyone.length, most: mark(lists.most), worse: mark(lists.worse), apps: lists.apps.map((a) => ({ app: a.app, rows: mark(a.rows) })) });
   });
 
   // One person on the wall. Same rule both ways: I share, and they share now.
