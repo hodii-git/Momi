@@ -306,7 +306,7 @@ A section inside Community. You see it only if you share.
 |---|---|---|---|---|---|
 | P5-01 | [~] | Feedback as a chat: send, see own messages and replies (built as screen 27, from Profile; not tried on a phone) | server/src/routes/feedback.ts, src/screens/Feedback.tsx | Round trip works | P1-14 |
 | P5-02 | [~] | Owner can list feedback and reply (a script the owner runs, `npm run feedback` in server/; no admin route) | server/src/inbox.ts, server/scripts/feedback.ts | Reply shows in the app | P5-01 |
-| P5-03 | [ ] | Official in-app rating prompt after a good moment | src/rating.ts | Asked at most as the store allows | none |
+| P5-03 | [~] | Official in-app rating prompt after a good moment (7 days in a row within the limit; at least 120 days apart; 3 times at most; the store decides if a box shows; not tried on a phone) | src/rating.ts | Asked at most as the store allows | none |
 | P5-04 | [ ] | Show store rating in the app, only if the store permits a reliable source | server, Settings.tsx | Real number or nothing | O-6 |
 | P5-05 | [ ] | Share cards for streaks, ranks and awards | src/share.ts | Image shares from the phone | P4-21 |
 | P5-06 | [ ] | Community chat: messages API with rate limit | server/src/routes/chat.ts | Tests pass | P4-28 |
@@ -430,3 +430,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-30 | App icon (owner) | New art for the three launcher icons on shiny gradients: green with Momi scrolling (default), orange with Momi bored (near the limit), red with Momi furious (over). The app's own icon is the green one. Rendered from the rig; thresholds unchanged | Looked at as images; not seen on a phone launcher |
 | 2026-12-30 | App icon (owner correction) | Default icon back on the original teal; orange and red in their own shades only, with no light streak | Looked at as images; not seen on a phone launcher |
 | 2026-12-30 | P2-31, P3-08 | No screen or notice mentions the email app; referee help line updated. Trial start kept by account and by hashed Android id (`POST /me/trial`, `trials` collection), past reminders skipped. Privacy wording extended (owner to approve). P2-28 skipped: owner will not use Netlify | `tsc` app and server, app tests, server tests in CI; reinstall not tried on a phone |
+| 31 Dec 2026 | P5-03 | src/rating.ts, src/ratingRule.ts, test/rating.test.ts, MomiContext.tsx, package.json (expo-store-review) | `tsc` and 4 unit tests pass; not tried on a phone or a store build | Owner to approve the "good moment" rule; check on a Play build |

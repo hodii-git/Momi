@@ -5,6 +5,7 @@ import Usage from '../../modules/momi-usage';
 import * as Notifications from 'expo-notifications';
 import { load, save, expired, trialEnd, remindTrial } from '../store';
 import { useSync } from '../sync';
+import { useRating } from '../rating';
 import { clearDays } from '../storedDays';
 import { API, ensureAccount, signedIn, claimTrial } from '../api';
 import { mergeUsage } from '../merge';
@@ -145,6 +146,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     })().catch(() => {});
   }, [ready, state.onboarded, state.trialStart]);
   useSync(state.log, state.apps, ready && state.onboarded);
+  useRating(state.log, ready && state.onboarded && !isReferee(state));
 
   const locked = expired(state.trialStart, state.lastSeen);
   const active = ready && state.onboarded && !locked && allGranted(perms);
