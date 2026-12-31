@@ -9,7 +9,7 @@ import { Text } from './Text';
 import { Frame } from './Frame';
 import { Press, Rise } from './Motion';
 import { TealButton } from './Common';
-import { CARD, ShareCardArt, type Card } from './ShareCard';
+import { CARD, ShareCardArt, Still, type Card } from './ShareCard';
 import { useWinCards } from './WinCards';
 import { useMomi } from '../context/MomiContext';
 import { shareCard } from '../share';
@@ -62,12 +62,13 @@ function Celebrate({ card, onClose }: { card: Card; onClose: () => void }) {
       <View style={s.back}>
         <Frame clear>
           <View style={s.page}>
+            <Still ref={shot} card={card} mood="hooray" name={name} />
             <Press accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.close}><Ionicons name="close" size={26} color="#FFFFFF" /></Press>
             <Rise style={{ alignItems: 'center', gap: 14 }}>
               <Text style={s.head}>Congratulations!</Text>
               <View style={{ width: CARD.width * scale, height: CARD.height * scale, borderRadius: 24, overflow: 'hidden' }}>
                 <View style={{ width: CARD.width, height: CARD.height, transformOrigin: 'top left', transform: [{ scale }] }}>
-                  <ShareCardArt ref={shot} card={card} mood="hooray" name={name} />
+                  <ShareCardArt live card={card} mood="hooray" name={name} />
                 </View>
               </View>
             </Rise>

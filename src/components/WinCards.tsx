@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { shareCard } from '../share';
 import { Text } from './Text';
 import { Press, Rise } from './Motion';
-import { CARD, ShareCardArt, ShareSheet, type Card } from './ShareCard';
+import { CARD, ShareCardArt, ShareSheet, Still, type Card } from './ShareCard';
 import { picture } from './avatars';
 import { useMomi, fmtMins } from '../context/MomiContext';
 import { stats } from '../history';
@@ -51,8 +51,9 @@ function WinCard({ card, name, mood, width, onOpen }: { card: Card; name: string
   const send = () => shareCard(shot).catch((e) => showToast((e as Error).message || 'Could not share the card'));
   return (
     <View style={[s.thumb, { width, height: CARD.height * scale }]}>
+      <Still ref={shot} card={card} mood={mood} name={name} />
       <Press accessibilityRole="button" accessibilityLabel={label} onPress={onOpen}>
-        <View style={[s.full, { transform: [{ scale }] }]} pointerEvents="none"><ShareCardArt ref={shot} card={card} mood={mood} name={name} /></View>
+        <View style={[s.full, { transform: [{ scale }] }]} pointerEvents="none"><ShareCardArt live card={card} mood={mood} name={name} /></View>
       </Press>
       <Press accessibilityRole="button" accessibilityLabel={`Share ${label}`} onPress={send} style={[s.icon, { top: 48 * scale }]}>
         <Ionicons name="share-social" size={20} color="#FFFFFF" />

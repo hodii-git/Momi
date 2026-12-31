@@ -10,7 +10,8 @@ import { Frame } from './Frame';
 import { TealButton } from './Common';
 import { Press, Rise } from './Motion';
 import { Medal } from './Art';
-import { picture } from './avatars';
+import { picture, type Avatar } from './avatars';
+import { Momi } from './Momi';
 import { useMomi } from '../context/MomiContext';
 import { shareCard } from '../share';
 
@@ -101,7 +102,7 @@ const Stats = ({ items }: { items: [string, string][] }) => (
   </View>
 );
 
-export const ShareCardArt = React.forwardRef<React.ComponentRef<typeof View>, { card: Card; mood: string; name: string }>(({ card, mood, name }, ref) => {
+export const ShareCardArt = React.forwardRef<React.ComponentRef<typeof View>, { card: Card; mood: string; name: string; live?: boolean }>(({ card, mood, name, live }, ref) => {
   const theme = THEMES[card.kind === 'award' ? card.rank : card.kind];
   const tag = card.kind === 'streak' ? (card.app ? `${card.app.toUpperCase()} STREAK` : 'STREAK') : card.kind === 'rank' ? 'LEADERBOARD' : 'BADGE EARNED';
   return (
@@ -115,7 +116,7 @@ export const ShareCardArt = React.forwardRef<React.ComponentRef<typeof View>, { 
 
       <View style={s.stage}>
         <View style={s.halo}><View style={s.disc} /></View>
-        <Image source={ART[mood] ?? ART.happy} style={s.art} resizeMode="contain" />
+        {live ? <Momi mood={mood as Avatar} size={150} /> : <Image source={ART[mood] ?? ART.happy} style={s.art} resizeMode="contain" />}
         {card.kind === 'award' && <View style={s.medal}><Medal rank={card.rank} size={82} /></View>}
         {card.kind === 'streak' && <Text style={s.flame}>🔥</Text>}
         {card.kind === 'rank' && card.rank <= 3 && <Text style={s.crown}>👑</Text>}
@@ -146,6 +147,13 @@ export const ShareCardArt = React.forwardRef<React.ComponentRef<typeof View>, { 
 
 export const CARD = { width: W, height: H };
 
+/** The still copy that gets shared, kept off screen: the moving character is a web view and cannot be photographed. */
+export const Still = React.forwardRef<React.ComponentRef<typeof View>, { card: Card; mood: string; name: string }>((props, ref) => (
+  <View style={{ position: 'absolute', left: -10000, top: 0 }} pointerEvents="none" aria-hidden importantForAccessibility="no-hide-descendants">
+    <ShareCardArt ref={ref} {...props} />
+  </View>
+));
+
 /** The card over the screen, with the button that sends it. Tapping outside closes it. */
 export function ShareSheet({ card, onClose }: { card: Card; onClose: () => void }) {
   const { state, showToast } = useMomi();
@@ -170,7 +178,8 @@ export function ShareSheet({ card, onClose }: { card: Card; onClose: () => void 
             <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={onClose} />
             <Press accessibilityRole="button" accessibilityLabel="Close card" onPress={onClose} style={s.close}><Ionicons name="close" size={26} color="#FFFFFF" /></Press>
             <Rise style={{ alignItems: 'center', gap: 16 }}>
-              <View style={s.lift}><ShareCardArt ref={shot} card={card} mood={picture(state.featuredCrewId)} name={name} /></View>
+              <Still ref={shot} card={card} mood={picture(state.featuredCrewId)} name={name} />
+              <View style={s.lift}><ShareCardArt live card={card} mood={picture(state.featuredCrewId)} name={name} /></View>
               <TealButton big label={busy ? 'Preparing…' : 'Share'} disabled={busy} onPress={send} style={{ width: W }} />
             </Rise>
           </View>
