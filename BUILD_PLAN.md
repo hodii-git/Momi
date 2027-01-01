@@ -384,6 +384,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2027-01-01 | P7-05 (look) | Owner: Focus page colour sampled from the design (status strip follows it); the four cards are narrower and taller, two by two, each picture above its name and line | `tsc`; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 (look) | Owner: the Focus tab lost its “Focus” title and the two lines under it; the meditating bear is bigger | `tsc`; seen in a browser, not on a phone |
 | 2026-12-31 | P5-05 | Owner: win cards stacked full width with a share icon; a new streak day or badge opens a full-screen pop-up with glitter, win sound, X and Share. Files: WinCards.tsx, WinPopup.tsx, App.tsx, assets/sounds/win.wav, new expo-audio. Later: avatars on the cards are live on screen; the shared picture stays still | Type check and web export. Pop-up, sound and sharing not tried on a phone |
 | 2026-12-31 | P5-05 | Owner: "Your win cards" row on Home between This week and View progress (streak, world week rank, newest 6 badges); hidden when there are none; the open card has an X. No pop-up or sound yet. Files: WinCards.tsx, ShareCard.tsx, Screens.tsx | Type check, Android bundle, web preview with a streak card. Not run on a phone |

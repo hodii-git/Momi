@@ -27,4 +27,16 @@ export function useFoot(kind: Foot, shown = true) {
   }, [kind, shown]);
 }
 
+// The same for the strip behind the phone's status bar, for a page that is not the usual white at the top
+let head: string | null = null;
+export function useHead(color: string) {
+  useEffect(() => {
+    head = color;
+    listeners.forEach((l) => l());
+    return () => { head = null; listeners.forEach((l) => l()); };
+  }, [color]);
+}
+const headColour = () => head;
+export const useHeadColor = () => useSyncExternalStore(subscribe, headColour, headColour);
+
 export const useFootColor = () => useSyncExternalStore(subscribe, colour, colour);

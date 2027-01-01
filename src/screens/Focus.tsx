@@ -11,6 +11,7 @@ import { WebIcon, AppsIcon } from '../components/Icons3D';
 import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
 import { TealButton } from '../components/Common';
+import { useHead } from '../components/foot';
 import { useMomi } from '../context/MomiContext';
 import { PauseCard } from '../components/PauseCard';
 
@@ -21,15 +22,19 @@ const TOOLS = {
   meditation: { icon: 'leaf', name: 'Meditation', short: 'Breathe a while', colors: ['#2FD3A5', '#0B8F8A'], mood: 'welcome', clock: '5:00', about: 'A quiet timer. Sit, breathe slowly and bring your attention back each time it wanders.', options: ['3 min', '5 min', '10 min'] },
 } as const;
 type Tool = keyof typeof TOOLS;
+const PAGE_TOP = '#E8FCFD';
 
 export const ScreenFocus: React.FC = () => {
   const { state, set, goTo, showToast } = useMomi();
   const { width } = useWindowDimensions();
+  useHead(PAGE_TOP);
   const [wide, setWide] = useState(0);
   const U = (wide || width) / 255, tall = 51 * U;
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
-    <View style={{ flex: 1, backgroundColor: '#E4F8FE' }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
+    <View style={{ flex: 1 }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
+      {/* The page colour, sampled from the design from top to bottom */}
+      <LinearGradient style={StyleSheet.absoluteFill} colors={[PAGE_TOP, '#E2FCFD', '#CCF7FD', '#A7F2F7', '#BDF3FD', '#CFF7FF', '#E6F9FD']} locations={[0, 0.09, 0.34, 0.46, 0.62, 0.76, 1]} />
       {/* Fixed, like the header of the other pages */}
       <Header right={<Bell />} left={
         <View style={s.brand}>
