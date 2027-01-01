@@ -32,8 +32,11 @@ function usePause() {
 }
 
 export function PauseCard({ U, tall, onPress }: { U: number; tall: number; onPress: () => void }) {
-  const { paused } = usePause();
-  return <FocusRow U={U} tall={tall} label={paused ? 'Pause blocking, paused now' : 'Pause blocking'} onPress={onPress} icon={<PauseIcon size={64 * U} paused={paused} />} />;
+  const { paused, until, left } = usePause();
+  return (
+    <FocusRow U={U} tall={tall} label="Pause blocking" onPress={onPress} icon={<PauseIcon size={42 * U} paused={paused} />}
+      name={paused ? `${clock(left)} left` : 'Pause blocking'} sub={paused ? `Back on at ${at(until)}` : 'Take a breather'} />
+  );
 }
 
 const BREAKS = [{ big: '15', small: 'minutes', mins: 15 }, { big: '30', small: 'minutes', mins: 30 }, { big: '1', small: 'hour', mins: 60 }, { big: '☾', small: 'rest of today', mins: 0 }];
