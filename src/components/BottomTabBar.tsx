@@ -78,7 +78,7 @@ export const BottomTabBar: React.FC = () => {
     <NowBar />
     {!hidden && (
       <>
-      {state.screen !== 29 && <Fade edge="bottom" height={34} />}
+      <Fade edge="bottom" height={34} />
       <View style={styles.bar}>
       {(referee ? REFEREE_TABS : both ? BOTH_TABS : TABS).map((t) => {
         const active = activeTab === t.screen;
@@ -86,7 +86,6 @@ export const BottomTabBar: React.FC = () => {
           <Press key={t.label} onPress={() => { set({ focus: '', watch: null }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>
             {t.icon(active)}
             <Text style={[styles.label, active && { color: COLORS.teal }]}>{t.label}</Text>
-            <View style={[styles.line, active && { backgroundColor: COLORS.teal }]} />
           </Press>
         );
       })}
@@ -102,12 +101,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingVertical: 10,
-    paddingBottom: 12,
+    paddingBottom: 18,
     zIndex: 2,
     marginTop: -2,
     backgroundColor: '#FAFEFF',
   },
   btn: { alignItems: 'center', gap: 3, paddingHorizontal: 4, minWidth: 52 },
   label: { fontSize: 11, fontWeight: '800', color: '#3E5A8C' },
-  line: { height: 3, width: 34, borderRadius: 2, marginTop: 1 },
 });
