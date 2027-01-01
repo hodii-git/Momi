@@ -6,7 +6,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
 import { Press } from './Motion';
 
@@ -14,10 +13,25 @@ const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
 const TOP = 421.6, TALL = 1345 + 58;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
-const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
+const BIG = 1.4, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = 132, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type FocusCard = 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
+/** [words, left, vertical centre, size, weight, colour], measured from the design. */
+const WORDS: [string, number, number, number, '600' | '700' | '800', string][] = [
+  ['Meditation', 313, 506, 37.1, '800', '#0B1E5B'],
+  ['Calm your mind with', 314, 543, 20.3, '600', '#33528F'],
+  ['guided sessions.', 314, 569, 19.8, '600', '#33528F'],
+  ['Pomodoro', 314, 748, 38.8, '800', '#0B1E5B'],
+  ['Work in focused cycles,', 315, 789, 20.2, '600', '#33528F'],
+  ['take smart breaks.', 315, 815, 19.4, '600', '#33528F'],
+  ['Monk Mode', 319, 998, 36.8, '800', '#0B1E5B'],
+  ['Block distractions and', 319, 1038, 20.2, '600', '#33528F'],
+  ['go deep. No interruptions.', 319, 1064, 19.2, '600', '#33528F'],
+  ['Focus Goals', 316, 1249, 36.2, '800', '#0B1E5B'],
+  ['Set goals, track progress', 317, 1285, 19.5, '600', '#33528F'],
+  ['and build discipline.', 317, 1310, 17.4, '600', '#33528F'],
+];
 const CARDS: [FocusCard, string, number, number][] = [['meditation', 'Meditation', 435, 226], ['pomodoro', 'Pomodoro', 682, 226], ['monk', 'Monk Mode', 932, 232], ['goals', 'Focus Goals', 1185, 210]];
 /** The art that breathes: where it sits, and how long one breath takes. */
 const ALIVE = [
@@ -44,19 +58,6 @@ function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
   );
 }
 
-/** A card's picture, as big as the card allows, swelling a little like the rest. `room` is the width available, in design pixels. */
-function Tall({ a, k, room }: { a: (typeof ALIVE)[number]; k: number; room: number }) {
-  const t = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const to = (toValue: number) => Animated.timing(t, { toValue, duration: a.ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
-    const loop = Animated.loop(Animated.sequence([to(1), to(0)]));
-    loop.start();
-    return () => loop.stop();
-  }, []);
-  const w = room, h = room * (a.h / a.w);
-  return <Animated.Image source={a.art} pointerEvents="none" resizeMode="stretch" style={{ width: w * k, height: h * k, transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.04] }) }] }} />;
-}
-
 export function FocusDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: FocusCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
@@ -80,16 +81,15 @@ export function FocusDesign({ width, streak, onOpen }: { width: number; streak: 
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
         </View>
       </View>
-      {/* The four cards: two by two, tall and narrow, each with its picture and nothing else */}
-      <View style={{ width, paddingHorizontal: 16 * k, paddingTop: 10 * k, paddingBottom: 26 * k, flexDirection: 'row', flexWrap: 'wrap', gap: 14 * k }}>
-        <LinearGradient colors={['#EAFCFF', '#D3F8FB', '#B8F2F6']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} pointerEvents="none" />
-        {CARDS.map(([key, name], i) => (
-          <Press key={key} accessibilityLabel={name} onPress={() => onOpen(key)}
-            style={{ width: 313 * k, height: 360 * k, borderRadius: 34 * k, overflow: 'hidden', borderWidth: 2 * k, borderColor: '#FFFFFF', boxShadow: '0px 6px 18px rgba(60,150,200,0.16)' }}>
-            <LinearGradient colors={['#F1FCFF', '#E3FAFD', '#BBF5F8', '#A8EEF2']} locations={[0, 0.3, 0.75, 1]} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 28 * k }}>
-              <Tall a={ALIVE[i]} k={k} room={297} />
-            </LinearGradient>
-          </Press>
+      <View style={{ width, height: (TALL - TOP) * k }}>
+        <Image source={require('../../assets/focus-cards.webp')} style={{ width, height: (TALL - TOP) * k }} resizeMode="stretch" />
+        {ALIVE.map((a) => <Breathing key={a.x + '-' + a.y} a={a} k={k} />)}
+        {WORDS.map(([text, x, y, size, weight, color]) => (
+          <Text key={text} numberOfLines={1} pointerEvents="none"
+            style={{ position: 'absolute', left: x * k, top: (y - TOP) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
+        ))}
+        {CARDS.map(([key, name, y, h]) => (
+          <Press key={key} accessibilityLabel={name} onPress={() => onOpen(key)} style={{ position: 'absolute', left: 16 * k, width: 646 * k, top: (y - TOP) * k, height: h * k, borderRadius: 36 * k }} />
         ))}
       </View>
     </View>

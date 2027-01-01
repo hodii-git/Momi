@@ -34,7 +34,7 @@ export const ScreenFocus: React.FC = () => {
       <Header right={<Bell />} left={
         <View style={s.brand}>
           <Image source={require('../../assets/focus-mark.webp')} style={{ width: 37, height: 23 }} resizeMode="contain" />
-          <Text style={s.brandName}>Momi</Text>
+          <Text style={s.brandName}>MOMi</Text>
         </View>
       } />
       <ScrollView showsVerticalScrollIndicator={false}>
