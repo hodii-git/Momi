@@ -40,13 +40,11 @@ export const ScreenFocus: React.FC = () => {
       <ScrollView showsVerticalScrollIndicator={false}>
         {wide > 0 && <FocusDesign width={wide} streak={stats(state.log, null).streak}
           onOpen={(k) => (k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
-        {/* Blocking and apps sit below the design's page */}
-        <View style={{ paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>
-          <PauseCard U={U} tall={tall} onPress={() => open('pause', 16)} />
-          <FocusRow U={U} tall={tall} name="Blocked websites" icon={<WebIcon size={42 * U} />} onPress={() => open('sites', 16)}
-            sub={state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut distracting sites'} />
-          <FocusRow U={U} tall={tall} name="Limited apps" icon={<AppsIcon size={42 * U} />} onPress={() => open('apps', 16)}
-            sub={state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps'} />
+        {/* Three tall tiles below the design's page, icons only */}
+        <View style={{ flexDirection: 'row', paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>
+          <PauseCard U={U} tall={tall * 1.9} onPress={() => open('pause', 16)} />
+          <FocusRow U={U} tall={tall * 1.9} label="Blocked websites" icon={<WebIcon size={64 * U} />} onPress={() => open('sites', 16)} />
+          <FocusRow U={U} tall={tall * 1.9} label="Limited apps" icon={<AppsIcon size={64 * U} />} onPress={() => open('apps', 16)} />
         </View>
       </ScrollView>
     </View>
