@@ -13,8 +13,8 @@ const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
 const TOP = 421.6, TALL = 1345 + 58;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
-const BIG = 1.4, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
-const BEAR_TOP = 132, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
+const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
+const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type FocusCard = 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, left, vertical centre, size, weight, colour], measured from the design. */
@@ -61,17 +61,11 @@ function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
 export function FocusDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: FocusCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
-  const line = (text: string, y: number, size: number, weight: '600' | '800', color: string) => (
-    <Text numberOfLines={1} style={{ position: 'absolute', left: 0, width, textAlign: 'center', top: y * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
-  );
   // The bear is drawn in its own box, in the design's pixels, then the box is enlarged to sit in the middle
   const bear = { ...BEAR, x: BEAR.x - SCENE.x, y: TOP + BEAR.y - SCENE.y };
   return (
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
-        {line('Focus', 40, 66.4, '800', '#0B1E5B')}
-        {line('Sharpen your mind.', 94, 24, '600', '#33528F')}
-        {line('Achieve more.', 122, 24, '600', '#33528F')}
         <View style={{ position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k }}>
           <Image source={require('../../assets/focus-hero.webp')} style={{ width: '100%', height: '100%' }} resizeMode="stretch" />
           <Breathing a={bear} k={k * BIG} />
