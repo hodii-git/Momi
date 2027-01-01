@@ -55,14 +55,14 @@ function WinCard({ card, name, mood, width, onOpen }: { card: Card; name: string
       <Press accessibilityRole="button" accessibilityLabel={label} onPress={onOpen}>
         <View style={[s.full, { transform: [{ scale }] }]} pointerEvents="none"><ShareCardArt live card={card} mood={mood} name={name} /></View>
       </Press>
-      <Press accessibilityRole="button" accessibilityLabel={`Share ${label}`} onPress={send} style={[s.icon, { top: 48 * scale }]}>
-        <Ionicons name="share-social" size={20} color="#FFFFFF" />
+      <Press accessibilityRole="button" accessibilityLabel={`Share ${label}`} onPress={send} style={s.icon} hitSlop={8}>
+        <Ionicons name="share-social" size={13} color="#FFFFFF" />
       </Press>
     </View>
   );
 }
 
-/** One under the other, each as wide as the page. */
+/** Three across, then onto the next row. */
 export function WinCards() {
   const { state } = useMomi();
   const cards = useWinCards();
@@ -74,9 +74,9 @@ export function WinCards() {
   return (
     <Rise delay={400} style={{ gap: 8 }}>
       <Text style={s.head}>Your win cards</Text>
-      <View style={{ gap: 12 }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={s.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && cards.map(({ key, card }) => (
-          <WinCard key={key} card={card} name={name} mood={picture(state.featuredCrewId)} width={width} onOpen={() => setOpen(card)} />
+          <WinCard key={key} card={card} name={name} mood={picture(state.featuredCrewId)} width={(width - 16) / 3} onOpen={() => setOpen(card)} />
         ))}
       </View>
       {open && <ShareSheet card={open} onClose={() => setOpen(null)} />}
@@ -86,7 +86,8 @@ export function WinCards() {
 
 const s = StyleSheet.create({
   head: { fontSize: 15, fontWeight: '800', color: '#35436C' },
-  thumb: { borderRadius: 20, overflow: 'hidden' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  thumb: { borderRadius: 14, overflow: 'hidden' },
   full: { width: CARD.width, height: CARD.height, transformOrigin: 'top left' },
-  icon: { position: 'absolute', right: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
+  icon: { position: 'absolute', right: 4, top: 26, width: 24, height: 24, borderRadius: 12, backgroundColor: 'rgba(0,0,0,0.35)', alignItems: 'center', justifyContent: 'center' },
 });
