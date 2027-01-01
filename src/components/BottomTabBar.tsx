@@ -81,7 +81,7 @@ export const BottomTabBar: React.FC = () => {
     <NowBar />
     {!hidden && (
       <>
-      <Fade edge="bottom" height={34} />
+      {state.screen !== 29 && <Fade edge="bottom" height={34} />}
       <View style={styles.bar}>
       {(referee ? REFEREE_TABS : both ? BOTH_TABS : TABS).map((t) => {
         const active = activeTab === t.screen;
