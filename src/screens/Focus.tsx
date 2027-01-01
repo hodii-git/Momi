@@ -46,7 +46,7 @@ export const ScreenFocus: React.FC = () => {
       <Fade edge="top" color={PAGE_TOP} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 22 }}>
         {wide > 0 && <FocusDesign width={wide} streak={stats(state.log, null).streak}
-          onOpen={(k) => (k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
+          onOpen={(k) => (k === 'screen' ? goTo(5) : k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         {/* Blocking and apps sit below the design's page */}
         <View style={{ paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>
           <PauseCard U={U} tall={tall} onPress={() => open('pause', 16)} />

@@ -8,6 +8,7 @@ import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press } from './Motion';
+import { Momi } from './Momi';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
@@ -18,7 +19,7 @@ const PICTURE = 1187.6, TALL = TOP + 12.4 + PICTURE + 24;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
-export type FocusCard = 'meditation' | 'pomodoro' | 'monk' | 'goals';
+export type FocusCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, card, offset from the card's middle, size, weight, colour] */
 const WORDS: [string, number, number, number, '600' | '700' | '800', string][] = [
@@ -79,6 +80,19 @@ export function FocusDesign({ width, streak, onOpen }: { width: number; streak: 
           <Ionicons name="flame" size={28 * k} color="#FF8A1F" />
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
         </View>
+      </View>
+      {/* Screen time comes first: the same card, with Momi lost in her phone. It opens Home */}
+      <View style={{ width, height: (ROWS[0][1] + 20) * k }}>
+        <Press accessibilityLabel="Doomscrolling" onPress={() => onOpen('screen')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: ROWS[0][1] * k }}>
+          <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: ROWS[0][1] * k }} resizeMode="stretch" />
+          <View style={{ position: 'absolute', left: 50 * k, bottom: 24 * k }}>
+            <Momi size={250 * k} mood="bored" />
+          </View>
+          {([['Doomscrolling', -38, 33, '800', '#0B1E5B'], ['See your screen time', 2, 20.2, '600', '#33528F'], ['and stop the scroll.', 29, 19.6, '600', '#33528F']] as const).map(([text, off, size, weight, color]) => (
+            <Text key={text} numberOfLines={1} adjustsFontSizeToFit
+              style={{ position: 'absolute', left: (WORDS_X - LEFT) * k, width: WORDS_WIDE * k, top: (ROWS[0][1] / 2 + off) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
+          ))}
+        </Press>
       </View>
       <View style={{ width, height: (TALL - TOP) * k }}>
         <Image source={require('../../assets/focus-cards.webp')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: PICTURE * k }} resizeMode="stretch" />

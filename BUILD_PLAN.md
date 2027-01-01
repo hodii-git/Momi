@@ -384,6 +384,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2027-01-01 | P7-05 | Owner: a Doomscrolling card, same design, first on the Focus tab; it opens Home, where the screen time is | `tsc`; tap and look seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 (look) | Owner: Focus keeps its own lotus and “MOMi” header, with the soft edge under it; the tab bar has no underline, its earlier spacing, and the fade above it on Focus too | `tsc`; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 (look) | Owner chose: Focus cards narrower (610 of 677, was 646) and taller (about 285, was 228), same art and colours, kept in proportion | `tsc`; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 (look) | Owner: Focus cards put back exactly as they were (same art, colours and width). Making them shorter in length and taller is still to do, once the owner has said which way | `tsc`; seen in a browser, not on a phone |
