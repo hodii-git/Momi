@@ -1,9 +1,9 @@
 // Plan and rules: BUILD_PLAN.md at the repository root (P7-05). Read it before changing this file.
 import React, { useState } from 'react';
-import { View, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { View, ScrollView, Image, StyleSheet, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '../components/Text';
-import { Header } from '../components/Header';
+import { Header, Bell } from '../components/Header';
 import { FocusDesign } from '../components/FocusDesign';
 import { stats } from '../history';
 import { FocusRow } from '../components/FocusRow';
@@ -30,8 +30,15 @@ export const ScreenFocus: React.FC = () => {
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
     <View style={{ flex: 1, backgroundColor: '#E4F8FE' }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
+      {/* Fixed, like the header of the other pages */}
+      <Header right={<Bell />} left={
+        <View style={s.brand}>
+          <Image source={require('../../assets/focus-mark.webp')} style={{ width: 37, height: 23 }} resizeMode="contain" />
+          <Text style={s.brandName}>MOMi</Text>
+        </View>
+      } />
       <ScrollView showsVerticalScrollIndicator={false}>
-        {wide > 0 && <FocusDesign width={wide} streak={stats(state.log, null).streak} onBell={() => goTo(17)}
+        {wide > 0 && <FocusDesign width={wide} streak={stats(state.log, null).streak}
           onOpen={(k) => (k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         {/* Blocking and apps sit below the design's page */}
         <View style={{ paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>
@@ -64,6 +71,8 @@ export const ScreenFocusTool: React.FC = () => {
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', boxShadow: '0px 8px 20px rgba(20,150,170,0.10)' } as const;
 const s = StyleSheet.create({
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  brandName: { color: '#0A9BB0', fontSize: 22, lineHeight: 28, fontWeight: '900' },
   face: { borderRadius: 32, alignItems: 'center', paddingVertical: 24, gap: 6 },
   clock: { color: '#FFFFFF', fontSize: 52, fontWeight: '900' },
   about: { color: '#35436C', fontSize: 15.5, lineHeight: 23, fontWeight: '600', textAlign: 'center' },
