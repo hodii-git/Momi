@@ -88,7 +88,6 @@ export const BottomTabBar: React.FC = () => {
           <Press key={t.label} onPress={() => { set({ focus: '', watch: null }); goTo(t.screen); }} style={styles.btn} activeOpacity={0.8}>
             {t.icon(active)}
             <Text style={[styles.label, active && { color: COLORS.teal }]}>{t.label}</Text>
-            <View style={[styles.line, active && { backgroundColor: COLORS.teal }]} />
           </Press>
         );
       })}
@@ -104,12 +103,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     paddingVertical: 10,
-    paddingBottom: 12,
+    paddingBottom: 18,
     zIndex: 2,
     marginTop: -2,
     backgroundColor: '#FAFEFF',
   },
   btn: { alignItems: 'center', gap: 3, paddingHorizontal: 4, minWidth: 52 },
-  line: { width: 30, height: 3, borderRadius: 2 },
   label: { fontSize: 11, fontWeight: '800', color: '#7A8B9C' },
 });

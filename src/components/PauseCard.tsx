@@ -6,6 +6,8 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { Text } from './Text';
 import { Press } from './Motion';
+import { FocusRow } from './FocusRow';
+import { PauseIcon } from './Icons3D';
 import { useMomi } from '../context/MomiContext';
 
 const at = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -29,19 +31,11 @@ function usePause() {
   return { paused, until: state.pausedUntil, left: state.pausedUntil - now, pause: (until: number) => { setNow(Date.now()); set({ pausedUntil: until }); }, resume: () => set({ pausedUntil: 0 }) };
 }
 
-export function PauseCard({ onPress }: { onPress: () => void }) {
+export function PauseCard({ U, tall, onPress }: { U: number; tall: number; onPress: () => void }) {
   const { paused, until, left } = usePause();
   return (
-    <Press onPress={onPress} accessibilityLabel="Pause blocking">
-      <LinearGradient colors={paused ? PAUSED : ON} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.card}>
-        <View style={s.cardIcon}><Ionicons name={paused ? 'hourglass' : 'pause'} size={26} color="#FFFFFF" /></View>
-        <View style={{ flex: 1 }}>
-          <Text style={s.cardName}>{paused ? `${clock(left)} left` : 'Pause blocking'}</Text>
-          <Text style={s.cardSub}>{paused ? `Back on at ${at(until)}` : 'Need a breather? Set how long'}</Text>
-        </View>
-        <View style={s.go}><Ionicons name="chevron-forward" size={20} color={paused ? '#F2476A' : '#101B45'} /></View>
-      </LinearGradient>
-    </Press>
+    <FocusRow U={U} tall={tall} label="Pause blocking" onPress={onPress} icon={<PauseIcon size={42 * U} paused={paused} />}
+      name={paused ? `${clock(left)} left` : 'Pause blocking'} sub={paused ? `Back on at ${at(until)}` : 'Take a breather'} />
   );
 }
 
@@ -86,11 +80,6 @@ export function PausePage() {
 }
 
 const s = StyleSheet.create({
-  card: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 26, padding: 16, boxShadow: '0px 10px 24px rgba(16,27,69,0.24)' },
-  cardIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  cardName: { color: '#FFFFFF', fontSize: 17, fontWeight: '900' },
-  cardSub: { color: 'rgba(255,255,255,0.9)', fontSize: 13, fontWeight: '700', marginTop: 2 },
-  go: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   hero: { borderRadius: 34, alignItems: 'center', paddingVertical: 24, gap: 4, boxShadow: '0px 14px 30px rgba(16,27,69,0.28)' },
   ring: { width: 196, height: 196, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   time: { color: '#FFFFFF', fontSize: 40, fontWeight: '900', fontVariant: ['tabular-nums'] },

@@ -1,9 +1,9 @@
 import React from 'react';
 import { Image, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from './Text';
-import { Press, Rise } from './Motion';
+import { Rise } from './Motion';
+import { FocusRow } from './FocusRow';
 import { ZenBear } from './ZenBear';
 
 /** Every number below is measured in the pixels of the owner's design; X, Y and U turn them into screen units. */
@@ -45,14 +45,8 @@ export function FocusHero({ width, height, onOpen }: { width: number; height: nu
         return (
           <View key={c.key} style={{ position: 'absolute', left: X(52.5), top: Y(c.top), width: 229.5 * U, height: tall }}>
             <Rise delay={60 + i * 60}>
-              <Press accessibilityLabel={c.name} onPress={() => onOpen(c.key)} style={{ height: tall, borderRadius: 16 * U, backgroundColor: 'rgba(255,255,255,0.93)', borderWidth: 1, borderColor: '#FFFFFF', boxShadow: '0px 4px 14px rgba(60,150,200,0.13)' }}>
-                <Image source={icon.art} style={{ position: 'absolute', left: (88.5 - 52.5 - icon.w / 2) * U, top: (tall - icon.h * U) / 2, width: icon.w * U, height: icon.h * U }} resizeMode="contain" />
-                <View style={{ position: 'absolute', left: (126.5 - 52.5) * U, top: 0, bottom: 0, justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 13.2 * U, lineHeight: 16.5 * U, fontWeight: '800', color: '#0B1F5C' }}>{c.name}</Text>
-                  <Text style={{ fontSize: 9.5 * U, lineHeight: 13 * U, fontWeight: '600', color: '#27356B' }}>{c.sub}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18 * U} color="#0B1F5C" style={{ position: 'absolute', right: (282 - 261 - 9) * U, top: (tall - 18 * U) / 2 }} />
-              </Press>
+              <FocusRow U={U} tall={tall} name={c.name} sub={c.sub} onPress={() => onOpen(c.key)}
+                icon={<Image source={icon.art} style={{ width: icon.w * U, height: icon.h * U }} resizeMode="contain" />} />
             </Rise>
           </View>
         );
