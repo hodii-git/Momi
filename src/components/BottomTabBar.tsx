@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Image } from 'react-native';
 import { Text } from './Text';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NowBar } from './NowBar';
@@ -9,7 +9,6 @@ import { useFoot } from './foot';
 import { Ionicons } from '@expo/vector-icons';
 import { useMomi, isReferee } from '../context/MomiContext';
 import { COLORS } from './Common';
-import { Lotus } from './FocusArt';
 import { Press } from './Motion';
 import { ScreenId } from '../types';
 
@@ -53,7 +52,7 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
   },
 ];
 
-const FOCUS = { label: 'Focus', screen: 29 as ScreenId, icon: (c: boolean) => <Lotus size={24} color={c ? COLORS.teal : '#7A8B9C'} /> };
+const FOCUS = { label: 'Focus', screen: 29 as ScreenId, icon: (c: boolean) => <Image source={require('../../assets/focus-lotus.webp')} style={{ width: 30, height: 23, tintColor: c ? COLORS.teal : '#7A8B9C' }} resizeMode="contain" /> };
 TABS.splice(2, 0, FOCUS);
 
 // A referee has Home, Notifications and Profile. No Community until they track their own time (D-4)

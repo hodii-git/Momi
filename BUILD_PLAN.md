@@ -481,3 +481,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | P7-05, P7-07 (owner) | The design's meditating bear now breathes and sways (`ZenBear.tsx`); tomato and lotus cards use the design's own art. Cut from a small sheet, so soft until full-size art arrives |
 | 2026-12-31 | P7-05 (owner) | Focus page: the design's pale bubbles, soft card panel and wave above the tab bar, fading into the bar. Blocking and apps start below the first screenful |
 | 2026-12-31 | P7-05 (owner) | Focus first screen rebuilt on the design's measurements: its own background, bear and card icons; one smooth breathing loop. Lifted from a small sheet, so soft on phones |
+| 2026-12-31 | P7-05 (owner) | Focus: fixed header with back chevron and title like other pages, wordmark removed, tab icon is the design's lotus tinted |

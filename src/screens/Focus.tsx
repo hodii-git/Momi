@@ -4,7 +4,7 @@ import { View, ScrollView, StyleSheet, useWindowDimensions } from 'react-native'
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from '../components/Text';
-import { Header } from '../components/Header';
+import { Header, Bell } from '../components/Header';
 import { FocusHero } from '../components/FocusHero';
 import { Press, Rise } from '../components/Motion';
 import { Momi } from '../components/Momi';
@@ -30,6 +30,7 @@ export const ScreenFocus: React.FC = () => {
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
     <View style={{ flex: 1, backgroundColor: '#F6FDFF' }}>
+      <View style={s.header}><Header title="Focus" back={5} right={<Bell />} /></View>
       <ScrollView showsVerticalScrollIndicator={false} onLayout={(e) => setView(e.nativeEvent.layout.height)}>
         {view > 0 && <FocusHero width={width} height={view} onOpen={(k) => (k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         <View style={s.page}>
@@ -88,6 +89,7 @@ export const ScreenFocusTool: React.FC = () => {
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', boxShadow: '0px 8px 20px rgba(20,150,170,0.10)' } as const;
 const s = StyleSheet.create({
+  header: { paddingHorizontal: 20, backgroundColor: '#EFFBFE' },
   web: { borderRadius: 26, padding: 16, gap: 14, boxShadow: '0px 10px 24px rgba(20,64,122,0.24)' },
   webTop: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   webIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center' },
