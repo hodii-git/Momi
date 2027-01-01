@@ -483,3 +483,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | P7-05 (owner) | Focus first screen rebuilt on the design's measurements: its own background, bear and card icons; one smooth breathing loop. Lifted from a small sheet, so soft on phones |
 | 2026-12-31 | P7-05 (owner) | Focus: fixed header with back chevron and title like other pages, wordmark removed, tab icon is the design's lotus tinted |
 | 2026-12-31 | P7-05 (owner) | Tab underline removed. Pause blocking, blocked websites and limited apps are now the same white card as the four tools, with 3D icons; gradient cards and headings gone |
+| 2026-12-31 | UI (owner) | Limited apps screen also sets time per app and the daily total (Time limits screen kept); badges and streak are three across; celebration screen is plain white |

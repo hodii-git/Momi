@@ -16,7 +16,7 @@ import { shareCard } from '../share';
 import { keyAgo } from '../history';
 
 const KEY = 'momi.winsSeen';
-const COLORS = ['#FFE45C', '#7CF2E4', '#FFFFFF', '#FF9EC4', '#B9A4FF'];
+const COLORS = ['#FFC93C', '#17C9D6', '#5B7CEB', '#FF6FA5', '#9D8CFF'];
 
 function Glitter() {
   const { width, height } = useWindowDimensions();
@@ -63,7 +63,7 @@ function Celebrate({ card, onClose }: { card: Card; onClose: () => void }) {
         <Frame clear>
           <View style={s.page}>
             <Still ref={shot} card={card} mood="hooray" name={name} />
-            <Press accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.close}><Ionicons name="close" size={26} color="#FFFFFF" /></Press>
+            <Press accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={s.close}><Ionicons name="close" size={26} color="#0C1A4B" /></Press>
             <Rise style={{ alignItems: 'center', gap: 14 }}>
               <Text style={s.head}>Congratulations!</Text>
               <View style={{ width: CARD.width * scale, height: CARD.height * scale, borderRadius: 24, overflow: 'hidden' }}>
@@ -101,8 +101,8 @@ export function WinPopup() {
 }
 
 const s = StyleSheet.create({
-  back: { flex: 1, backgroundColor: 'rgba(8,12,40,0.94)' },
+  back: { flex: 1, backgroundColor: '#FFFFFF' },
   page: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  close: { position: 'absolute', top: 12, right: 16, zIndex: 2, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
-  head: { color: '#FFFFFF', fontSize: 26, fontWeight: '900' },
+  close: { position: 'absolute', top: 12, right: 16, zIndex: 2, width: 44, height: 44, borderRadius: 22, backgroundColor: '#EEF6F8', alignItems: 'center', justifyContent: 'center' },
+  head: { color: '#0C1A4B', fontSize: 26, fontWeight: '900' },
 });

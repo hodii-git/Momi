@@ -293,7 +293,8 @@ export const ScreenPaywall: React.FC = () => {
 };
 
 /** The searchable list of installed apps. */
-export const AppList: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => void }> = ({ value, onChange }) => {
+/** `extra` is drawn inside a chosen app's card, under its name. */
+export const AppList: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => void; extra?: (app: Picked) => React.ReactNode }> = ({ value, onChange, extra }) => {
   const [apps, setApps] = useState<Picked[] | null>(null);
   const [q, setQ] = useState('');
   useEffect(() => { Usage.apps().then(setApps).catch(() => setApps([])); }, []);
@@ -304,11 +305,14 @@ export const AppList: React.FC<{ value: Picked[]; onChange: (apps: Picked[]) => 
       {!apps ? <View style={{ flex: 1, justifyContent: 'center' }}><Loader size={16} /></View> : (
         <FlatList style={{ flex: 1 }} data={apps.filter((a) => a.label.toLowerCase().includes(q.toLowerCase()))} keyExtractor={(a) => a.pkg} extraData={value} keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => (
-            <Press onPress={() => onChange(chosen.has(item.pkg) ? value.filter((a) => a.pkg !== item.pkg) : [...value, item])} style={[styles.modeCard, { marginBottom: 8 }, chosen.has(item.pkg) && styles.modeCardActive]}>
-              <Image source={{ uri: item.icon }} style={{ width: 40, height: 40 }} />
-              <Text style={[styles.cardTitle, { flex: 1 }]}>{item.label}</Text>
-              <Text style={styles.skip}>{chosen.has(item.pkg) ? '✓' : '+'}</Text>
-            </Press>
+            <View style={[styles.modeCard, { marginBottom: 8, flexDirection: 'column', alignItems: 'stretch' }, chosen.has(item.pkg) && styles.modeCardActive]}>
+              <Press onPress={() => onChange(chosen.has(item.pkg) ? value.filter((a) => a.pkg !== item.pkg) : [...value, item])} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                <Image source={{ uri: item.icon }} style={{ width: 40, height: 40 }} />
+                <Text style={[styles.cardTitle, { flex: 1 }]}>{item.label}</Text>
+                <Text style={styles.skip}>{chosen.has(item.pkg) ? '✓' : '+'}</Text>
+              </Press>
+              {chosen.has(item.pkg) && extra?.(item)}
+            </View>
           )} />
       )}
     </View>

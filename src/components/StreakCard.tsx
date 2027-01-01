@@ -4,35 +4,38 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { ShareButton, type Card } from './ShareCard';
 
-/** The streak card from the design: flame, count, and an orange bar filling towards seven days. */
+/** The streak as three cards in a row: the run you are on, your best and the days won. */
 export function StreakCard({ streak, children, share }: { streak: number; children?: React.ReactNode; share?: Card }) {
-  const fill = useRef(new Animated.Value(0)).current;
   const flame = useRef(new Animated.Value(0)).current;
-  useEffect(() => { Animated.timing(fill, { toValue: Math.min(7, streak) / 7, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(); }, [streak]);
   useEffect(() => {
     const to = (toValue: number) => Animated.timing(flame, { toValue, duration: 650, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
     const a = Animated.loop(Animated.sequence([to(1), to(0)]));
     a.start();
     return () => a.stop();
   }, []);
+  const won = share?.kind === 'streak' ? share : undefined;
+  const tiles = [['🔥', streak, 'Day streak'], ['🏆', won?.best ?? streak, 'Best streak'], ['✅', won?.wins ?? 0, 'Days won']] as const;
   return (
-    <View style={styles.card}>
+    <View style={{ gap: 8 }}>
       <View style={styles.row}>
-        <Animated.Text style={[styles.flame, { transform: [{ scale: flame.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] }) }] }]}>🔥</Animated.Text>
-        <Text style={[styles.title, { flex: 1 }]}>{streak} Day Streak</Text>
-        {!!share && streak > 0 && <ShareButton card={share} light />}
+        {tiles.map(([icon, value, label], i) => (
+          <View key={label} style={styles.card} accessible accessibilityLabel={`${label}: ${value}`}>
+            <Animated.Text style={[styles.flame, i === 0 && { transform: [{ scale: flame.interpolate({ inputRange: [0, 1], outputRange: [1, 1.14] }) }] }]}>{icon}</Animated.Text>
+            <Text style={styles.value}>{value}</Text>
+            <Text style={styles.label}>{label}</Text>
+          </View>
+        ))}
       </View>
-      <View style={styles.track}><Animated.View style={[styles.fill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} /></View>
+      {!!share && streak > 0 && <View style={{ alignSelf: 'center' }}><ShareButton card={share} light /></View>}
       {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: '#FFF1DC', borderRadius: 20, paddingHorizontal: 18, paddingVertical: 14, gap: 10 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  row: { flexDirection: 'row', gap: 8 },
+  card: { flex: 1, alignItems: 'center', backgroundColor: '#FFF1DC', borderRadius: 20, paddingVertical: 12, paddingHorizontal: 4, gap: 2 },
   flame: { fontSize: 26 },
-  title: { fontSize: 19, fontWeight: '900', color: '#6B3305' },
-  track: { height: 12, borderRadius: 999, backgroundColor: '#FFDFA8', overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 999, backgroundColor: '#FFB52E' },
+  value: { fontSize: 24, fontWeight: '900', color: '#6B3305' },
+  label: { fontSize: 11.5, fontWeight: '800', color: '#6B3305', textAlign: 'center' },
 });

@@ -50,16 +50,15 @@ export function AwardsCard() {
       ) : !list.length ? (
         <EmptyState title="No badges yet" text="Finish in the top three of a leaderboard or a challenge to earn your first star." mood="lion.happy" />
       ) : (
-        (all ? list : list.slice(0, SHOWN)).map((a) => (
-          <Press key={a.id} accessibilityRole="button" onPress={() => open(a.id)} style={s.row}>
-            <Medal rank={a.rank} size={36} />
-            <View style={{ flex: 1 }}>
-              <Text style={s.name}>{a.title}</Text>
-              <Text style={s.small}>{`${PLACES[a.rank]} · ${periodText(a.period)}`}</Text>
-            </View>
-            <Text style={s.small}>›</Text>
-          </Press>
-        ))
+        <View style={s.grid}>
+          {(all ? list : list.slice(0, SHOWN)).map((a) => (
+            <Press key={a.id} accessibilityRole="button" onPress={() => open(a.id)} style={s.tile}>
+              <Medal rank={a.rank} size={40} />
+              <Text numberOfLines={2} style={s.name}>{a.title}</Text>
+              <Text numberOfLines={2} style={s.small}>{`${PLACES[a.rank]} · ${periodText(a.period)}`}</Text>
+            </Press>
+          ))}
+        </View>
       )}
       {list.length > SHOWN && <Press onPress={() => setAll(!all)}><Text style={s.more}>{all ? 'Show fewer' : `Show all ${list.length}`}</Text></Press>}
     </Rise>
@@ -73,9 +72,10 @@ const s = StyleSheet.create({
   stars: { fontSize: 17, fontWeight: '900', color: '#E89A00' },
   counts: { flexDirection: 'row', justifyContent: 'space-around' },
   count: { alignItems: 'center', gap: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 4 },
-  name: { fontSize: 15, fontWeight: '800', color: INK },
-  small: { fontSize: 13, fontWeight: '600', color: SOFT },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  tile: { width: '31.5%', alignItems: 'center', gap: 4, backgroundColor: '#F5FBFD', borderRadius: 18, paddingVertical: 12, paddingHorizontal: 6 },
+  name: { fontSize: 12.5, fontWeight: '800', color: INK, textAlign: 'center' },
+  small: { fontSize: 11, fontWeight: '600', color: SOFT, textAlign: 'center' },
   note: { fontSize: 13.5, fontWeight: '600', color: SOFT, textAlign: 'center', paddingVertical: 4 },
   more: { textAlign: 'center', fontWeight: '800', color: '#009D9D', paddingVertical: 4 },
 });

@@ -263,13 +263,39 @@ function Limits() {
   );
 }
 
+/** Picking apps and giving them time, on one screen. The Time limits screen still does the same on its own. */
 function Apps() {
   const { state, showToast } = useMomi();
   const done = useSaved();
-  const [apps, setApps, dirty] = useDraft(state.apps);
+  const [d, setD, dirty] = useDraft({ apps: state.apps, appLimits: state.appLimits, dailyLimitMinutes: state.dailyLimitMinutes });
+  const chosen = Object.fromEntries(Object.entries(d.appLimits).filter(([pkg]) => d.apps.some((a) => a.pkg === pkg)));
+  const sum = Object.values(chosen).reduce((a, b) => a + b, 0);
+  // The total is never less than what the apps add up to
+  const total = Math.max(d.dailyLimitMinutes, sum);
+  const stepTotal = (by: number) => {
+    const next = Math.max(15, Math.min(720, total + by * 15));
+    if (next < sum) return showToast('Lower an app first');
+    setD({ ...d, dailyLimitMinutes: next });
+  };
+  const stepApp = (pkg: string, by: number) => {
+    const limits = { ...d.appLimits };
+    const value = limits[pkg] === undefined ? (by > 0 ? 30 : 0) : limits[pkg] + by * 15;
+    if (value < 15) delete limits[pkg]; else limits[pkg] = Math.min(720, value);
+    setD({ ...d, appLimits: limits });
+  };
+  const time = (label: string, value: string, step: (by: number) => void) => (
+    <View style={local.time}>
+      <Text style={local.timeLabel}>{label}</Text>
+      <Press accessibilityLabel={`Less time, ${label}`} onPress={() => step(-1)} style={local.timeBtn}><Text style={local.timeSign}>−</Text></Press>
+      <Text style={local.timeValue}>{value}</Text>
+      <Press accessibilityLabel={`More time, ${label}`} onPress={() => step(1)} style={local.timeBtn}><Text style={local.timeSign}>+</Text></Press>
+    </View>
+  );
   return (
-    <FormPage title="Limited apps" scroll={false} dirty={dirty} valid={apps.length > 0} onSave={(stay) => done({ apps }, stay)}>
-      <AppList value={apps} onChange={(next) => (next.length ? setApps(next) : showToast('Keep at least one app'))} />
+    <FormPage title="Limited apps" scroll={false} dirty={dirty} valid={d.apps.length > 0} onSave={(stay) => done({ apps: d.apps, appLimits: chosen, dailyLimitMinutes: total }, stay)}>
+      {time('Total a day', fmtMins(total), stepTotal)}
+      <AppList value={d.apps} onChange={(next) => (next.length ? setD({ ...d, apps: next }) : showToast('Keep at least one app'))}
+        extra={(a) => time('Time a day', d.appLimits[a.pkg] ? fmtMins(d.appLimits[a.pkg]) : 'Shared', (by) => stepApp(a.pkg, by))} />
     </FormPage>
   );
 }
@@ -593,6 +619,11 @@ export const Settings: React.FC = () => {
 };
 
 const local = StyleSheet.create({
+  time: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingTop: 8 },
+  timeLabel: { flex: 1, fontSize: 13, fontWeight: '800', color: '#35436C' },
+  timeBtn: { width: 34, height: 34, borderRadius: 17, backgroundColor: '#E1F8FB', alignItems: 'center', justifyContent: 'center' },
+  timeSign: { fontSize: 20, fontWeight: '900', color: '#008C9D' },
+  timeValue: { minWidth: 64, textAlign: 'center', fontSize: 15, fontWeight: '900', color: '#0C1A4B' },
   sky: { position: 'absolute', top: 0, left: 0, right: 0, height: 520 },
   top: { alignItems: 'center', gap: 6 },
   days: { fontSize: 25, fontWeight: '900', color: '#0C1A4B', textAlign: 'center' },
