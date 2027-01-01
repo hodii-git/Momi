@@ -1,79 +1,90 @@
 /**
- * The top of the Focus page, measured from the owner's design. Every number is in the design's own pixels
- * (677 wide); `k` turns them into screen units. The bear sits above the four cards.
+ * The Focus page, laid over the owner's design. Every number is in the design's own pixels (677 wide); `k` turns
+ * them into screen units. The picture holds the art with the words taken out, and the words are drawn live.
+ * The bear stands on its own above the cards, centred and enlarged.
  */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Press } from './Motion';
 
 const WIDE = 677;
+/** Where the cards picture starts, and where the design ends. */
+const TOP = 421.6, TALL = 1345 + 58;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type FocusCard = 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
-/** The four cards, one under another. Each picture breathes at its own pace; `w` by `h` is its shape. */
-const CARDS: { key: FocusCard; name: string; about: string; art: number; w: number; h: number; ms: number }[] = [
-  { key: 'meditation', name: 'Meditation', about: 'Calm your mind with guided sessions.', art: require('../../assets/card-lotus.webp'), w: 448, h: 256, ms: 3100 },
-  { key: 'pomodoro', name: 'Pomodoro', about: 'Work in focused cycles, take smart breaks.', art: require('../../assets/card-tomato.webp'), w: 448, h: 274, ms: 2300 },
-  { key: 'monk', name: 'Monk Mode', about: 'Block distractions and go deep. No interruptions.', art: require('../../assets/card-panda.webp'), w: 448, h: 282, ms: 2800 },
-  { key: 'goals', name: 'Focus Goals', about: 'Set goals, track progress and build discipline.', art: require('../../assets/card-lion.webp'), w: 448, h: 242, ms: 2500 },
+/** [words, left, vertical centre, size, weight, colour], measured from the design. */
+const WORDS: [string, number, number, number, '600' | '700' | '800', string][] = [
+  ['Meditation', 313, 506, 37.1, '800', '#0B1E5B'],
+  ['Calm your mind with', 314, 543, 20.3, '600', '#33528F'],
+  ['guided sessions.', 314, 569, 19.8, '600', '#33528F'],
+  ['Pomodoro', 314, 748, 38.8, '800', '#0B1E5B'],
+  ['Work in focused cycles,', 315, 789, 20.2, '600', '#33528F'],
+  ['take smart breaks.', 315, 815, 19.4, '600', '#33528F'],
+  ['Monk Mode', 319, 998, 36.8, '800', '#0B1E5B'],
+  ['Block distractions and', 319, 1038, 20.2, '600', '#33528F'],
+  ['go deep. No interruptions.', 319, 1064, 19.2, '600', '#33528F'],
+  ['Focus Goals', 316, 1249, 36.2, '800', '#0B1E5B'],
+  ['Set goals, track progress', 317, 1285, 19.5, '600', '#33528F'],
+  ['and build discipline.', 317, 1310, 17.4, '600', '#33528F'],
 ];
-/** The room each picture is fitted into, in the design's pixels. */
-const ART = { w: 262, h: 190 };
+const CARDS: [FocusCard, string, number, number][] = [['meditation', 'Meditation', 435, 226], ['pomodoro', 'Pomodoro', 682, 226], ['monk', 'Monk Mode', 932, 232], ['goals', 'Focus Goals', 1185, 210]];
+/** The art that breathes: where it sits, and how long one breath takes. */
+const ALIVE = [
+  { art: require('../../assets/zen-lotus.webp'), x: 40, y: 456, w: 240, h: 148, ms: 3100 },
+  { art: require('../../assets/zen-tomato.webp'), x: 50, y: 682, w: 214, h: 182, ms: 2300 },
+  { art: require('../../assets/zen-panda.webp'), x: 40, y: 930, w: 234, h: 192, ms: 2800 },
+  { art: require('../../assets/zen-lion.webp'), x: 26, y: 1180, w: 182, h: 176, ms: 2500 },
+];
 
 const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
 
-/** Swells a little from its seat and settles. */
-function Breathing({ art, ms, style }: { art: number; ms: number; style: object }) {
+/** Swells a little from its seat and settles, never smaller than the picture under it. */
+function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const to = (toValue: number) => Animated.timing(t, { toValue, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
+    const to = (toValue: number) => Animated.timing(t, { toValue, duration: a.ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
     const loop = Animated.loop(Animated.sequence([to(1), to(0)]));
     loop.start();
     return () => loop.stop();
   }, []);
-  return <Animated.Image source={art} resizeMode="stretch" style={[style, { transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }]} />;
+  return (
+    <Animated.Image source={a.art} pointerEvents="none" resizeMode="stretch"
+      style={{ position: 'absolute', left: a.x * k, top: (a.y - TOP) * k, width: a.w * k, height: a.h * k, transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }} />
+  );
 }
 
 export function FocusDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: FocusCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
   // The bear is drawn in its own box, in the design's pixels, then the box is enlarged to sit in the middle
-  const bear = { left: (BEAR.x - SCENE.x) * k * BIG, top: (BEAR.y - SCENE.y) * k * BIG, width: BEAR.w * k * BIG, height: BEAR.h * k * BIG };
+  const bear = { ...BEAR, x: BEAR.x - SCENE.x, y: TOP + BEAR.y - SCENE.y };
   return (
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
         <View style={{ position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k }}>
           <Image source={require('../../assets/focus-hero.webp')} style={{ width: '100%', height: '100%' }} resizeMode="stretch" />
-          <Breathing art={BEAR.art} ms={BEAR.ms} style={{ position: 'absolute', ...bear }} />
+          <Breathing a={bear} k={k * BIG} />
         </View>
         <View style={{ position: 'absolute', alignSelf: 'center', top: PILL_TOP * k, height: 52 * k, paddingHorizontal: 26 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
           <Ionicons name="flame" size={28 * k} color="#FF8A1F" />
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
         </View>
       </View>
-      <View style={{ width, alignItems: 'center', paddingTop: 6 * k, paddingBottom: 14 * k, gap: 20 * k }}>
-        {CARDS.map((c) => {
-          const fit = Math.min(ART.w / c.w, ART.h / c.h) * k;
-          return (
-            <Press key={c.key} accessibilityLabel={c.name} onPress={() => onOpen(c.key)}
-              style={{ width: 580 * k, height: 310 * k, borderRadius: 40 * k, overflow: 'hidden', borderWidth: 3 * k, borderColor: '#FFFFFF', boxShadow: '0px 6px 18px rgba(60,150,200,0.14)' }}>
-              <LinearGradient colors={['#EFFBFF', '#E1F8FD', '#C3F1F8']} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 10 * k, paddingRight: 18 * k, gap: 12 * k }}>
-                <View style={{ width: ART.w * k, alignItems: 'center' }}>
-                  <Breathing art={c.art} ms={c.ms} style={{ width: c.w * fit, height: c.h * fit }} />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 38 * k, lineHeight: 48 * k, fontWeight: '800', color: '#0B1E5B' }}>{c.name}</Text>
-                  <Text style={{ marginTop: 6 * k, fontSize: 22 * k, lineHeight: 30 * k, fontWeight: '600', color: '#33528F' }}>{c.about}</Text>
-                </View>
-              </LinearGradient>
-            </Press>
-          );
-        })}
+      <View style={{ width, height: (TALL - TOP) * k }}>
+        <Image source={require('../../assets/focus-cards.webp')} style={{ width, height: (TALL - TOP) * k }} resizeMode="stretch" />
+        {ALIVE.map((a) => <Breathing key={a.x + '-' + a.y} a={a} k={k} />)}
+        {WORDS.map(([text, x, y, size, weight, color]) => (
+          <Text key={text} numberOfLines={1} pointerEvents="none"
+            style={{ position: 'absolute', left: x * k, top: (y - TOP) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
+        ))}
+        {CARDS.map(([key, name, y, h]) => (
+          <Press key={key} accessibilityLabel={name} onPress={() => onOpen(key)} style={{ position: 'absolute', left: 16 * k, width: 646 * k, top: (y - TOP) * k, height: h * k, borderRadius: 36 * k }} />
+        ))}
       </View>
     </View>
   );
