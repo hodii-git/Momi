@@ -1,6 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import React from 'react';
-import { View, StyleSheet, Image } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import Svg, { Path, Circle } from 'react-native-svg';
 import { NowBar } from './NowBar';
@@ -15,7 +15,7 @@ import { ScreenId } from '../types';
 const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.ReactNode }[] = [
   {
     label: 'Home',
-    screen: 5,
+    screen: 29,
     icon: (c) => (
       <Svg width={22} height={22} viewBox="0 0 24 24">
         <Path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" fill={c ? COLORS.teal : '#4A6699'} />
@@ -50,8 +50,9 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
   },
 ];
 
-const FOCUS = { label: 'Focus', screen: 29 as ScreenId, icon: (c: boolean) => <Image source={require('../../assets/focus-lotus.webp')} style={{ width: 30, height: 23, tintColor: c ? COLORS.teal : '#4A6699' }} resizeMode="contain" /> };
-TABS.splice(2, 0, FOCUS);
+/** The screen time page, which used to be Home. */
+const SCREEN_TIME = { label: 'Screen time', screen: 5 as ScreenId, icon: (c: boolean) => <Ionicons name="hourglass" size={22} color={c ? COLORS.teal : '#4A6699'} /> };
+TABS.splice(2, 0, SCREEN_TIME);
 
 // A referee has Home, Notifications and Profile. No Community until they track their own time (D-4)
 const REFEREE_TABS: typeof TABS = [
@@ -71,7 +72,7 @@ export const BottomTabBar: React.FC = () => {
   const both = !referee && state.onboarded && state.watching;
   const hidden = referee ? ![16, 17, 21].includes(state.screen) : state.screen < 5 || (state.screen > 10 && state.screen !== 16 && state.screen !== 17 && state.screen < 22 && !(both && state.screen === 21));
   useFoot('tabs', !hidden);
-  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 || state.screen === 22 || (state.screen >= 24 && state.screen <= 26) || state.screen === 28 || (state.screen === 16 && state.page === 'friends') ? 10 : state.screen === 8 || state.screen === 17 ? 5 : state.screen === 30 || (state.screen === 16 && (state.page === 'sites' || state.page === 'pause') && state.history[state.history.length - 1]?.screen !== 6) ? 29 : state.screen === 16 || state.screen === 23 || state.screen === 27 ? 6 : state.screen;
+  const activeTab: ScreenId = referee ? state.screen : state.screen === 7 || state.screen === 22 || (state.screen >= 24 && state.screen <= 26) || state.screen === 28 || (state.screen === 16 && state.page === 'friends') ? 10 : state.screen === 8 ? 5 : state.screen === 17 ? 29 : state.screen === 30 || (state.screen === 16 && (state.page === 'sites' || state.page === 'pause') && state.history[state.history.length - 1]?.screen !== 6) ? 29 : state.screen === 16 || state.screen === 23 || state.screen === 27 ? 6 : state.screen;
 
   return (
     <>

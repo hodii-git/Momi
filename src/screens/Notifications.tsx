@@ -13,7 +13,7 @@ export const Notifications: React.FC = () => {
   const { state, goTo, set } = useMomi();
   const notices = useNotices();
   return (
-    <Page top={<Header title="Notifications" back={isReferee(state) ? 21 : 5} />}>
+    <Page top={<Header title="Notifications" back={isReferee(state) ? 21 : 29} />}>
       {notices.length === 0 && <EmptyState title="You are all caught up" text="New notices will show up here." mood="owl.happy" />}
       {notices.map((n, i) => (
         <Rise key={n.id} delay={i * 70}>

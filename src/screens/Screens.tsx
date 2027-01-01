@@ -65,7 +65,7 @@ export const Screen1Welcome: React.FC = () => {
   const { goTo, state, set, showToast, cheer } = useMomi();
   const signUp = () => cheer("Hi, I'm Momi! A few quick questions and your time is yours again.", 'mamaMomi', () => goTo(18));
   const [policy, setPolicy] = useState(false);
-  const logIn = () => { if (state.onboarded) goTo(5); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } };
+  const logIn = () => { if (state.onboarded) goTo(29); else { showToast('No account on this phone yet. Let’s set one up.'); signUp(); } };
   if (policy) return <PrivacyPage onClose={() => setPolicy(false)} />;
   return (
     <Page clouds plain scroll={false} footerStyle={look.welcomeFooter} footer={<>
@@ -209,7 +209,7 @@ export const Screen4Referee: React.FC = () => {
     }
   };
   const next = () => {
-    if (state.onboarded) return goTo(5);
+    if (state.onboarded) return goTo(29);
     cheer(state.invited ? `Backup is on the way, ${state.answers.name}!` : `Just us then, ${state.answers.name}. I'll keep watch.`, 'refereeBear', () => goTo(14));
   };
   const rels: RelationshipType[] = ['Friend', 'Parent', 'Partner', 'Other'];
@@ -271,7 +271,7 @@ function Orb({ top, value, label, colors, onPress, style }: { top: string; value
 }
 
 /** Home is Momi's world: she is the middle of it, and the day is a game played to keep her hearts. */
-export const Screen5Home: React.FC = () => {
+export const ScreenTime: React.FC = () => {
   const { goTo, state, set } = useMomi();
   const week = () => { set({ focus: '' }); goTo(9); };
   const { rows, used, limit, left } = useToday();

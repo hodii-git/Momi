@@ -79,7 +79,7 @@ export const ScreenInvite: React.FC = () => {
     // A user who accepted a partner's invite goes back to their own home
     if (state.onboarded) {
       // Someone who now referees gets the tab; a partner goes back to their own home
-      if (kind !== 'referee') return goTo(5);
+      if (kind !== 'referee') return goTo(29);
       set({ watching: true });
       return goTo(21);
     }

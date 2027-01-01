@@ -4,7 +4,7 @@ import { View, ScrollView, Image, StyleSheet, useWindowDimensions } from 'react-
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '../components/Text';
 import { Header, Bell } from '../components/Header';
-import { FocusDesign } from '../components/FocusDesign';
+import { HomeDesign } from '../components/HomeDesign';
 import { stats } from '../history';
 import { FocusRow } from '../components/FocusRow';
 import { WebIcon, AppsIcon } from '../components/Icons3D';
@@ -25,7 +25,7 @@ const TOOLS = {
 type Tool = keyof typeof TOOLS;
 const PAGE_TOP = '#E8FCFD';
 
-export const ScreenFocus: React.FC = () => {
+export const ScreenHome: React.FC = () => {
   const { state, set, goTo, showToast } = useMomi();
   const { width } = useWindowDimensions();
   useHead(PAGE_TOP);
@@ -45,7 +45,7 @@ export const ScreenFocus: React.FC = () => {
       } /></View>
       <Fade edge="top" color={PAGE_TOP} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 22 }}>
-        {wide > 0 && <FocusDesign width={wide} streak={stats(state.log, null).streak}
+        {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak}
           onOpen={(k) => (k === 'screen' ? goTo(5) : k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         {/* Blocking and apps sit below the design's page */}
         <View style={{ paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>

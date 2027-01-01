@@ -19,7 +19,7 @@ const PICTURE = 1187.6, TALL = TOP + 12.4 + PICTURE + 24;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
-export type FocusCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
+export type HomeCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, card, offset from the card's middle, size, weight, colour] */
 const WORDS: [string, number, number, number, '600' | '700' | '800', string][] = [
@@ -38,7 +38,7 @@ const WORDS: [string, number, number, number, '600' | '700' | '800', string][] =
 ];
 /** Where the words start, and the room they have. */
 const WORDS_X = 380, WORDS_WIDE = LEFT + ACROSS - WORDS_X - 10;
-const CARDS: [FocusCard, string][] = [['meditation', 'Meditation'], ['pomodoro', 'Pomodoro'], ['monk', 'Monk Mode'], ['goals', 'Focus Goals']];
+const CARDS: [HomeCard, string][] = [['meditation', 'Meditation'], ['pomodoro', 'Pomodoro'], ['monk', 'Monk Mode'], ['goals', 'Focus Goals']];
 /** The art that breathes: where it sits, and how long one breath takes. */
 const ALIVE = [
   { art: require('../../assets/zen-lotus.webp'), x: 64.8, y: 462.1, w: 300, h: 185, ms: 3100 },
@@ -64,7 +64,7 @@ function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
   );
 }
 
-export function FocusDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: FocusCard) => void }) {
+export function HomeDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: HomeCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
   // The bear is drawn in its own box, in the design's pixels, then the box is enlarged to sit in the middle
@@ -81,7 +81,7 @@ export function FocusDesign({ width, streak, onOpen }: { width: number; streak: 
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
         </View>
       </View>
-      {/* Screen time comes first: the same card, with Momi lost in her phone. It opens Home */}
+      {/* Screen time comes first: the same card, with Momi lost in her phone. It opens Screen time */}
       <View style={{ width, height: (ROWS[0][1] + 20) * k }}>
         <Press accessibilityLabel="Doomscrolling" onPress={() => onOpen('screen')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: ROWS[0][1] * k }}>
           <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: ROWS[0][1] * k }} resizeMode="stretch" />

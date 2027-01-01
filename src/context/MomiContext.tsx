@@ -111,7 +111,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const next = { ...prev, ...saved, history: same ? saved.history || [] : [] };
         // Installs from before invite links had a referee's email instead
         next.invited = saved.invited ?? !!saved.refereeEmail;
-        if (next.onboarded && !same) next.screen = 5;
+        if (next.onboarded && !same) next.screen = 29;
         else if (next.refereeDone && !same) next.screen = 21;
         return next;
       });
@@ -179,7 +179,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const startTrial = useCallback(() => {
     const now = Date.now();
-    setState((p) => ({ ...p, trialStart: p.trialStart || now, lastSeen: Math.max(p.lastSeen, now), onboarded: true, screen: 5, history: [] }));
+    setState((p) => ({ ...p, trialStart: p.trialStart || now, lastSeen: Math.max(p.lastSeen, now), onboarded: true, screen: 29, history: [] }));
     remindTrial(now).catch(() => {});
   }, []);
 
@@ -240,7 +240,7 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (speech) { if (speech.goBack) speech.goBack(); else setSpeech(null); return true; }
     if (state.screen === 21 && !state.onboarded) return false;
     if (state.history.length || inSignUp(state)) { goBack(); return true; }
-    if (state.onboarded && state.screen !== 5 && state.screen !== 1) { goTo(5, false); return true; }
+    if (state.onboarded && state.screen !== 29 && state.screen !== 1) { goTo(29, false); return true; }
     return false;
   }, [leaving, speech, state, goBack, goTo, setLeaving]);
 

@@ -57,7 +57,7 @@ function Door({ title, sub, scene, color, onPress, cloud = true }: { title: stri
 export const Screen10Community: React.FC = () => {
   const { goTo } = useMomi();
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={5} right={
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.pad} header={<Header back={29} right={
       <Press accessibilityLabel="Leaderboard" onPress={() => goTo(7)} style={styles.icon}><Ionicons name="people" size={28} color={INK} /></Press>} />}>
       <View>
         <Text style={styles.title}>{'Find your\naccountability circle'}</Text>

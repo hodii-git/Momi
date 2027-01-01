@@ -171,7 +171,7 @@ export const Screen9Progress: React.FC = () => {
   const mine = mergeSessions(fromPhone, keys.flatMap((k) => stored.sessions[k] ?? [])).filter((x) => tracked.has(x.app));
 
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={5} title={one ? `${one.label} in focus` : `Your ${noun} in focus`} right={
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={29} title={one ? `${one.label} in focus` : `Your ${noun} in focus`} right={
       <Press accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
       <AppChips app={one?.pkg ?? null} onPick={(pkg) => set({ focus: pkg ?? '' })} />
 
@@ -268,7 +268,7 @@ export function PersonProgress({ who, range, onRange, left, picker }: { who: Sub
   const when = last === today ? 'today' : `on ${dateOf(last).toLocaleDateString('en', { month: 'short', day: 'numeric' })}`;
 
   return (
-    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 5} left={left} title={`${name}’s progress`} right={
+    <RefreshScroll style={s.scroll} contentContainerStyle={s.pad} header={<Header back={left ? undefined : 29} left={left} title={`${name}’s progress`} right={
       <Press accessibilityLabel="Choose dates" onPress={() => setPicking(true)} style={s.arrow}><Ionicons name="calendar-outline" size={28} color={INK} /></Press>} />}>
       {picker}
       <View style={s.person}>

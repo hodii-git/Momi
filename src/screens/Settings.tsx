@@ -64,7 +64,7 @@ export const ProfileHub: React.FC<{ streak: number }> = ({ streak }) => {
     then: { title: 'This cannot be undone', body: 'Deleted data cannot be brought back.', action: 'Erase everything', word: 'ERASE', run: reset },
   };
   return (
-    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header title="Your profile" back={5} right={<Bell />} />}>
+    <RefreshScroll style={styles.scroll} contentContainerStyle={styles.scrollPad} header={<Header title="Your profile" back={29} right={<Bell />} />}>
       <Rise style={styles.spotlight}>
         <Momi mood={picture(state.featuredCrewId)} size={120} />
         <Text style={styles.cardTitle}>{state.answers.name || 'Your name'}</Text>

@@ -31,13 +31,13 @@ import * as ExpoNotifications from 'expo-notifications';
 import { targetOf, type Target } from './src/links';
 import { MomiProvider, useMomi, isReferee } from './src/context/MomiContext';
 import { BottomTabBar } from './src/components/BottomTabBar';
-import { ScreenFocus, ScreenFocusTool } from './src/screens/Focus';
+import { ScreenHome, ScreenFocusTool } from './src/screens/Home';
 import {
   Screen1Welcome,
   Screen2Mode,
   Screen3Limits,
   Screen4Referee,
-  Screen5Home,
+  ScreenTime,
   Screen6Crew,
 } from './src/screens/Screens';
 import { Screen7Leaderboard, Screen10Community } from './src/screens/Community';
@@ -87,7 +87,7 @@ const Router: React.FC = () => {
   React.useEffect(() => {
     if (!ready || !state.onboarded) return;
     people().then((all) => set({ watching: all.some((p) => p.side === 'watching' && p.type === 'referee') })).catch(() => {});
-  }, [ready, state.onboarded, state.screen === 5]);
+  }, [ready, state.onboarded, state.screen === 29]);
 
   // The last tap on a notification, whether the app was open, in the background or closed
   const tapped = useTapped();
@@ -132,7 +132,7 @@ const Router: React.FC = () => {
       case 4:
         return <Screen4Referee />;
       case 5:
-        return <Screen5Home />;
+        return <ScreenTime />;
       case 6:
         return <Screen6Crew />;
       case 7:
@@ -180,7 +180,7 @@ const Router: React.FC = () => {
       case 28:
         return <ScreenChat />;
       case 29:
-        return <ScreenFocus />;
+        return <ScreenHome />;
       case 30:
         return <ScreenFocusTool />;
     }
@@ -195,8 +195,8 @@ const Router: React.FC = () => {
       {state.onboarded && <Push />}
       <Slide key={locked ? 13 : state.screen} style={styles.body}>{locked ? <ScreenPaywall /> : renderScreen()}</Slide>
       {!locked && <BottomTabBar />}
-      {ready && !locked && state.screen === 5 && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
-      {!locked && !state.welcomed && ((state.screen === 5 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
+      {ready && !locked && state.screen === 29 && state.onboarded && state.welcomed && !isReferee(state) && <WinPopup />}
+      {!locked && !state.welcomed && ((state.screen === 29 && state.onboarded) || (state.screen === 21 && state.refereeDone)) && (
         <WelcomeNote onDone={() => set({ welcomed: true })} onFeedback={() => goTo(27)} />
       )}
       {leaving && (
