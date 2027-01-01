@@ -3,9 +3,9 @@ import React, { useState } from 'react';
 import { View, ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '../components/Text';
-import { Header, Bell } from '../components/Header';
-import { FocusHero } from '../components/FocusHero';
-import { Rise } from '../components/Motion';
+import { Header } from '../components/Header';
+import { FocusDesign } from '../components/FocusDesign';
+import { stats } from '../history';
 import { FocusRow } from '../components/FocusRow';
 import { WebIcon, AppsIcon } from '../components/Icons3D';
 import { Momi } from '../components/Momi';
@@ -25,28 +25,22 @@ type Tool = keyof typeof TOOLS;
 export const ScreenFocus: React.FC = () => {
   const { state, set, goTo, showToast } = useMomi();
   const { width } = useWindowDimensions();
-  // The first screenful is the design's page on its own; blocking and apps start below it
-  const [view, setView] = useState(0);
-  const U = width / 255, tall = (51 * view) / 430;
+  const [wide, setWide] = useState(0);
+  const U = (wide || width) / 255, tall = 51 * U;
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
-    <View style={{ flex: 1, backgroundColor: '#F6FDFF' }}>
-      <View style={s.header}><Header title="Focus" back={5} right={<Bell />} /></View>
-      <ScrollView showsVerticalScrollIndicator={false} onLayout={(e) => setView(e.nativeEvent.layout.height)}>
-        {view > 0 && <FocusHero width={width} height={view} onOpen={(k) => (k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
-        {view > 0 && (
-          <View style={{ paddingHorizontal: 12.5 * U, paddingTop: 7 * U, paddingBottom: 24, gap: 7 * U }}>
-            <Rise delay={220}><PauseCard U={U} tall={tall} onPress={() => open('pause', 16)} /></Rise>
-            <Rise delay={260}>
-              <FocusRow U={U} tall={tall} name="Blocked websites" icon={<WebIcon size={42 * U} />} onPress={() => open('sites', 16)}
-                sub={state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut distracting sites'} />
-            </Rise>
-            <Rise delay={300}>
-              <FocusRow U={U} tall={tall} name="Limited apps" icon={<AppsIcon size={42 * U} />} onPress={() => open('apps', 16)}
-                sub={state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps'} />
-            </Rise>
-          </View>
-        )}
+    <View style={{ flex: 1, backgroundColor: '#E4F8FE' }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {wide > 0 && <FocusDesign width={wide} streak={stats(state.log, null).streak} onBell={() => goTo(17)}
+          onOpen={(k) => (k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
+        {/* Blocking and apps sit below the design's page */}
+        <View style={{ paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>
+          <PauseCard U={U} tall={tall} onPress={() => open('pause', 16)} />
+          <FocusRow U={U} tall={tall} name="Blocked websites" icon={<WebIcon size={42 * U} />} onPress={() => open('sites', 16)}
+            sub={state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut distracting sites'} />
+          <FocusRow U={U} tall={tall} name="Limited apps" icon={<AppsIcon size={42 * U} />} onPress={() => open('apps', 16)}
+            sub={state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps'} />
+        </View>
       </ScrollView>
     </View>
   );
@@ -70,7 +64,6 @@ export const ScreenFocusTool: React.FC = () => {
 
 const card = { backgroundColor: '#FFFFFF', borderRadius: 24, borderWidth: 2, borderColor: '#E8F3F5', boxShadow: '0px 8px 20px rgba(20,150,170,0.10)' } as const;
 const s = StyleSheet.create({
-  header: { paddingHorizontal: 20, backgroundColor: '#EFFBFE' },
   face: { borderRadius: 32, alignItems: 'center', paddingVertical: 24, gap: 6 },
   clock: { color: '#FFFFFF', fontSize: 52, fontWeight: '900' },
   about: { color: '#35436C', fontSize: 15.5, lineHeight: 23, fontWeight: '600', textAlign: 'center' },

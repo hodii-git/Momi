@@ -484,3 +484,4 @@ Build the suggestion only after the owner agrees.
 | 2026-12-31 | P7-05 (owner) | Focus: fixed header with back chevron and title like other pages, wordmark removed, tab icon is the design's lotus tinted |
 | 2026-12-31 | P7-05 (owner) | Tab underline removed. Pause blocking, blocked websites and limited apps are now the same white card as the four tools, with 3D icons; gradient cards and headings gone |
 | 2026-12-31 | UI (owner) | Limited apps screen also sets time per app and the daily total (Time limits screen kept); badges and streak are three across; celebration screen is plain white |
+| 2026-12-31 | P7-05 | Owner: Focus tab cloned from the new design (`src/components/FocusDesign.tsx`, art in `assets/focus-design.webp` and `zen-*.webp`), settings button replaced by the bell, animals breathe, tab bar matches the design. Pause, blocked websites and limited apps stay below. Tested: `tsc`, web preview compared with the design; not on a phone |
