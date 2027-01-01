@@ -384,6 +384,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2027-01-01 | P7-05 | Owner: the Screen time tab icon is a phone; the Screen time card is the Meditation card’s own picture with the lotus taken out and Momi on her phone in its place | `tsc`; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 | Owner: tabs keep their places. **Screen time** (hourglass) is first; **Home** keeps the lotus in the middle. The first card reads “Screen time”. This replaces the row below on icons and order | `tsc`; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 | Owner: the Focus tab is now **Home** (house icon, opens first; screen 29, `src/screens/Home.tsx`). The old Home is the **Screen time** tab (hourglass icon; screen 5), in the middle. Older rows that say “Focus tab” mean today’s Home | `tsc`, app tests; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 | Owner: a Doomscrolling card, same design, first on the Focus tab; it opens Home, where the screen time is | `tsc`; tap and look seen in a browser, not on a phone |
