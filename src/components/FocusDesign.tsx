@@ -1,6 +1,6 @@
 /**
  * The top of the Focus page, measured from the owner's design. Every number is in the design's own pixels
- * (677 wide); `k` turns them into screen units. The bear sits above four tall cards.
+ * (677 wide); `k` turns them into screen units. The bear sits above the four cards.
  */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, View } from 'react-native';
@@ -15,15 +15,15 @@ const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type FocusCard = 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
-/** The four cards, two by two. Each picture breathes at its own pace; `w` by `h` is its shape. */
+/** The four cards, one under another. Each picture breathes at its own pace; `w` by `h` is its shape. */
 const CARDS: { key: FocusCard; name: string; about: string; art: number; w: number; h: number; ms: number }[] = [
   { key: 'meditation', name: 'Meditation', about: 'Calm your mind with guided sessions.', art: require('../../assets/card-lotus.webp'), w: 448, h: 256, ms: 3100 },
   { key: 'pomodoro', name: 'Pomodoro', about: 'Work in focused cycles, take smart breaks.', art: require('../../assets/card-tomato.webp'), w: 448, h: 274, ms: 2300 },
-  { key: 'monk', name: 'Monk Mode', about: 'Block distractions and go deep.', art: require('../../assets/card-panda.webp'), w: 448, h: 282, ms: 2800 },
-  { key: 'goals', name: 'Focus Goals', about: 'Set goals and build discipline.', art: require('../../assets/card-lion.webp'), w: 448, h: 242, ms: 2500 },
+  { key: 'monk', name: 'Monk Mode', about: 'Block distractions and go deep. No interruptions.', art: require('../../assets/card-panda.webp'), w: 448, h: 282, ms: 2800 },
+  { key: 'goals', name: 'Focus Goals', about: 'Set goals, track progress and build discipline.', art: require('../../assets/card-lion.webp'), w: 448, h: 242, ms: 2500 },
 ];
 /** The room each picture is fitted into, in the design's pixels. */
-const ART = { w: 300, h: 200 };
+const ART = { w: 262, h: 190 };
 
 const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
 
@@ -56,18 +56,20 @@ export function FocusDesign({ width, streak, onOpen }: { width: number; streak: 
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
         </View>
       </View>
-      <View style={{ width, flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 20 * k, paddingTop: 6 * k, paddingBottom: 14 * k, gap: 18 * k }}>
+      <View style={{ width, alignItems: 'center', paddingTop: 6 * k, paddingBottom: 14 * k, gap: 20 * k }}>
         {CARDS.map((c) => {
           const fit = Math.min(ART.w / c.w, ART.h / c.h) * k;
           return (
             <Press key={c.key} accessibilityLabel={c.name} onPress={() => onOpen(c.key)}
-              style={{ width: 309 * k, height: 420 * k, borderRadius: 40 * k, overflow: 'hidden', borderWidth: 3 * k, borderColor: '#FFFFFF', boxShadow: '0px 6px 18px rgba(60,150,200,0.14)' }}>
-              <LinearGradient colors={['#EFFBFF', '#E1F8FD', '#C3F1F8']} style={{ flex: 1, alignItems: 'center', paddingTop: 18 * k, paddingHorizontal: 16 * k }}>
-                <View style={{ height: ART.h * k, justifyContent: 'flex-end' }}>
+              style={{ width: 580 * k, height: 310 * k, borderRadius: 40 * k, overflow: 'hidden', borderWidth: 3 * k, borderColor: '#FFFFFF', boxShadow: '0px 6px 18px rgba(60,150,200,0.14)' }}>
+              <LinearGradient colors={['#EFFBFF', '#E1F8FD', '#C3F1F8']} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', paddingLeft: 10 * k, paddingRight: 18 * k, gap: 12 * k }}>
+                <View style={{ width: ART.w * k, alignItems: 'center' }}>
                   <Breathing art={c.art} ms={c.ms} style={{ width: c.w * fit, height: c.h * fit }} />
                 </View>
-                <Text numberOfLines={1} style={{ marginTop: 18 * k, fontSize: 37 * k, lineHeight: 46 * k, fontWeight: '800', color: '#0B1E5B', textAlign: 'center' }}>{c.name}</Text>
-                <Text style={{ marginTop: 6 * k, fontSize: 23 * k, lineHeight: 30 * k, fontWeight: '600', color: '#33528F', textAlign: 'center' }}>{c.about}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 38 * k, lineHeight: 48 * k, fontWeight: '800', color: '#0B1E5B' }}>{c.name}</Text>
+                  <Text style={{ marginTop: 6 * k, fontSize: 22 * k, lineHeight: 30 * k, fontWeight: '600', color: '#33528F' }}>{c.about}</Text>
+                </View>
               </LinearGradient>
             </Press>
           );
