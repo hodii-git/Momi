@@ -11,34 +11,39 @@ import { Press } from './Motion';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
-const TOP = 421.6, TALL = 1345 + 58;
+const TOP = 421.6;
+/** Each card: its top and height, and where its words are centred down it. The picture holds all four. */
+const LEFT = 33.5, ACROSS = 610, ROWS = [[434, 285.2], [739.2, 287.1], [1046.3, 295.2], [1361.5, 260.1]] as const;
+const PICTURE = 1187.6, TALL = TOP + 12.4 + PICTURE + 24;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type FocusCard = 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
-/** [words, left, vertical centre, size, weight, colour], measured from the design. */
+/** [words, card, offset from the card's middle, size, weight, colour] */
 const WORDS: [string, number, number, number, '600' | '700' | '800', string][] = [
-  ['Meditation', 313, 506, 37.1, '800', '#0B1E5B'],
-  ['Calm your mind with', 314, 543, 20.3, '600', '#33528F'],
-  ['guided sessions.', 314, 569, 19.8, '600', '#33528F'],
-  ['Pomodoro', 314, 748, 38.8, '800', '#0B1E5B'],
-  ['Work in focused cycles,', 315, 789, 20.2, '600', '#33528F'],
-  ['take smart breaks.', 315, 815, 19.4, '600', '#33528F'],
-  ['Monk Mode', 319, 998, 36.8, '800', '#0B1E5B'],
-  ['Block distractions and', 319, 1038, 20.2, '600', '#33528F'],
-  ['go deep. No interruptions.', 319, 1064, 19.2, '600', '#33528F'],
-  ['Focus Goals', 316, 1249, 36.2, '800', '#0B1E5B'],
-  ['Set goals, track progress', 317, 1285, 19.5, '600', '#33528F'],
-  ['and build discipline.', 317, 1310, 17.4, '600', '#33528F'],
+  ['Meditation', 0, -38, 37.1, '800', '#0B1E5B'],
+  ['Calm your mind with', 0, 2, 20.3, '600', '#33528F'],
+  ['guided sessions.', 0, 29, 19.8, '600', '#33528F'],
+  ['Pomodoro', 1, -38, 38.8, '800', '#0B1E5B'],
+  ['Work in focused cycles,', 1, 2, 20.2, '600', '#33528F'],
+  ['take smart breaks.', 1, 29, 19.4, '600', '#33528F'],
+  ['Monk Mode', 2, -38, 36.8, '800', '#0B1E5B'],
+  ['Block distractions and', 2, 2, 20.2, '600', '#33528F'],
+  ['go deep. No interruptions.', 2, 29, 19.2, '600', '#33528F'],
+  ['Focus Goals', 3, -38, 36.2, '800', '#0B1E5B'],
+  ['Set goals, track progress', 3, 2, 19.5, '600', '#33528F'],
+  ['and build discipline.', 3, 29, 17.4, '600', '#33528F'],
 ];
-const CARDS: [FocusCard, string, number, number][] = [['meditation', 'Meditation', 435, 226], ['pomodoro', 'Pomodoro', 682, 226], ['monk', 'Monk Mode', 932, 232], ['goals', 'Focus Goals', 1185, 210]];
+/** Where the words start, and the room they have. */
+const WORDS_X = 380, WORDS_WIDE = LEFT + ACROSS - WORDS_X - 10;
+const CARDS: [FocusCard, string][] = [['meditation', 'Meditation'], ['pomodoro', 'Pomodoro'], ['monk', 'Monk Mode'], ['goals', 'Focus Goals']];
 /** The art that breathes: where it sits, and how long one breath takes. */
 const ALIVE = [
-  { art: require('../../assets/zen-lotus.webp'), x: 40, y: 456, w: 240, h: 148, ms: 3100 },
-  { art: require('../../assets/zen-tomato.webp'), x: 50, y: 682, w: 214, h: 182, ms: 2300 },
-  { art: require('../../assets/zen-panda.webp'), x: 40, y: 930, w: 234, h: 192, ms: 2800 },
-  { art: require('../../assets/zen-lion.webp'), x: 26, y: 1180, w: 182, h: 176, ms: 2500 },
+  { art: require('../../assets/zen-lotus.webp'), x: 64.8, y: 462.1, w: 300, h: 185, ms: 3100 },
+  { art: require('../../assets/zen-tomato.webp'), x: 77.2, y: 741.0, w: 267.5, h: 227.5, ms: 2300 },
+  { art: require('../../assets/zen-panda.webp'), x: 64.8, y: 1046.3, w: 292.5, h: 240, ms: 2800 },
+  { art: require('../../assets/zen-lion.webp'), x: 47.2, y: 1354.2, w: 227.5, h: 220, ms: 2500 },
 ];
 
 const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
@@ -76,14 +81,14 @@ export function FocusDesign({ width, streak, onOpen }: { width: number; streak: 
         </View>
       </View>
       <View style={{ width, height: (TALL - TOP) * k }}>
-        <Image source={require('../../assets/focus-cards.webp')} style={{ width, height: (TALL - TOP) * k }} resizeMode="stretch" />
+        <Image source={require('../../assets/focus-cards.webp')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: PICTURE * k }} resizeMode="stretch" />
         {ALIVE.map((a) => <Breathing key={a.x + '-' + a.y} a={a} k={k} />)}
-        {WORDS.map(([text, x, y, size, weight, color]) => (
-          <Text key={text} numberOfLines={1} pointerEvents="none"
-            style={{ position: 'absolute', left: x * k, top: (y - TOP) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
+        {WORDS.map(([text, card, off, size, weight, color]) => (
+          <Text key={text} numberOfLines={1} adjustsFontSizeToFit pointerEvents="none"
+            style={{ position: 'absolute', left: WORDS_X * k, width: WORDS_WIDE * k, top: (ROWS[card][0] + ROWS[card][1] / 2 + off - TOP) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
         ))}
-        {CARDS.map(([key, name, y, h]) => (
-          <Press key={key} accessibilityLabel={name} onPress={() => onOpen(key)} style={{ position: 'absolute', left: 16 * k, width: 646 * k, top: (y - TOP) * k, height: h * k, borderRadius: 36 * k }} />
+        {CARDS.map(([key, name], i) => (
+          <Press key={key} accessibilityLabel={name} onPress={() => onOpen(key)} style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: (ROWS[i][0] - TOP) * k, height: ROWS[i][1] * k, borderRadius: 36 * k }} />
         ))}
       </View>
     </View>
