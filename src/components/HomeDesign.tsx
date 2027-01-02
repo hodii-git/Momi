@@ -142,7 +142,7 @@ export function HomeDesign({ width, streak, used, left: remaining, friend, onOpe
       {/* Screen time comes first: the same card, with the owner's phone-and-clock picture. It opens Screen time */}
       <View style={{ width, height: (ROWS[0][1] + 20) * k, paddingTop: (ROWS[0][0] - TOP) * k }}>
         <Card width={width} title="Screen time" sub={['See your screen time', 'and stop the scroll.']} onPress={() => onOpen('screen')}
-          art={require('../../assets/card-screen-art.webp')} size={[257, 221]} />
+          art={require('../../assets/card-screen-art.webp')} size={[154, 194]} floor={227} plain />
       </View>
       <View style={{ width, height: (TALL - TOP) * k }}>
         <Image source={require('../../assets/focus-cards.webp')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: PICTURE * k }} resizeMode="stretch" />

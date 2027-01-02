@@ -510,3 +510,4 @@ Build the suggestion only after the owner agrees.
 | 2027-01-02 | Home (owner) | Taller streak pill with two more beside it: time left (red when over the limit) and time spent today | Seen in a browser preview with sample usage. Not run on a phone |
 | 2027-01-02 | Home (owner) | A live sitting friend tops Home: panda first, the next one each time the app is opened or brought back (`SITTERS`), replacing the fixed bear | Type check; first and second opening seen in a browser preview. Not run on a phone |
 | 2027-01-02 | Home (owner) | Pause blocking, Blocked websites and Limited apps use the owner's new icons on a plain card (`card-plain.webp`), with no clouds or leaves | Seen in a browser preview. Not run on a phone |
+| 2027-01-02 | Home (owner) | Phone icon on the Screen time card, the owner's four app tiles on Limited apps, and the pause card's play triangle in the ring's teal | Type check; seen in a browser preview. Not run on a phone |

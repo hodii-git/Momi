@@ -61,7 +61,7 @@ export const ScreenHome: React.FC = () => {
               art={require('../../assets/card-sites-art.webp')} size={[188, 191]} floor={226} plain />
             <Card width={wide} title="Limited apps" onPress={() => open('apps', 16)}
               sub={[state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps']}
-              art={require('../../assets/card-apps-art.webp')} size={[154, 194]} floor={227} plain />
+              art={require('../../assets/card-apps-art.webp')} size={[190, 186]} floor={223} plain />
           </View>
         )}
       </ScrollView>
