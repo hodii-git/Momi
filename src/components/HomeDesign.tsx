@@ -48,6 +48,24 @@ const ALIVE = [
 
 const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
 
+/** The pale bubbles behind the bear, where the earlier page had them: [x, y, radius, strength, one drift in ms] */
+const BUBBLES = [[7, 224, 57, 0.34, 3800], [52, 167, 16, 0.18, 2700], [611, 146, 52, 0.16, 4300], [670, 243, 38, 0.22, 3300]] as const;
+
+/** Floats slowly up and back down. */
+function Bubble({ b: [x, y, r, opacity, ms], k }: { b: (typeof BUBBLES)[number]; k: number }) {
+  const t = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    const to = (toValue: number) => Animated.timing(t, { toValue, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
+    const loop = Animated.loop(Animated.sequence([to(1), to(0)]));
+    loop.start();
+    return () => loop.stop();
+  }, []);
+  return (
+    <Animated.View pointerEvents="none"
+      style={{ position: 'absolute', left: (x - r) * k, top: (y - r) * k, width: 2 * r * k, height: 2 * r * k, borderRadius: r * k, backgroundColor: '#7FE3EC', opacity, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [9 * k, -9 * k] }) }] }} />
+  );
+}
+
 /** Swells a little from its seat and settles, never smaller than the picture under it. */
 function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
   const t = useRef(new Animated.Value(0)).current;
@@ -71,6 +89,7 @@ export function HomeDesign({ width, streak, onOpen }: { width: number; streak: n
   return (
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
+        {BUBBLES.map((b) => <Bubble key={b[0]} b={b} k={k} />)}
         <View style={{ position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k }}>
           <Image source={require('../../assets/focus-hero.webp')} style={{ width: '100%', height: '100%' }} resizeMode="stretch" />
           <Breathing a={bear} k={k * BIG} />
