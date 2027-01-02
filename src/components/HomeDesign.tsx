@@ -8,7 +8,6 @@ import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press } from './Motion';
-import { Momi } from './Momi';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
@@ -81,13 +80,11 @@ export function HomeDesign({ width, streak, onOpen }: { width: number; streak: n
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
         </View>
       </View>
-      {/* Screen time comes first: the same card, with Momi lost in her phone. It opens Screen time */}
+      {/* Screen time comes first: the same card, with the owner's phone-and-clock picture. It opens Screen time */}
       <View style={{ width, height: (ROWS[0][1] + 20) * k }}>
         <Press accessibilityLabel="Screen time" onPress={() => onOpen('screen')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: ROWS[0][1] * k }}>
           <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: ROWS[0][1] * k }} resizeMode="stretch" />
-          <View style={{ position: 'absolute', left: 50 * k, bottom: 24 * k }}>
-            <Momi size={250 * k} mood="bored" />
-          </View>
+          <Breathing a={{ art: require('../../assets/card-screen-art.webp'), x: 26, y: TOP + 22, w: 282, h: 242, ms: 2900 }} k={k} />
           {([['Screen time', -38, 37, '800', '#0B1E5B'], ['See your screen time', 2, 20.2, '600', '#33528F'], ['and stop the scroll.', 29, 19.6, '600', '#33528F']] as const).map(([text, off, size, weight, color]) => (
             <Text key={text} numberOfLines={1} adjustsFontSizeToFit
               style={{ position: 'absolute', left: (WORDS_X - LEFT) * k, width: WORDS_WIDE * k, top: (ROWS[0][1] / 2 + off) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>

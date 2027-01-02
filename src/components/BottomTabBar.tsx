@@ -14,7 +14,7 @@ import { ScreenId } from '../types';
 
 const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.ReactNode }[] = [
   /** The screen time page, which used to be Home. */
-  { label: 'Screen time', screen: 5, icon: (c) => <Ionicons name="phone-portrait" size={22} color={c ? COLORS.teal : '#4A6699'} /> },
+  { label: 'Screen time', screen: 5, icon: (c) => <Ionicons name="phone-portrait" size={22} style={{ transform: [{ rotate: '-20deg' }] }} color={c ? COLORS.teal : '#4A6699'} /> },
   {
     label: 'Community',
     screen: 10,
