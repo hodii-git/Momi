@@ -9,6 +9,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press } from './Motion';
 import { Momi } from './Momi';
+import type { Mood } from './Momi';
+import { fmtMins } from '../context/MomiContext';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
@@ -109,23 +111,33 @@ export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, 
   );
 }
 
-export function HomeDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: HomeCard) => void }) {
+export function HomeDesign({ width, streak, used, left, mood, onOpen }: { width: number; streak: number; used: string; left: number; mood: Mood; onOpen: (card: HomeCard) => void }) {
   const k = width / WIDE;
-  const left = (WIDE - SCENE.w * BIG) / 2;
+  const over = left <= 0;
+  const sceneLeft = (WIDE - SCENE.w * BIG) / 2;
   const breath = useBreath(2600);
-  const scene = { position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k } as const;
+  const scene = { position: 'absolute', left: sceneLeft * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k } as const;
   return (
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
         {BUBBLES.map((b) => <Bubble key={b[0]} b={b} k={k} />)}
         <Image source={require('../../assets/home-hero.webp')} style={scene} resizeMode="stretch" />
         <Animated.View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: MOMI_TOP * k, ...breath }}>
-          <Momi mood="welcome" size={(MOMI_WIDE / 1.2) * k} />
+          <Momi mood={mood} size={(MOMI_WIDE / 1.2) * k} />
         </Animated.View>
         <Image source={require('../../assets/home-cloud.webp')} style={scene} resizeMode="stretch" />
-        <View style={{ position: 'absolute', alignSelf: 'center', top: PILL_TOP * k, height: 52 * k, paddingHorizontal: 26 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
-          <Ionicons name="flame" size={28 * k} color="#FF8A1F" />
-          <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
+        {/* Three pills: the streak, screen time today, and how much of the day's limit is left (red once it is gone) */}
+        <View style={{ position: 'absolute', left: 0, right: 0, top: PILL_TOP * k, flexDirection: 'row', justifyContent: 'center', gap: 12 * k }}>
+          {[
+            ['flame', '#FF8A1F', `${streak} day streak`, '#0A8FA6'],
+            ['phone-portrait', '#0A8FA6', used, '#0A8FA6'],
+            [over ? 'alert-circle' : 'hourglass', over ? '#E5484D' : '#0A8FA6', over ? `${fmtMins(-left)} over` : `${fmtMins(left)} left`, over ? '#D6393E' : '#0A8FA6'],
+          ].map(([icon, tint, text, color]) => (
+            <View key={icon as string} style={{ height: 52 * k, paddingHorizontal: 18 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(60,150,200,0.18)' }}>
+              <Ionicons name={icon as any} size={26 * k} color={tint as string} />
+              <Text style={{ fontSize: 20 * k, lineHeight: 27 * k, fontWeight: '700', color: color as string }}>{text as string}</Text>
+            </View>
+          ))}
         </View>
       </View>
       {/* Screen time comes first: the same card, with the owner's phone-and-clock picture. It opens Screen time */}

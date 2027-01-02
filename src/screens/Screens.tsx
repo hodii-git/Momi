@@ -6,6 +6,7 @@ import { Text, TextInput } from '../components/Text';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { Press, AnimatedBars, Rise } from '../components/Motion';
 import { useUsage, knownId, minutesOf } from '../usage';
+import { useToday, todayMood } from '../today';
 import { shareInvite } from '../api';
 import { won, stats, keyAgo } from '../history';
 import { WeekDots } from '../components/Habits';
@@ -51,14 +52,6 @@ export function useWeek() {
   const totals = days.map((d) => state.apps.reduce((n, a) => n + minutesOf(d, a.pkg), 0));
   const under = [0, 1, 2, 3, 4, 5, 6].filter((ago) => won(state.log[keyAgo(ago)], null)).length;
   return { days, totals, streak: stats(state.log, null).streak, under };
-}
-
-function useToday() {
-  const { state } = useMomi();
-  const days = useUsage();
-  const rows = state.apps.map((a) => ({ ...a, minutes: minutesOf(days[0], a.pkg) }));
-  const used = rows.reduce((n, r) => n + r.minutes, 0);
-  return { rows, used, limit: state.dailyLimitMinutes, left: state.dailyLimitMinutes - used };
 }
 
 export const Screen1Welcome: React.FC = () => {
@@ -301,7 +294,7 @@ export const ScreenTime: React.FC = () => {
         </Svg>
         <Rise delay={80}>
           <Press onPress={() => setNudge((n) => n + 1)}>
-            <Momi size={over ? 244 : 276} mood={state.pausedUntil > Date.now() ? 'wink' : over ? 'toomuch' : used > limit * 0.75 ? 'bored' : used < limit * 0.35 ? 'welcome' : 'idle'} />
+            <Momi size={over ? 244 : 276} mood={todayMood(used, limit, state.pausedUntil > Date.now())} />
           </Press>
         </Rise>
         <Orb style={{ left: 0 }} top="⭐" value={`Lv ${level}`} label={`${xp % 100}/100 XP`} colors={['#8B7CFF', '#5B4BE0']} onPress={week} />
