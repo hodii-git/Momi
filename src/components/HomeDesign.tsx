@@ -50,7 +50,8 @@ const ALIVE = [
 ];
 
 /** Momi's drawing area: how wide it is, and where its top sits, in the design's pixels. */
-const MOMI_WIDE = 610, MOMI_TOP = -82;
+/** Momi's width, and where her top sits so her feet stay on the cloud (her box is 660/760 as tall as wide) */
+const MOMI_WIDE = 540, MOMI_TOP = -82 + (610 - 540) * (660 / 760);
 
 /** The pale bubbles behind the bear, where the earlier page had them: [x, y, radius, strength, one drift in ms] */
 const BUBBLES = [[7, 224, 57, 0.34, 3800], [52, 167, 16, 0.18, 2700], [611, 146, 52, 0.16, 4300], [670, 243, 38, 0.22, 3300]] as const;
@@ -126,14 +127,14 @@ export function HomeDesign({ width, streak, used, left, mood, onOpen }: { width:
           <Momi mood={mood} size={(MOMI_WIDE / 1.2) * k} />
         </Animated.View>
         <Image source={require('../../assets/home-cloud.webp')} style={scene} resizeMode="stretch" />
-        {/* Three pills: the streak, screen time today, and how much of the day's limit is left (red once it is gone) */}
+        {/* Three pills: screen time today, the streak in the middle, and how much of the day's limit is left (red once it is gone) */}
         <View style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: PILL_TOP * k, flexDirection: 'row', gap: 12 * k }}>
           {[
-            ['flame', '#FF8A1F', `${streak} day streak`, '#0A8FA6'],
             ['phone-portrait', '#0A8FA6', used, '#0A8FA6'],
+            ['flame', '#FF8A1F', `${streak} day streak`, '#0A8FA6'],
             [over ? 'alert-circle' : 'hourglass', over ? '#E5484D' : '#0A8FA6', over ? `${fmtMins(-left)} over` : `${fmtMins(left)} left`, over ? '#D6393E' : '#0A8FA6'],
           ].map(([icon, tint, text, color]) => (
-            <View key={icon as string} style={{ flex: 1, height: 52 * k, paddingHorizontal: 12 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(60,150,200,0.18)' }}>
+            <View key={icon as string} style={{ flex: 1, height: 52 * k, paddingHorizontal: 12 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, backgroundColor: 'rgba(255,255,255,0.66)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', boxShadow: '0px 3px 10px rgba(60,150,200,0.14)' }}>
               <Ionicons name={icon as any} size={26 * k} color={tint as string} />
               <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, fontSize: 20 * k, lineHeight: 27 * k, fontWeight: '700', color: color as string }}>{text as string}</Text>
             </View>
