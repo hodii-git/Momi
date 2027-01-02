@@ -120,16 +120,13 @@ export function HomeDesign({ width, streak, used, left: remaining, onOpen }: { w
         {/* Three pills: time left (or over) on the left, the streak in the middle, time spent on the right */}
         <View style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: PILL_TOP * k, flexDirection: 'row', gap: 12 * k }}>
           {([
-            remaining < 0 ? (['alert-circle', '#E5484D', short(-remaining), 'over limit'] as const) : (['hourglass', '#0A8FA6', short(remaining), 'left'] as const),
-            ['flame', '#FF8A1F', `${streak}`, 'Day Streak'],
-            ['phone-portrait', '#0A8FA6', short(used), 'spent'],
-          ] as const).map(([icon, tint, value, label]) => (
-            <View key={icon} style={{ flex: 1, height: PILL_TALL * k, borderRadius: PILL_TALL / 2 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 * k, paddingHorizontal: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
-              <Ionicons name={icon} size={32 * k} color={tint} />
-              <View style={{ flexShrink: 1 }}>
-                <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 25 * k, lineHeight: 31 * k, fontWeight: '800', color: icon === 'alert-circle' ? '#D6393E' : '#0A8FA6' }}>{value}</Text>
-                <Text numberOfLines={1} style={{ fontSize: 17 * k, lineHeight: 22 * k, fontWeight: '600', color: '#33528F' }}>{label}</Text>
-              </View>
+            remaining < 0 ? (['alert-circle', '#E5484D', `${short(-remaining)} over`] as const) : (['hourglass', '#0A8FA6', `${short(remaining)} left`] as const),
+            ['flame', '#FF8A1F', `${streak} Day Streak`],
+            ['phone-portrait', '#0A8FA6', short(used)],
+          ] as const).map(([icon, tint, text]) => (
+            <View key={icon} style={{ flex: icon === 'flame' ? undefined : 1, height: PILL_TALL * k, paddingHorizontal: (icon === 'flame' ? 26 : 10) * k, borderRadius: PILL_TALL / 2 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
+              <Ionicons name={icon} size={28 * k} color={tint} />
+              <Text numberOfLines={1} style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: icon === 'alert-circle' ? '#D6393E' : '#0A8FA6' }}>{text}</Text>
             </View>
           ))}
         </View>
