@@ -1,13 +1,15 @@
 /**
  * The Focus page, laid over the owner's design. Every number is in the design's own pixels (677 wide); `k` turns
  * them into screen units. The picture holds the art with the words taken out, and the words are drawn live.
- * The bear stands on its own above the cards, centred and enlarged.
+ * A friend sits above the cards, a different one each time the app is opened.
  */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press } from './Motion';
+import { Momi } from './Momi';
+import type { FriendId } from './avatars';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
@@ -46,7 +48,8 @@ const ALIVE = [
   { art: require('../../assets/zen-lion.webp'), x: 28.0, y: 1278.4, w: 207.5, h: 200.6, ms: 2500 },
 ];
 
-const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
+/** The sitting friend's drawing area: how wide it is, and where its top sits, in the design's pixels. */
+const FRIEND_WIDE = 570, FRIEND_TOP = -63;
 
 /** The pale bubbles behind the bear, where the earlier page had them: [x, y, radius, strength, one drift in ms] */
 const BUBBLES = [[7, 224, 57, 0.34, 3800], [52, 167, 16, 0.18, 2700], [611, 146, 52, 0.16, 4300], [670, 243, 38, 0.22, 3300]] as const;
@@ -66,18 +69,24 @@ function Bubble({ b: [x, y, r, opacity, ms], k }: { b: (typeof BUBBLES)[number];
   );
 }
 
-/** Swells a little from its seat and settles, never smaller than the picture under it. */
-function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
+/** One slow breath, over and over: swells a little from its seat and settles. */
+function useBreath(ms: number) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const to = (toValue: number) => Animated.timing(t, { toValue, duration: a.ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
+    const to = (toValue: number) => Animated.timing(t, { toValue, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
     const loop = Animated.loop(Animated.sequence([to(1), to(0)]));
     loop.start();
     return () => loop.stop();
   }, []);
+  return { transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] };
+}
+
+/** A picture that breathes, never smaller than the one under it. */
+function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
+  const breath = useBreath(a.ms);
   return (
     <Animated.Image source={a.art} pointerEvents="none" resizeMode="stretch"
-      style={{ position: 'absolute', left: a.x * k, top: (a.y - TOP) * k, width: a.w * k, height: a.h * k, transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }} />
+      style={{ position: 'absolute', left: a.x * k, top: (a.y - TOP) * k, width: a.w * k, height: a.h * k, ...breath }} />
   );
 }
 
@@ -104,19 +113,18 @@ export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, 
 /** 6m, 5h, 5h 10m */
 const short = (m: number) => (m < 60 ? `${m}m` : m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`);
 
-export function HomeDesign({ width, streak, used, left: remaining, onOpen }: { width: number; streak: number; used: number; left: number; onOpen: (card: HomeCard) => void }) {
+export function HomeDesign({ width, streak, used, left: remaining, friend, onOpen }: { width: number; streak: number; used: number; left: number; friend: FriendId; onOpen: (card: HomeCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
-  // The bear is drawn in its own box, in the design's pixels, then the box is enlarged to sit in the middle
-  const bear = { ...BEAR, x: BEAR.x - SCENE.x, y: TOP + BEAR.y - SCENE.y };
+  const breath = useBreath(2600);
   return (
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
         {BUBBLES.map((b) => <Bubble key={b[0]} b={b} k={k} />)}
-        <View style={{ position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k }}>
-          <Image source={require('../../assets/focus-hero.webp')} style={{ width: '100%', height: '100%' }} resizeMode="stretch" />
-          <Breathing a={bear} k={k * BIG} />
-        </View>
+        <Image source={require('../../assets/home-hero.webp')} style={{ position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k }} resizeMode="stretch" />
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: FRIEND_TOP * k, ...breath }}>
+          <Momi mood={friend} size={(FRIEND_WIDE / 1.2) * k} />
+        </Animated.View>
         {/* Three pills: time left (or over) on the left, the streak in the middle, time spent on the right */}
         <View style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: PILL_TOP * k, flexDirection: 'row', gap: 12 * k }}>
           {([

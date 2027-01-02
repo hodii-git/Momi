@@ -6,6 +6,7 @@ import { Text } from '../components/Text';
 import { Header, Bell } from '../components/Header';
 import { HomeDesign, Card } from '../components/HomeDesign';
 import { stats } from '../history';
+import { SITTERS } from '../components/avatars';
 import { useUsage, minutesOf } from '../usage';
 import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
@@ -48,7 +49,7 @@ export const ScreenHome: React.FC = () => {
       } /></View>
       <Fade edge="top" color={PAGE_TOP} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6 }}>
-        {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak} used={used} left={state.dailyLimitMinutes - used}
+        {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak} used={used} left={state.dailyLimitMinutes - used} friend={SITTERS[state.opens % SITTERS.length]}
           onOpen={(k) => (k === 'screen' ? goTo(5) : k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         {/* Blocking and apps sit below the design's page, on the same cards as the ones above */}
         {wide > 0 && (

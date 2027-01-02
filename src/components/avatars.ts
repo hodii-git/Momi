@@ -29,5 +29,8 @@ export const FRIEND_PICTURES: FriendId[] = FRIENDS.map((f) => f.id).filter((id) 
 /** A new install starts with one of the animated friends, chosen at random. Anyone can change it in Edit profile. */
 export const randomFriend = (): FriendId => FRIEND_PICTURES[Math.floor(Math.random() * FRIEND_PICTURES.length)];
 
+/** The friends drawn sitting down. Home shows one, the next each time the app is opened, starting with the panda. */
+export const SITTERS: FriendId[] = ['panda', 'bear', 'lion', 'monkey', 'hippo', 'polarBear', 'owl', 'fox'];
+
 export const isFriend = (id: string) => (FRIEND_PICTURES as string[]).includes(id);
 export const picture = (id: string): Avatar => (isFriend(id) || (PICTURES as string[]).includes(id) ? (id as Avatar) : 'idle');

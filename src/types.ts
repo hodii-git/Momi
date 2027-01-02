@@ -29,6 +29,8 @@ export interface AppState {
   watching: boolean;
   relationship: RelationshipType;
   featuredCrewId: string;
+  /** How many times the app has been opened; picks the friend sitting on Home */
+  opens: number;
   answers: Record<string, any>;
   question: number;
   /** The app whose own progress page is open; empty for all apps */

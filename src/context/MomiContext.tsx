@@ -58,6 +58,7 @@ const initialState: AppState = {
   watching: false,
   relationship: 'Friend',
   featuredCrewId: randomFriend(), // an install that already saved its own choice keeps it (see load below)
+  opens: 0,
   answers: {},
   question: 0,
   focus: '',
@@ -109,6 +110,8 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
         // Reopened within five minutes is the same session: stay put, with Back intact. Later, start at the top.
         const same = Date.now() - (saved.lastActive || 0) < 5 * 60000;
         const next = { ...prev, ...saved, history: same ? saved.history || [] : [] };
+        // The first opening shows the panda; each one after it, the next friend
+        next.opens = saved.opens === undefined ? 0 : saved.opens + 1;
         // Installs from before invite links had a referee's email instead
         next.invited = saved.invited ?? !!saved.refereeEmail;
         if (next.onboarded && !same) next.screen = 29;
@@ -121,7 +124,13 @@ export const MomiProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => { if (ready) save({ ...state, lastActive: Date.now() }); }, [ready, state]);
   useEffect(() => {
     const touch = () => setState((p) => ({ ...p, lastSeen: Math.max(p.lastSeen, Date.now()) }));
-    const sub = NativeState.addEventListener('change', touch);
+    // Coming back from the background counts as opening the app
+    let away = false;
+    const sub = NativeState.addEventListener('change', (to) => {
+      touch();
+      if (to === 'background') away = true;
+      else if (to === 'active' && away) { away = false; setState((p) => ({ ...p, opens: p.opens + 1 })); }
+    });
     const timer = setInterval(touch, 60000);
     return () => { sub.remove(); clearInterval(timer); };
   }, []);
