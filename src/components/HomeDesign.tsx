@@ -17,7 +17,7 @@ const LEFT = 15.5, ACROSS = 646, ROWS = [[434, 260.1], [714.1, 261.4], [995.5, 2
 const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 20;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
-const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
+const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, PILL_TALL = 88, HERO = PILL_TOP + PILL_TALL + 18;
 export type HomeCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, card, offset from the card's middle, size, weight, colour] */
@@ -101,7 +101,10 @@ export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, 
   );
 }
 
-export function HomeDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: HomeCard) => void }) {
+/** 6m, 5h, 5h 10m */
+const short = (m: number) => (m < 60 ? `${m}m` : m % 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m / 60}h`);
+
+export function HomeDesign({ width, streak, used, left: remaining, onOpen }: { width: number; streak: number; used: number; left: number; onOpen: (card: HomeCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
   // The bear is drawn in its own box, in the design's pixels, then the box is enlarged to sit in the middle
@@ -114,9 +117,21 @@ export function HomeDesign({ width, streak, onOpen }: { width: number; streak: n
           <Image source={require('../../assets/focus-hero.webp')} style={{ width: '100%', height: '100%' }} resizeMode="stretch" />
           <Breathing a={bear} k={k * BIG} />
         </View>
-        <View style={{ position: 'absolute', alignSelf: 'center', top: PILL_TOP * k, height: 52 * k, paddingHorizontal: 26 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
-          <Ionicons name="flame" size={28 * k} color="#FF8A1F" />
-          <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
+        {/* Three pills: time left (or over) on the left, the streak in the middle, time spent on the right */}
+        <View style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: PILL_TOP * k, flexDirection: 'row', gap: 12 * k }}>
+          {([
+            remaining < 0 ? (['alert-circle', '#E5484D', short(-remaining), 'over limit'] as const) : (['hourglass', '#0A8FA6', short(remaining), 'left'] as const),
+            ['flame', '#FF8A1F', `${streak}`, 'Day Streak'],
+            ['phone-portrait', '#0A8FA6', short(used), 'spent'],
+          ] as const).map(([icon, tint, value, label]) => (
+            <View key={icon} style={{ flex: 1, height: PILL_TALL * k, borderRadius: PILL_TALL / 2 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 * k, paddingHorizontal: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
+              <Ionicons name={icon} size={32 * k} color={tint} />
+              <View style={{ flexShrink: 1 }}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={{ fontSize: 25 * k, lineHeight: 31 * k, fontWeight: '800', color: icon === 'alert-circle' ? '#D6393E' : '#0A8FA6' }}>{value}</Text>
+                <Text numberOfLines={1} style={{ fontSize: 17 * k, lineHeight: 22 * k, fontWeight: '600', color: '#33528F' }}>{label}</Text>
+              </View>
+            </View>
+          ))}
         </View>
       </View>
       {/* Screen time comes first: the same card, with the owner's phone-and-clock picture. It opens Screen time */}

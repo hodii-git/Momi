@@ -6,6 +6,7 @@ import { Text } from '../components/Text';
 import { Header, Bell } from '../components/Header';
 import { HomeDesign, Card } from '../components/HomeDesign';
 import { stats } from '../history';
+import { useUsage, minutesOf } from '../usage';
 import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
 import { Fade } from '../components/Fade';
@@ -30,6 +31,9 @@ export const ScreenHome: React.FC = () => {
   const [wide, setWide] = useState(0);
   const k = (wide || width) / 677; // one pixel of the design
   const pause = usePauseWords();
+  // Today's time on the limited apps, as the Screen time page counts it
+  const days = useUsage();
+  const used = state.apps.reduce((n, a) => n + minutesOf(days[0], a.pkg), 0);
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
@@ -44,7 +48,7 @@ export const ScreenHome: React.FC = () => {
       } /></View>
       <Fade edge="top" color={PAGE_TOP} />
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6 }}>
-        {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak}
+        {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak} used={used} left={state.dailyLimitMinutes - used}
           onOpen={(k) => (k === 'screen' ? goTo(5) : k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         {/* Blocking and apps sit below the design's page, on the same cards as the ones above */}
         {wide > 0 && (

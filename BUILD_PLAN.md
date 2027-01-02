@@ -507,3 +507,4 @@ Build the suggestion only after the owner agrees.
 | 2027-01-01 | Tab bar | Owner: undo the curve. Icons as they were in 3dfeb61, flat bar spacing from aef9dd6, running bar separate again. Files: BottomTabBar.tsx, NowBar.tsx | Type check, web screenshot of Home |
 | 2027-01-02 | Home (owner) | Restored the files of `8407960` (live Momi where the bear was) as the newest version; the later Home changes are undone | Seen in a browser preview. Not run on a phone |
 | 2027-01-02 | Home (owner) | The bear is back at the top with its earlier background, bubbles and breathing (as at `8d6e86b`), replacing the live Momi from `2ad69db` | Seen in a browser preview. Not run on a phone |
+| 2027-01-02 | Home (owner) | Taller streak pill with two more beside it: time left (red when over the limit) and time spent today | Seen in a browser preview with sample usage. Not run on a phone |
