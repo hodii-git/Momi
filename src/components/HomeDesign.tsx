@@ -127,15 +127,15 @@ export function HomeDesign({ width, streak, used, left, mood, onOpen }: { width:
         </Animated.View>
         <Image source={require('../../assets/home-cloud.webp')} style={scene} resizeMode="stretch" />
         {/* Three pills: the streak, screen time today, and how much of the day's limit is left (red once it is gone) */}
-        <View style={{ position: 'absolute', left: 0, right: 0, top: PILL_TOP * k, flexDirection: 'row', justifyContent: 'center', gap: 12 * k }}>
+        <View style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: PILL_TOP * k, flexDirection: 'row', gap: 12 * k }}>
           {[
             ['flame', '#FF8A1F', `${streak} day streak`, '#0A8FA6'],
             ['phone-portrait', '#0A8FA6', used, '#0A8FA6'],
             [over ? 'alert-circle' : 'hourglass', over ? '#E5484D' : '#0A8FA6', over ? `${fmtMins(-left)} over` : `${fmtMins(left)} left`, over ? '#D6393E' : '#0A8FA6'],
           ].map(([icon, tint, text, color]) => (
-            <View key={icon as string} style={{ height: 52 * k, paddingHorizontal: 18 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 8 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(60,150,200,0.18)' }}>
+            <View key={icon as string} style={{ flex: 1, height: 52 * k, paddingHorizontal: 12 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(60,150,200,0.18)' }}>
               <Ionicons name={icon as any} size={26 * k} color={tint as string} />
-              <Text style={{ fontSize: 20 * k, lineHeight: 27 * k, fontWeight: '700', color: color as string }}>{text as string}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1, fontSize: 20 * k, lineHeight: 27 * k, fontWeight: '700', color: color as string }}>{text as string}</Text>
             </View>
           ))}
         </View>
