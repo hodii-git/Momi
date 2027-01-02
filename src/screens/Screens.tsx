@@ -1,5 +1,6 @@
 // Plan and rules: BUILD_PLAN.md at the repository root. Read it before changing this file.
 import { PrivacyPage } from '../components/PrivacyPage';
+import { momiFace } from '../momiFace';
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, View, ScrollView, StyleSheet, Image, Modal } from 'react-native';
 import { Text, TextInput } from '../components/Text';
@@ -53,7 +54,7 @@ export function useWeek() {
   return { days, totals, streak: stats(state.log, null).streak, under };
 }
 
-function useToday() {
+export function useToday() {
   const { state } = useMomi();
   const days = useUsage();
   const rows = state.apps.map((a) => ({ ...a, minutes: minutesOf(days[0], a.pkg) }));
@@ -301,7 +302,7 @@ export const ScreenTime: React.FC = () => {
         </Svg>
         <Rise delay={80}>
           <Press onPress={() => setNudge((n) => n + 1)}>
-            <Momi size={over ? 244 : 276} mood={state.pausedUntil > Date.now() ? 'wink' : over ? 'toomuch' : used > limit * 0.75 ? 'bored' : used < limit * 0.35 ? 'welcome' : 'idle'} />
+            <Momi size={over ? 244 : 276} mood={momiFace(used, limit, state.pausedUntil > Date.now())} />
           </Press>
         </Rise>
         <Orb style={{ left: 0 }} top="⭐" value={`Lv ${level}`} label={`${xp % 100}/100 XP`} colors={['#8B7CFF', '#5B4BE0']} onPress={week} />

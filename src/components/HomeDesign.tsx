@@ -8,7 +8,8 @@ import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press } from './Motion';
-import { Momi } from './Momi';
+import { Momi, type Mood } from './Momi';
+import { fmtMins } from '../context/MomiContext';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
@@ -18,7 +19,7 @@ const LEFT = 15.5, ACROSS = 646, ROWS = [[434, 260.1], [714.1, 261.4], [995.5, 2
 const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 20;
 /** The scene Momi sits in, cut from the design, shown this many times its size in the design. */
 const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
-const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
+const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 88;
 export type HomeCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, card, offset from the card's middle, size, weight, colour] */
@@ -48,10 +49,10 @@ const ALIVE = [
 ];
 
 /** Momi's drawing area: how wide it is, and where its top sits, in the design's pixels. */
-const MOMI_WIDE = 610, MOMI_TOP = -82;
+const MOMI_WIDE = 525, MOMI_TOP = -12;
 
-/** The pale bubbles behind the bear, where the earlier page had them: [x, y, radius, strength, one drift in ms] */
-const BUBBLES = [[7, 224, 57, 0.34, 3800], [52, 167, 16, 0.18, 2700], [611, 146, 52, 0.16, 4300], [670, 243, 38, 0.22, 3300]] as const;
+/** Pale lotus bubbles behind Momi: [x, y, radius, strength, one drift in ms] */
+const BUBBLES = [[26, 250, 60, 0.34, 3800], [84, 96, 34, 0.24, 2700], [600, 110, 56, 0.22, 4300], [650, 292, 42, 0.28, 3300]] as const;
 
 /** Floats slowly up and back down. */
 function Bubble({ b: [x, y, r, opacity, ms], k }: { b: (typeof BUBBLES)[number]; k: number }) {
@@ -64,7 +65,10 @@ function Bubble({ b: [x, y, r, opacity, ms], k }: { b: (typeof BUBBLES)[number];
   }, []);
   return (
     <Animated.View pointerEvents="none"
-      style={{ position: 'absolute', left: (x - r) * k, top: (y - r) * k, width: 2 * r * k, height: 2 * r * k, borderRadius: r * k, backgroundColor: '#7FE3EC', opacity, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [9 * k, -9 * k] }) }] }} />
+      style={{ position: 'absolute', left: (x - r) * k, top: (y - r) * k, width: 2 * r * k, height: 2 * r * k, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [9 * k, -9 * k] }) }] }}>
+      <View style={{ position: 'absolute', width: '100%', height: '100%', borderRadius: r * k, backgroundColor: '#7FE3EC', opacity }} />
+      <Image source={require('../../assets/focus-mark.webp')} resizeMode="contain" style={{ position: 'absolute', left: r * 0.35 * k, top: r * 0.35 * k, width: r * 1.3 * k, height: r * 1.3 * k, opacity: 0.45 }} />
+    </Animated.View>
   );
 }
 
@@ -109,7 +113,22 @@ export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, 
   );
 }
 
-export function HomeDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: HomeCard) => void }) {
+/** One of the three figures under Momi. */
+function Pill({ k, icon, tint, value, label, onPress }: { k: number; icon: React.ComponentProps<typeof Ionicons>['name']; tint: string; value: string; label: string; onPress: () => void }) {
+  return (
+    <Press accessibilityLabel={`${value} ${label}`} onPress={onPress}
+      style={{ flex: 1, height: 100 * k, borderRadius: 34 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9 * k, backgroundColor: 'rgba(255,255,255,0.68)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', boxShadow: '0px 3px 10px rgba(40,130,180,0.10)' }}>
+      <Ionicons name={icon} size={38 * k} color={tint} />
+      <View>
+        <Text numberOfLines={1} style={{ fontSize: 26 * k, lineHeight: 32 * k, fontWeight: '800', color: '#0B1E5B' }}>{value}</Text>
+        <Text numberOfLines={1} style={{ fontSize: 17 * k, lineHeight: 22 * k, fontWeight: '700', color: '#33528F' }}>{label}</Text>
+      </View>
+    </Press>
+  );
+}
+
+export function HomeDesign({ width, streak, used, limit, mood, onOpen, onScreen, onStreak, onLimit }:
+  { width: number; streak: number; used: number; limit: number; mood: Mood; onOpen: (card: HomeCard) => void; onScreen: () => void; onStreak: () => void; onLimit: () => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
   const breath = useBreath(2600);
@@ -118,14 +137,15 @@ export function HomeDesign({ width, streak, onOpen }: { width: number; streak: n
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
         {BUBBLES.map((b) => <Bubble key={b[0]} b={b} k={k} />)}
-        <Image source={require('../../assets/home-hero.webp')} style={scene} resizeMode="stretch" />
         <Animated.View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: MOMI_TOP * k, ...breath }}>
-          <Momi mood="welcome" size={(MOMI_WIDE / 1.2) * k} />
+          <Momi mood={mood} size={(MOMI_WIDE / 1.2) * k} />
         </Animated.View>
         <Image source={require('../../assets/home-cloud.webp')} style={scene} resizeMode="stretch" />
-        <View style={{ position: 'absolute', alignSelf: 'center', top: PILL_TOP * k, height: 52 * k, paddingHorizontal: 26 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
-          <Ionicons name="flame" size={28 * k} color="#FF8A1F" />
-          <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
+        {/* Edge to edge with the cards below, three equal shares, the streak in the middle */}
+        <View style={{ position: 'absolute', left: LEFT * k, width: ACROSS * k, top: (PILL_TOP - 16) * k, flexDirection: 'row', gap: 12 * k }}>
+          <Pill k={k} icon="phone-portrait" tint="#0A9BB0" value={fmtMins(used)} label="Screen time" onPress={onScreen} />
+          <Pill k={k} icon="flame" tint="#FF8A1F" value={`${streak} Day`} label="Streak" onPress={onStreak} />
+          <Pill k={k} icon="hourglass" tint={used >= limit ? '#E5484D' : '#7C5CE0'} value={fmtMins(Math.max(0, limit - used))} label="Time left" onPress={onLimit} />
         </View>
       </View>
       {/* Screen time comes first: the same card, with the owner's phone-and-clock picture. It opens Screen time */}
