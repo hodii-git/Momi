@@ -506,3 +506,4 @@ Build the suggestion only after the owner agrees.
 | 2027-01-01 | Home, tabs | Owner: win cards three across; tab bar back to the deeper curve of b48772d, keeping the lotus Focus icon. Files: WinCards.tsx, BottomTabBar.tsx, NowBar.tsx | Type check, web screenshot of Home with one card |
 | 2027-01-01 | Tab bar | Owner: undo the curve. Icons as they were in 3dfeb61, flat bar spacing from aef9dd6, running bar separate again. Files: BottomTabBar.tsx, NowBar.tsx | Type check, web screenshot of Home |
 | 2027-01-02 | Home (owner) | Restored the files of `8407960` (live Momi where the bear was) as the newest version; the later Home changes are undone | Seen in a browser preview. Not run on a phone |
+| 2027-01-02 | Home (owner) | The bear is back at the top with its earlier background, bubbles and breathing (as at `8d6e86b`), replacing the live Momi from `2ad69db` | Seen in a browser preview. Not run on a phone |

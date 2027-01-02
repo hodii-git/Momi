@@ -1,14 +1,13 @@
 /**
  * The Focus page, laid over the owner's design. Every number is in the design's own pixels (677 wide); `k` turns
  * them into screen units. The picture holds the art with the words taken out, and the words are drawn live.
- * Momi, live, sits in the cloud above the cards.
+ * The bear stands on its own above the cards, centred and enlarged.
  */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Image, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Text } from './Text';
 import { Press } from './Motion';
-import { Momi } from './Momi';
 
 const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
@@ -16,7 +15,7 @@ const TOP = 421.6;
 /** Each card: its top and height, and where its words are centred down it. The picture holds all four. */
 const LEFT = 15.5, ACROSS = 646, ROWS = [[434, 260.1], [714.1, 261.4], [995.5, 269.5], [1285, 237.0]] as const;
 const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 20;
-/** The scene Momi sits in, cut from the design, shown this many times its size in the design. */
+/** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type HomeCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
@@ -47,8 +46,7 @@ const ALIVE = [
   { art: require('../../assets/zen-lion.webp'), x: 28.0, y: 1278.4, w: 207.5, h: 200.6, ms: 2500 },
 ];
 
-/** Momi's drawing area: how wide it is, and where its top sits, in the design's pixels. */
-const MOMI_WIDE = 610, MOMI_TOP = -82;
+const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
 
 /** The pale bubbles behind the bear, where the earlier page had them: [x, y, radius, strength, one drift in ms] */
 const BUBBLES = [[7, 224, 57, 0.34, 3800], [52, 167, 16, 0.18, 2700], [611, 146, 52, 0.16, 4300], [670, 243, 38, 0.22, 3300]] as const;
@@ -68,24 +66,18 @@ function Bubble({ b: [x, y, r, opacity, ms], k }: { b: (typeof BUBBLES)[number];
   );
 }
 
-/** One slow breath, over and over: swells a little from its seat and settles. */
-function useBreath(ms: number) {
+/** Swells a little from its seat and settles, never smaller than the picture under it. */
+function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
   const t = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    const to = (toValue: number) => Animated.timing(t, { toValue, duration: ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
+    const to = (toValue: number) => Animated.timing(t, { toValue, duration: a.ms, easing: Easing.inOut(Easing.sin), useNativeDriver: true });
     const loop = Animated.loop(Animated.sequence([to(1), to(0)]));
     loop.start();
     return () => loop.stop();
   }, []);
-  return { transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] };
-}
-
-/** A picture that breathes, never smaller than the one under it. */
-function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
-  const breath = useBreath(a.ms);
   return (
     <Animated.Image source={a.art} pointerEvents="none" resizeMode="stretch"
-      style={{ position: 'absolute', left: a.x * k, top: (a.y - TOP) * k, width: a.w * k, height: a.h * k, ...breath }} />
+      style={{ position: 'absolute', left: a.x * k, top: (a.y - TOP) * k, width: a.w * k, height: a.h * k, transformOrigin: 'bottom', transform: [{ scale: t.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) }] }} />
   );
 }
 
@@ -112,17 +104,16 @@ export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, 
 export function HomeDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: HomeCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
-  const breath = useBreath(2600);
-  const scene = { position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k } as const;
+  // The bear is drawn in its own box, in the design's pixels, then the box is enlarged to sit in the middle
+  const bear = { ...BEAR, x: BEAR.x - SCENE.x, y: TOP + BEAR.y - SCENE.y };
   return (
     <View style={{ width }}>
       <View style={{ width, height: HERO * k }}>
         {BUBBLES.map((b) => <Bubble key={b[0]} b={b} k={k} />)}
-        <Image source={require('../../assets/home-hero.webp')} style={scene} resizeMode="stretch" />
-        <Animated.View pointerEvents="none" style={{ position: 'absolute', alignSelf: 'center', top: MOMI_TOP * k, ...breath }}>
-          <Momi mood="welcome" size={(MOMI_WIDE / 1.2) * k} />
-        </Animated.View>
-        <Image source={require('../../assets/home-cloud.webp')} style={scene} resizeMode="stretch" />
+        <View style={{ position: 'absolute', left: left * k, top: BEAR_TOP * k, width: SCENE.w * BIG * k, height: BEAR_HIGH * k }}>
+          <Image source={require('../../assets/focus-hero.webp')} style={{ width: '100%', height: '100%' }} resizeMode="stretch" />
+          <Breathing a={bear} k={k * BIG} />
+        </View>
         <View style={{ position: 'absolute', alignSelf: 'center', top: PILL_TOP * k, height: 52 * k, paddingHorizontal: 26 * k, borderRadius: 26 * k, flexDirection: 'row', alignItems: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
           <Ionicons name="flame" size={28 * k} color="#FF8A1F" />
           <Text style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: '#0A8FA6' }}>{`${streak} Day Streak`}</Text>
