@@ -16,19 +16,19 @@ const TABS: { label: string; screen: ScreenId; icon: (active: boolean) => React.
   /** The screen time page, which used to be Home. */
   { label: 'Screen time', screen: 5, icon: (c) => <Ionicons name="phone-portrait" size={22} style={{ transform: [{ rotate: '20deg' }] }} color={c ? COLORS.teal : '#4A6699'} /> },
   {
-    label: 'Community',
-    screen: 10,
-    icon: (c) => (
-      <MaterialCommunityIcons name="account-group" size={28} style={{ height: 23, lineHeight: 25 }} color={c ? COLORS.teal : '#4A6699'} />
-    ),
-  },
-  {
     label: 'Progress',
     screen: 9,
     icon: (c) => (
       <Svg width={23} height={23} viewBox="0 0 24 24">
         <Path d="M3.5 14a1.5 1.5 0 0 1 3 0v6a1.5 1.5 0 0 1-3 0zM10.5 9a1.5 1.5 0 0 1 3 0v11a1.5 1.5 0 0 1-3 0zM17.5 4a1.5 1.5 0 0 1 3 0v16a1.5 1.5 0 0 1-3 0z" fill={c ? COLORS.teal : '#4A6699'} />
       </Svg>
+    ),
+  },
+  {
+    label: 'Community',
+    screen: 10,
+    icon: (c) => (
+      <MaterialCommunityIcons name="account-group" size={28} style={{ height: 23, lineHeight: 25 }} color={c ? COLORS.teal : '#4A6699'} />
     ),
   },
   {

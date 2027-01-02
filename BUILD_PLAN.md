@@ -384,6 +384,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2027-01-02 | Tab bar: Progress and Community swapped. Home page cards a little shorter and wider (less space at the screen sides). Web preview only |
 | 2027-01-02 | P7-05 | Owner: a smaller bear, higher up; the Screen time card’s background is the Meditation card’s own, with the lotus filled in | `tsc`; seen in a browser, not on a phone |
 | 2027-01-02 | P7-05 | Owner: his phone, clock and hourglass picture is on the Screen time card; the phone icon on that tab leans | `tsc`; seen in a browser, not on a phone |
 | 2027-01-01 | P7-05 | Owner: the Screen time tab icon is a phone; the Screen time card is the Meditation card’s own picture with the lotus taken out and Momi on her phone in its place | `tsc`; seen in a browser, not on a phone |

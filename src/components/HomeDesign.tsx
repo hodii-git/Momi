@@ -13,8 +13,8 @@ const WIDE = 677;
 /** Where the cards picture starts, and where the design ends. */
 const TOP = 421.6;
 /** Each card: its top and height, and where its words are centred down it. The picture holds all four. */
-const LEFT = 33.5, ACROSS = 610, ROWS = [[434, 285.2], [739.2, 287.1], [1046.3, 295.2], [1361.5, 260.1]] as const;
-const PICTURE = 1187.6, TALL = TOP + 12.4 + PICTURE + 24;
+const LEFT = 15.5, ACROSS = 646, ROWS = [[434, 260.1], [714.1, 261.4], [995.5, 269.5], [1285, 237.0]] as const;
+const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 24;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
@@ -36,14 +36,14 @@ const WORDS: [string, number, number, number, '600' | '700' | '800', string][] =
   ['and build discipline.', 3, 29, 17.4, '600', '#33528F'],
 ];
 /** Where the words start, and the room they have. */
-const WORDS_X = 380, WORDS_WIDE = LEFT + ACROSS - WORDS_X - 10;
+const WORDS_X = 365, WORDS_WIDE = LEFT + ACROSS - WORDS_X - 10;
 const CARDS: [HomeCard, string][] = [['meditation', 'Meditation'], ['pomodoro', 'Pomodoro'], ['monk', 'Monk Mode'], ['goals', 'Focus Goals']];
 /** The art that breathes: where it sits, and how long one breath takes. */
 const ALIVE = [
-  { art: require('../../assets/zen-lotus.webp'), x: 64.8, y: 462.1, w: 300, h: 185, ms: 3100 },
-  { art: require('../../assets/zen-tomato.webp'), x: 77.2, y: 741.0, w: 267.5, h: 227.5, ms: 2300 },
-  { art: require('../../assets/zen-panda.webp'), x: 64.8, y: 1046.3, w: 292.5, h: 240, ms: 2800 },
-  { art: require('../../assets/zen-lion.webp'), x: 47.2, y: 1354.2, w: 227.5, h: 220, ms: 2500 },
+  { art: require('../../assets/zen-lotus.webp'), x: 44.0, y: 459.6, w: 273.6, h: 168.7, ms: 3100 },
+  { art: require('../../assets/zen-tomato.webp'), x: 55.4, y: 715.7, w: 244.0, h: 207.5, ms: 2300 },
+  { art: require('../../assets/zen-panda.webp'), x: 44.0, y: 995.5, w: 266.8, h: 218.9, ms: 2800 },
+  { art: require('../../assets/zen-lion.webp'), x: 28.0, y: 1278.4, w: 207.5, h: 200.6, ms: 2500 },
 ];
 
 const BEAR = { art: require('../../assets/zen-bear.webp'), x: 296, y: 62, w: 320, h: 360, ms: 2600 };
@@ -84,7 +84,7 @@ export function HomeDesign({ width, streak, onOpen }: { width: number; streak: n
       <View style={{ width, height: (ROWS[0][1] + 20) * k }}>
         <Press accessibilityLabel="Screen time" onPress={() => onOpen('screen')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: ROWS[0][1] * k }}>
           <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: ROWS[0][1] * k }} resizeMode="stretch" />
-          <Breathing a={{ art: require('../../assets/card-screen-art.webp'), x: 26, y: TOP + 22, w: 282, h: 242, ms: 2900 }} k={k} />
+          <Breathing a={{ art: require('../../assets/card-screen-art.webp'), x: 24, y: TOP + 20, w: 257, h: 221, ms: 2900 }} k={k} />
           {([['Screen time', -38, 37, '800', '#0B1E5B'], ['See your screen time', 2, 20.2, '600', '#33528F'], ['and stop the scroll.', 29, 19.6, '600', '#33528F']] as const).map(([text, off, size, weight, color]) => (
             <Text key={text} numberOfLines={1} adjustsFontSizeToFit
               style={{ position: 'absolute', left: (WORDS_X - LEFT) * k, width: WORDS_WIDE * k, top: (ROWS[0][1] / 2 + off) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
