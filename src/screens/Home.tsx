@@ -44,7 +44,7 @@ export const ScreenHome: React.FC = () => {
         </View>
       } /></View>
       <Fade edge="top" color={PAGE_TOP} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 22 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6 }}>
         {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak}
           onOpen={(k) => (k === 'screen' ? goTo(5) : k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
         {/* Blocking and apps sit below the design's page */}

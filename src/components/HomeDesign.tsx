@@ -16,8 +16,8 @@ const TOP = 421.6;
 const LEFT = 33.5, ACROSS = 610, ROWS = [[434, 285.2], [739.2, 287.1], [1046.3, 295.2], [1361.5, 260.1]] as const;
 const PICTURE = 1187.6, TALL = TOP + 12.4 + PICTURE + 24;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
-const BIG = 1.75, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
-const BEAR_TOP = 8, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
+const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
+const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
 export type HomeCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, card, offset from the card's middle, size, weight, colour] */
