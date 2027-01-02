@@ -509,3 +509,4 @@ Build the suggestion only after the owner agrees.
 | 2027-01-02 | Home (owner) | The bear is back at the top with its earlier background, bubbles and breathing (as at `8d6e86b`), replacing the live Momi from `2ad69db` | Seen in a browser preview. Not run on a phone |
 | 2027-01-02 | Home (owner) | Taller streak pill with two more beside it: time left (red when over the limit) and time spent today | Seen in a browser preview with sample usage. Not run on a phone |
 | 2027-01-02 | Home (owner) | A live sitting friend tops Home: panda first, the next one each time the app is opened or brought back (`SITTERS`), replacing the fixed bear | Type check; first and second opening seen in a browser preview. Not run on a phone |
+| 2027-01-02 | Home (owner) | Pause blocking, Blocked websites and Limited apps use the owner's new icons on a plain card (`card-plain.webp`), with no clouds or leaves | Seen in a browser preview. Not run on a phone |

@@ -94,14 +94,14 @@ function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
  * One card on the blank card background: a picture on the left that breathes, the title and up to two lines on the
  * right. `size` is the picture's width and height in the design's pixels; it stands on the card's floor.
  */
-export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, h], onPress }:
-  { width: number; title: string; titleSize?: number; sub: string[]; label?: string; art: number; size: [number, number]; onPress: () => void }) {
+export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, h], floor = 241, plain, onPress }:
+  { width: number; title: string; titleSize?: number; sub: string[]; label?: string; art: number; size: [number, number]; floor?: number; plain?: boolean; onPress: () => void }) {
   const k = width / WIDE, tall = ROWS[0][1];
   const words = [[title, -38, titleSize, '800', '#0B1E5B'], [sub[0], 2, 20.2, '600', '#33528F'], [sub[1] ?? '', 29, 19.6, '600', '#33528F']] as const;
   return (
     <Press accessibilityLabel={label ?? title} onPress={onPress} style={{ marginLeft: LEFT * k, width: ACROSS * k, height: tall * k }}>
-      <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: tall * k }} resizeMode="stretch" />
-      <Breathing a={{ art, x: 152 - w / 2, y: TOP + 241 - h, w, h, ms: 2900 }} k={k} />
+      <Image source={plain ? require('../../assets/card-plain.webp') : require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: tall * k }} resizeMode="stretch" />
+      <Breathing a={{ art, x: 152 - w / 2, y: TOP + floor - h, w, h, ms: 2900 }} k={k} />
       {words.map(([text, off, size, weight, color], i) => (
         <Text key={i} numberOfLines={1} adjustsFontSizeToFit={i === 0}
           style={{ position: 'absolute', left: (WORDS_X - LEFT) * k, width: WORDS_WIDE * k, top: (tall / 2 + off) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>

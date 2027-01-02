@@ -55,13 +55,13 @@ export const ScreenHome: React.FC = () => {
         {wide > 0 && (
           <View style={{ gap: 20 * k, paddingBottom: 24 }}>
             <Card width={wide} label="Pause blocking" title={pause.name} sub={[pause.sub]} onPress={() => open('pause', 16)}
-              art={require('../../assets/card-pause-art.webp')} size={[238, 225]} />
+              art={require('../../assets/card-pause-art.webp')} size={[186, 191]} floor={226} plain />
             <Card width={wide} title="Blocked websites" titleSize={33} onPress={() => open('sites', 16)}
               sub={[state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut distracting sites']}
-              art={require('../../assets/card-sites-art.webp')} size={[243, 222]} />
+              art={require('../../assets/card-sites-art.webp')} size={[188, 191]} floor={226} plain />
             <Card width={wide} title="Limited apps" onPress={() => open('apps', 16)}
               sub={[state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps']}
-              art={require('../../assets/card-apps-art.webp')} size={[220, 228]} />
+              art={require('../../assets/card-apps-art.webp')} size={[154, 194]} floor={227} plain />
           </View>
         )}
       </ScrollView>
