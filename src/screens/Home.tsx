@@ -4,17 +4,15 @@ import { View, ScrollView, Image, StyleSheet, useWindowDimensions } from 'react-
 import { LinearGradient } from 'expo-linear-gradient';
 import { Text } from '../components/Text';
 import { Header, Bell } from '../components/Header';
-import { HomeDesign } from '../components/HomeDesign';
+import { HomeDesign, Card } from '../components/HomeDesign';
 import { stats } from '../history';
-import { FocusRow } from '../components/FocusRow';
-import { WebIcon, AppsIcon } from '../components/Icons3D';
 import { Momi } from '../components/Momi';
 import { Page } from '../components/Page';
 import { Fade } from '../components/Fade';
 import { TealButton } from '../components/Common';
 import { useHead } from '../components/foot';
 import { useMomi } from '../context/MomiContext';
-import { PauseCard } from '../components/PauseCard';
+import { usePauseWords } from '../components/PauseCard';
 
 /** Layouts only: none of these timers runs yet (P7-02 to P7-04). */
 const TOOLS = {
@@ -30,7 +28,8 @@ export const ScreenHome: React.FC = () => {
   const { width } = useWindowDimensions();
   useHead(PAGE_TOP);
   const [wide, setWide] = useState(0);
-  const U = (wide || width) / 255, tall = 51 * U;
+  const k = (wide || width) / 677; // one pixel of the design
+  const pause = usePauseWords();
   const open = (page: string, screen: 16 | 30) => { set({ page }); goTo(screen); };
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setWide(e.nativeEvent.layout.width)}>
@@ -47,14 +46,19 @@ export const ScreenHome: React.FC = () => {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: 6 }}>
         {wide > 0 && <HomeDesign width={wide} streak={stats(state.log, null).streak}
           onOpen={(k) => (k === 'screen' ? goTo(5) : k === 'goals' ? showToast('Focus goals are coming soon') : open(k, 30))} />}
-        {/* Blocking and apps sit below the design's page */}
-        <View style={{ paddingHorizontal: 6 * U, paddingTop: 4 * U, paddingBottom: 24, gap: 7 * U }}>
-          <PauseCard U={U} tall={tall} onPress={() => open('pause', 16)} />
-          <FocusRow U={U} tall={tall} name="Blocked websites" icon={<WebIcon size={42 * U} />} onPress={() => open('sites', 16)}
-            sub={state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut distracting sites'} />
-          <FocusRow U={U} tall={tall} name="Limited apps" icon={<AppsIcon size={42 * U} />} onPress={() => open('apps', 16)}
-            sub={state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps'} />
-        </View>
+        {/* Blocking and apps sit below the design's page, on the same cards as the ones above */}
+        {wide > 0 && (
+          <View style={{ gap: 20 * k, paddingBottom: 24 }}>
+            <Card width={wide} label="Pause blocking" title={pause.name} sub={[pause.sub]} onPress={() => open('pause', 16)}
+              art={require('../../assets/card-pause-art.webp')} size={[238, 225]} />
+            <Card width={wide} title="Blocked websites" titleSize={33} onPress={() => open('sites', 16)}
+              sub={[state.sites.length ? `${state.sites.length} ${state.sites.length === 1 ? 'site' : 'sites'} kept shut` : 'Shut distracting sites']}
+              art={require('../../assets/card-sites-art.webp')} size={[243, 222]} />
+            <Card width={wide} title="Limited apps" onPress={() => open('apps', 16)}
+              sub={[state.apps.length ? state.apps.map((a) => a.label).join(', ') : 'Add or remove apps']}
+              art={require('../../assets/card-apps-art.webp')} size={[220, 228]} />
+          </View>
+        )}
       </ScrollView>
     </View>
   );

@@ -1,4 +1,4 @@
-// Plan and rules: BUILD_PLAN.md at the repository root. The pause card on Focus and the page behind it (also opened from Profile).
+// Plan and rules: BUILD_PLAN.md at the repository root. The pause words for the Home card and the page behind it (also opened from Profile).
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -6,8 +6,6 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Circle } from 'react-native-svg';
 import { Text } from './Text';
 import { Press } from './Motion';
-import { FocusRow } from './FocusRow';
-import { PauseIcon } from './Icons3D';
 import { useMomi } from '../context/MomiContext';
 
 const at = (t: number) => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -31,12 +29,10 @@ function usePause() {
   return { paused, until: state.pausedUntil, left: state.pausedUntil - now, pause: (until: number) => { setNow(Date.now()); set({ pausedUntil: until }); }, resume: () => set({ pausedUntil: 0 }) };
 }
 
-export function PauseCard({ U, tall, onPress }: { U: number; tall: number; onPress: () => void }) {
+/** The words on the Home page's pause card: what it says now, with the countdown while a break runs. */
+export function usePauseWords() {
   const { paused, until, left } = usePause();
-  return (
-    <FocusRow U={U} tall={tall} label="Pause blocking" onPress={onPress} icon={<PauseIcon size={42 * U} paused={paused} />}
-      name={paused ? `${clock(left)} left` : 'Pause blocking'} sub={paused ? `Back on at ${at(until)}` : 'Take a breather'} />
-  );
+  return { name: paused ? `${clock(left)} left` : 'Pause blocking', sub: paused ? `Back on at ${at(until)}` : 'Take a breather' };
 }
 
 const BREAKS = [{ big: '15', small: 'minutes', mins: 15 }, { big: '30', small: 'minutes', mins: 30 }, { big: '1', small: 'hour', mins: 60 }, { big: '☾', small: 'rest of today', mins: 0 }];

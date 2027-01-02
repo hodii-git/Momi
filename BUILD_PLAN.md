@@ -384,6 +384,7 @@ Build the suggestion only after the owner agrees.
 
 | Date | IDs | Change | Tested |
 |---|---|---|---|
+| 2027-01-02 | Home page: Pause blocking, Blocked websites and Limited apps use the same card as the ones above, with the owner's three pictures. Web preview only |
 | 2027-01-02 | Home page: the four pale bubbles are back behind the bear, now floating slowly. Web preview only |
 | 2027-01-02 | Tab bar: Progress and Community swapped. Home page cards a little shorter and wider (less space at the screen sides). Web preview only |
 | 2027-01-02 | P7-05 | Owner: a smaller bear, higher up; the Screen time card’s background is the Meditation card’s own, with the lotus filled in | `tsc`; seen in a browser, not on a phone |

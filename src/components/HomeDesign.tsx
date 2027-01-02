@@ -14,7 +14,7 @@ const WIDE = 677;
 const TOP = 421.6;
 /** Each card: its top and height, and where its words are centred down it. The picture holds all four. */
 const LEFT = 15.5, ACROSS = 646, ROWS = [[434, 260.1], [714.1, 261.4], [995.5, 269.5], [1285, 237.0]] as const;
-const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 24;
+const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 20;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
 const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, HERO = PILL_TOP + 70;
@@ -81,6 +81,26 @@ function Breathing({ a, k }: { a: (typeof ALIVE)[number]; k: number }) {
   );
 }
 
+/**
+ * One card on the blank card background: a picture on the left that breathes, the title and up to two lines on the
+ * right. `size` is the picture's width and height in the design's pixels; it stands on the card's floor.
+ */
+export function Card({ width, title, titleSize = 37, sub, label, art, size: [w, h], onPress }:
+  { width: number; title: string; titleSize?: number; sub: string[]; label?: string; art: number; size: [number, number]; onPress: () => void }) {
+  const k = width / WIDE, tall = ROWS[0][1];
+  const words = [[title, -38, titleSize, '800', '#0B1E5B'], [sub[0], 2, 20.2, '600', '#33528F'], [sub[1] ?? '', 29, 19.6, '600', '#33528F']] as const;
+  return (
+    <Press accessibilityLabel={label ?? title} onPress={onPress} style={{ marginLeft: LEFT * k, width: ACROSS * k, height: tall * k }}>
+      <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: tall * k }} resizeMode="stretch" />
+      <Breathing a={{ art, x: 152 - w / 2, y: TOP + 241 - h, w, h, ms: 2900 }} k={k} />
+      {words.map(([text, off, size, weight, color], i) => (
+        <Text key={i} numberOfLines={1} adjustsFontSizeToFit={i === 0}
+          style={{ position: 'absolute', left: (WORDS_X - LEFT) * k, width: WORDS_WIDE * k, top: (tall / 2 + off) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
+      ))}
+    </Press>
+  );
+}
+
 export function HomeDesign({ width, streak, onOpen }: { width: number; streak: number; onOpen: (card: HomeCard) => void }) {
   const k = width / WIDE;
   const left = (WIDE - SCENE.w * BIG) / 2;
@@ -100,15 +120,9 @@ export function HomeDesign({ width, streak, onOpen }: { width: number; streak: n
         </View>
       </View>
       {/* Screen time comes first: the same card, with the owner's phone-and-clock picture. It opens Screen time */}
-      <View style={{ width, height: (ROWS[0][1] + 20) * k }}>
-        <Press accessibilityLabel="Screen time" onPress={() => onOpen('screen')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: ROWS[0][1] * k }}>
-          <Image source={require('../../assets/focus-card-screen.webp')} style={{ position: 'absolute', width: ACROSS * k, height: ROWS[0][1] * k }} resizeMode="stretch" />
-          <Breathing a={{ art: require('../../assets/card-screen-art.webp'), x: 24, y: TOP + 20, w: 257, h: 221, ms: 2900 }} k={k} />
-          {([['Screen time', -38, 37, '800', '#0B1E5B'], ['See your screen time', 2, 20.2, '600', '#33528F'], ['and stop the scroll.', 29, 19.6, '600', '#33528F']] as const).map(([text, off, size, weight, color]) => (
-            <Text key={text} numberOfLines={1} adjustsFontSizeToFit
-              style={{ position: 'absolute', left: (WORDS_X - LEFT) * k, width: WORDS_WIDE * k, top: (ROWS[0][1] / 2 + off) * k - size * k * 0.7, fontSize: size * k, lineHeight: size * k * 1.4, fontWeight: weight, color }}>{text}</Text>
-          ))}
-        </Press>
+      <View style={{ width, height: (ROWS[0][1] + 20) * k, paddingTop: (ROWS[0][0] - TOP) * k }}>
+        <Card width={width} title="Screen time" sub={['See your screen time', 'and stop the scroll.']} onPress={() => onOpen('screen')}
+          art={require('../../assets/card-screen-art.webp')} size={[257, 221]} />
       </View>
       <View style={{ width, height: (TALL - TOP) * k }}>
         <Image source={require('../../assets/focus-cards.webp')} style={{ position: 'absolute', left: LEFT * k, top: (ROWS[0][0] - TOP) * k, width: ACROSS * k, height: PICTURE * k }} resizeMode="stretch" />
