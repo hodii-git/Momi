@@ -17,7 +17,7 @@ const LEFT = 15.5, ACROSS = 646, ROWS = [[434, 260.1], [714.1, 261.4], [995.5, 2
 const PICTURE = 1088.2, TALL = TOP + 12.4 + PICTURE + 20;
 /** The bear's scene, cut from the design, shown this many times its size in the design. */
 const BIG = 1.45, SCENE = { x: 299.6, y: 64.3, w: 374.9, h: 359.8 };
-const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, PILL_TALL = 88, HERO = PILL_TOP + PILL_TALL + 18;
+const BEAR_TOP = -20, BEAR_HIGH = SCENE.h * BIG, PILL_TOP = BEAR_TOP + BEAR_HIGH - 14, PILL_TALL = 62, HERO = PILL_TOP + PILL_TALL + 18;
 export type HomeCard = 'screen' | 'meditation' | 'pomodoro' | 'monk' | 'goals';
 
 /** [words, card, offset from the card's middle, size, weight, colour] */
@@ -124,7 +124,7 @@ export function HomeDesign({ width, streak, used, left: remaining, onOpen }: { w
             ['flame', '#FF8A1F', `${streak} Day Streak`],
             ['phone-portrait', '#0A8FA6', short(used)],
           ] as const).map(([icon, tint, text]) => (
-            <View key={icon} style={{ flex: icon === 'flame' ? undefined : 1, height: PILL_TALL * k, paddingHorizontal: (icon === 'flame' ? 26 : 10) * k, borderRadius: PILL_TALL / 2 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * k, backgroundColor: '#FFFFFF', boxShadow: '0px 3px 10px rgba(40,130,180,0.14)' }}>
+            <View key={icon} style={{ flex: icon === 'flame' ? undefined : 1, height: PILL_TALL * k, paddingHorizontal: (icon === 'flame' ? 26 : 10) * k, borderRadius: PILL_TALL / 2 * k, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 * k, backgroundColor: 'rgba(255,255,255,0.65)', boxShadow: '0px 3px 10px rgba(40,130,180,0.08)' }}>
               <Ionicons name={icon} size={28 * k} color={tint} />
               <Text numberOfLines={1} style={{ fontSize: 21 * k, lineHeight: 28 * k, fontWeight: '700', color: icon === 'alert-circle' ? '#D6393E' : '#0A8FA6' }}>{text}</Text>
             </View>
